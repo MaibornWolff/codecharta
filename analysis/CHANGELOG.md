@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](http://semver.org/)
 
 - **Who made each commit**: commit changes also hold each commit's type, hotfix flag, author and co-authors, under the
   same invented names as in author ownership, or the real names with `--with-author-names`.
+- **Dart**: `unifiedparser` measures Dart files, `domainlanguageparser` reads their domain words and leaves out Flutter's
+  own words in a Flutter app, and `dependencyparser` draws the dependencies between Dart files and packages, through
+  imports, exports, parts and extensions.
 
 ### Fixed 🐞
 

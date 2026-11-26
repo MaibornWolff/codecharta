@@ -23,7 +23,8 @@ class TestFileDetectorTest {
             "module.test.cjs", "util.test.mjs", "types.test.cts", "config.test.mts", "user.test.TS",
             "test_user.py", "service_test.py", "test_user.pyw",
             "main_test.go",
-            "user_spec.rb"
+            "user_spec.rb",
+            "creature_test.dart"
         ]
     )
     fun `should recognize a test file by the naming convention of its language`(fileName: String) {
@@ -40,7 +41,8 @@ class TestFileDetectorTest {
             "User.kt", "Service.kts", "UserTestHelper.kt", "UserTestHelper.java",
             "user.ts", "service.tsx", "handler.js", "component.jsx",
             "user.py", "user_test_helper.py",
-            "main.go", "user.rb", "Main.cpp", "README"
+            "main.go", "user.rb", "Main.cpp", "README",
+            "creature.dart", "test_helper.dart"
         ]
     )
     fun `should not mistake a production file for a test`(fileName: String) {
@@ -52,7 +54,7 @@ class TestFileDetectorTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = ["test", "tests", "__tests__", "spec", "specs", "src/test/kotlin", "SRC/Tests"])
+    @ValueSource(strings = ["test", "tests", "__tests__", "spec", "specs", "integration_test", "src/test/kotlin", "SRC/Tests"])
     fun `should recognize a file inside a test directory at any depth`(directory: String) {
         // Act
         val isTest = detector().isTestFile(fileAt("$directory/User.kt"))

@@ -1,0 +1,6 @@
+# dart.md, kinds of use: extends, with and on inherit, implements implements
+file lib/centaur.dart -> lib/model.dart
+leaf lib/centaur.dart#Centaur -> lib/model.dart#Creature usage=inheritance
+leaf lib/centaur.dart#Centaur -> lib/model.dart#Fightable usage=implementation
+leaf lib/centaur.dart#Centaur -> lib/model.dart#Galloping usage=inheritance
+leaf lib/centaur.dart#Swimming -> lib/model.dart#Creature usage=inheritance

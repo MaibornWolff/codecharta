@@ -32,6 +32,7 @@ enum class Language(
     OBJC(LibraryLanguage.OBJECTIVE_C, setOf("m", "mm"), listOf("keywords/objc-keywords.txt")),
     VUE(LibraryLanguage.VUE, setOf("vue"), listOf("keywords/vue-keywords.txt")),
     RUST(LibraryLanguage.RUST, setOf("rs"), listOf("keywords/rust-keywords.txt")),
+    DART(LibraryLanguage.DART, suffixesOf(FileExtension.DART), listOf("keywords/dart-keywords.txt")),
     ANGULAR(LibraryLanguage.ANGULAR, setOf("html"), listOf("keywords/angular-template-keywords.txt")),
     SQL(LibraryLanguage.SQL, suffixesOf(FileExtension.SQL), listOf(SQL_KEYWORDS)),
     VBA(LibraryLanguage.VBA, suffixesOf(FileExtension.VBA), listOf(VBA_KEYWORDS)),

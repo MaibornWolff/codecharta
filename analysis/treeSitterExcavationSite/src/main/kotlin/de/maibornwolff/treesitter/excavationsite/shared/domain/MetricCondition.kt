@@ -57,6 +57,11 @@ sealed class MetricCondition {
             generateSequence(node.parent.orNull()) { it.parent.orNull() }.none { it.type in excludedTypes }
     }
 
+    /** For a rule that only the node's surroundings tell, such as its place in a run of siblings. */
+    class Holds(private val predicate: (SyntaxNode) -> Boolean) : MetricCondition() {
+        override fun matches(node: SyntaxNode): Boolean = predicate(node)
+    }
+
     data class AllOf(val conditions: List<MetricCondition>) : MetricCondition() {
         override fun matches(node: SyntaxNode): Boolean = conditions.all { it.matches(node) }
     }

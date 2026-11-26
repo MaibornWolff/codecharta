@@ -22,6 +22,7 @@ enum class Language(val primaryExtension: String, val otherExtensions: Set<Strin
     VUE(primaryExtension = ".vue"),
     DELPHI(primaryExtension = ".pas", otherExtensions = setOf(".dpr")),
     RUST(primaryExtension = ".rs"),
+    DART(primaryExtension = ".dart"),
     ANGULAR(primaryExtension = ".html"),
     SQL(primaryExtension = ".sql", otherExtensions = setOf(".pks", ".pkb", ".pls")),
     VBA(primaryExtension = ".bas", otherExtensions = setOf(".cls")),

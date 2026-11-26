@@ -12,6 +12,7 @@ dependencies {
     implementation(project(":treeSitterExcavationSite"))
 
     implementation(libs.kotlinx.coroutines.core)
+    implementation(libs.snakeyaml)
 
     testImplementation(kotlin("test"))
 }

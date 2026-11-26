@@ -1,0 +1,8 @@
+# dart.md, decision 4: a member written after a dot is a use of every extension in scope that adds it, also one of a prefixed import
+file lib/hero.dart -> lib/creature_names.dart
+file lib/hero.dart -> lib/dice_ext.dart
+leaf lib/creature_names.dart#CreatureNames -> lib/creature_names.dart#Creature
+leaf lib/hero.dart#Hero -> lib/creature_names.dart#Capitalized
+leaf lib/hero.dart#Hero -> lib/creature_names.dart#Creature
+leaf lib/hero.dart#Hero -> lib/creature_names.dart#CreatureNames
+leaf lib/hero.dart#Hero -> lib/dice_ext.dart#Rolled

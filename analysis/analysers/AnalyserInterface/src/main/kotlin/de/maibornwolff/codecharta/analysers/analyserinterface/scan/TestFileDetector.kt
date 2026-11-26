@@ -30,7 +30,7 @@ class TestFileDetector(private val analysisRoot: File) {
             matchesAnyExtension(fileName, PYTHON_EXTENSIONS) ->
                 nameWithoutExtension.startsWith("test_") || nameWithoutExtension.endsWith("_test")
 
-            matchesAnyExtension(fileName, GO_EXTENSIONS) -> nameWithoutExtension.endsWith("_test")
+            matchesAnyExtension(fileName, UNDERSCORE_SUFFIX_EXTENSIONS) -> nameWithoutExtension.endsWith("_test")
 
             matchesAnyExtension(fileName, RUBY_EXTENSIONS) ->
                 nameWithoutExtension.endsWith("_spec") || nameWithoutExtension.endsWith("_test")
@@ -40,12 +40,12 @@ class TestFileDetector(private val analysisRoot: File) {
     }
 
     companion object {
-        private val TEST_DIRECTORIES = setOf("test", "tests", "__tests__", "spec", "specs")
+        private val TEST_DIRECTORIES = setOf("test", "tests", "__tests__", "spec", "specs", "integration_test")
 
         private val TYPE_NAME_SUFFIX_EXTENSIONS = setOf("kt", "kts", "java", "cs", "php")
         private val INFIX_MARKER_EXTENSIONS = setOf("ts", "tsx", "cts", "mts", "js", "jsx", "cjs", "mjs", "vue")
         private val PYTHON_EXTENSIONS = setOf("py", "pyw")
-        private val GO_EXTENSIONS = setOf("go")
+        private val UNDERSCORE_SUFFIX_EXTENSIONS = setOf("go", "dart")
         private val RUBY_EXTENSIONS = setOf("rb")
     }
 }

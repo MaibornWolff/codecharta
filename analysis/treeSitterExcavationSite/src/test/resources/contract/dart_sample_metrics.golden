@@ -1,0 +1,26 @@
+# File Metrics
+comment_lines=7.0
+comment_ratio=0.1
+complexity=28.0
+excessive_comments=0.0
+loc=95.0
+logic_complexity=15.0
+long_method=1.0
+long_parameter_list=1.0
+message_chains=1.0
+number_of_functions=11.0
+rloc=70.0
+
+# Per-Function Metrics
+max_complexity_per_function=10.0
+max_parameters_per_function=5.0
+max_rloc_per_function=17.0
+mean_complexity_per_function=1.55
+mean_parameters_per_function=1.18
+mean_rloc_per_function=3.55
+median_complexity_per_function=0.0
+median_parameters_per_function=1.0
+median_rloc_per_function=1.0
+min_complexity_per_function=0.0
+min_parameters_per_function=0.0
+min_rloc_per_function=1.0

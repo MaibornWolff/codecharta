@@ -63,6 +63,23 @@ class PathScopedFrameworkFilteringIntegrationTest {
     }
 
     @Test
+    fun `should filter Flutter keywords from files under a Flutter app but keep its domain words`(
+        @TempDir tempDir: Path
+    ) {
+        // Arrange
+        val appDir = tempDir.resolve("app").createDirectories()
+        val provider = PathScopedKeywordProvider(mapOf(appDir to setOf(Framework.FLUTTER)))
+        val stopWordFilter = StopWordFilter(globalKeywords = emptyList(), pathScopedKeywordProvider = provider)
+        val words = listOf("widget", "context", "build", "dispose", "centaur", "row")
+
+        // Act
+        val filtered = stopWordFilter.filter(words, appDir.resolve("lib/stable.dart"))
+
+        // Assert
+        assertTrue(filtered == listOf("centaur", "row"), "only the domain words should remain, but got " + filtered)
+    }
+
+    @Test
     fun `should filter React keywords only from React directory in monorepo`(
         @TempDir tempDir: Path
     ) {

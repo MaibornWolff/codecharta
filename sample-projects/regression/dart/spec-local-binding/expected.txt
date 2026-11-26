@@ -1,0 +1,1 @@
+# dart.md, a simple name 1: a parameter, a local or a member of the declaration hides a top-level name

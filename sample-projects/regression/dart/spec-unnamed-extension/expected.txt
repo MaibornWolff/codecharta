@@ -1,0 +1,4 @@
+# dart.md, declarations: an unnamed extension is a leaf named after the type it extends
+file lib/describe.dart -> lib/model.dart
+leaf lib/describe.dart#extension on Creature -> lib/model.dart#Creature
+leaf lib/describe.dart#extension on Creature -> lib/model.dart#Speed

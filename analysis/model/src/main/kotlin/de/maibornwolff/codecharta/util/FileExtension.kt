@@ -33,6 +33,7 @@ enum class FileExtension(
     VUE(".vue"),
     DELPHI(".pas", setOf(".dpr")),
     RUST(".rs"),
+    DART(".dart"),
     HTML(".html"),
     SQL(".sql", setOf(".pks", ".pkb", ".pls")),
     VBA(".bas", setOf(".cls")),

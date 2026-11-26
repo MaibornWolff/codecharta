@@ -772,6 +772,16 @@ class RobustnessContractTest {
             """
             )
             sample(
+                Language.DART,
+                code = """
+                    // Comment
+                    void foo() {
+                        final s = 'hello';
+                        if (true) {}
+                    }
+            """
+            )
+            sample(
                 Language.ANGULAR,
                 code = """
                     <!-- Comment -->

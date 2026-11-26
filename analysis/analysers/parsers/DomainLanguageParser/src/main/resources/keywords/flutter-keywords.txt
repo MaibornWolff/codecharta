@@ -1,0 +1,34 @@
+# Flutter Framework Keywords
+# The words of Flutter's widget mechanics, filtered from word clouds of a Flutter app
+# One keyword per line. Entries are lowercased when loaded, so case here is cosmetic.
+
+# Widgets and their state
+flutter
+widget
+widgets
+stateless
+stateful
+state
+build
+builder
+context
+mounted
+init
+dispose
+child
+children
+key
+inherited
+
+# App scaffolding
+material
+cupertino
+scaffold
+navigator
+theme
+
+# flutter_test
+tester
+pump
+settle
+finder

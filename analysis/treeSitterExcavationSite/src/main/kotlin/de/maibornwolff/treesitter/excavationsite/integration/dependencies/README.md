@@ -218,6 +218,19 @@ parameter, a local variable, a pattern or an item of an enclosing block binds is
 is written as its path, and the globs of enclosing blocks come along as `blockGlobs`. A field or method on a value is no
 path, nor is the body of a `macro_rules!`. A lower-case identifier pattern binds a name, an upper-case one is a path.
 
+### Dart file facts
+
+`TreeSitterDependencies.dartFile(content)` returns a `DartFile` (types in `languages/dart/model`), what the Dart name
+lookup of the dependency parser (`docs/name-resolution/dart.md`) needs from one file; Dart has no `analyze()` mapping:
+
+- `directives`: `library`, `import`, `export`, `part` and `part of`, each with its URIs (a conditional import's
+  configurations after the first), its prefix, its `show` and `hide` names, or the dotted name of a library.
+- `declarations`: the top-level classes, mixins, enums, extensions, typedefs, functions and variables (a getter or
+  setter is a function), each with the names it uses as written (`model.Creature` with the qualifier `model`), those it
+  binds itself left out, how it uses them (`extends`, `with` and a mixin's `on` as inheritance, `implements` as
+  implementation), and the member names it writes after a dot. An extension also has the members it adds; an unnamed
+  one is named `extension on <Type>`.
+
 ### Delphi unit facts
 
 `TreeSitterDependencies.delphiUnit(content)` returns a `DelphiUnit` (types in `languages/delphi/model`), what the

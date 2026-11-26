@@ -321,3 +321,4 @@ visualization/.vscode/launch.json
 visualization/.vscode/settings.json
 .angular/
 __pycache__/
+/AppFlowy/

@@ -4,5 +4,6 @@ enum class Framework {
     REACT,
     ANGULAR,
     ASPNET,
-    ENTITYFRAMEWORK
+    ENTITYFRAMEWORK,
+    FLUTTER
 }

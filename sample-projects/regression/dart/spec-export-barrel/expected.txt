@@ -1,0 +1,5 @@
+# dart.md, declarations, decision 2: an export passes on every public name as a re-export leaf, which depends on what it passes on
+file bin/main.dart -> lib/cellar.dart
+file lib/cellar.dart -> lib/src/creature.dart
+leaf bin/main.dart#hero -> lib/cellar.dart#Creature
+leaf lib/cellar.dart#Creature -> lib/src/creature.dart#Creature

@@ -1,0 +1,2 @@
+# dart.md, libraries: a name with a leading _ is private to its library, no import provides it
+leaf lib/game.dart#Game -> lib/game.dart#_Dice

@@ -81,6 +81,7 @@ its entries by node id under `nodes`:
 | Objective-C       | .m, .mm                               |
 | Vue               | .vue                                  |
 | Rust              | .rs                                   |
+| Dart              | .dart                                 |
 | Angular templates | .html                                 |
 | SQL               | .sql, .pks, .pkb, .pls                |
 | VBA               | .bas, .cls                            |
@@ -150,6 +151,10 @@ The input may be a folder or a single source file. Either way the surrounding fo
 `.dlcignore` file, the framework detection and the paths the words are keyed by are relative to it. A run that finds
 no analysable file fails rather than writing an empty lens. See also
 [files a parser cannot analyse](/docs/analysis/codecharta-shell#files-a-parser-cannot-analyse).
+
+Below a `package.json` that depends on React or Angular, a `.csproj` that references ASP.NET or Entity Framework, or a
+`pubspec.yaml` that depends on Flutter, the words of that framework are stop words too, such as `widget`, `context`
+and `build` in a Flutter app.
 
 To drop project-specific noise words, such as product names, put them in a `.dlcignore` file in that folder: one
 word per line, case-insensitive, with `#` starting a comment line.

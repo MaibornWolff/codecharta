@@ -6,6 +6,7 @@ import de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.analyzer
 import de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.analyzers.angular.AngularTemplateAnalyzer
 import de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.analyzers.cpp.CppAnalyzer
 import de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.analyzers.csharp.CSharpAnalyzer
+import de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.analyzers.dart.DartAnalyzer
 import de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.analyzers.delphi.DelphiAnalyzer
 import de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.analyzers.golang.GoAnalyzer
 import de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.analyzers.java.JavaAnalyzer
@@ -36,6 +37,7 @@ class LanguageAnalyzerFactory {
             SupportedLanguage.VUE -> VueAnalyzer(fileInfo)
             SupportedLanguage.DELPHI -> DelphiAnalyzer(fileInfo)
             SupportedLanguage.RUST -> RustAnalyzer(fileInfo)
+            SupportedLanguage.DART -> DartAnalyzer(fileInfo)
             SupportedLanguage.ANGULAR -> AngularTemplateAnalyzer(fileInfo)
             SupportedLanguage.SQL -> SqlAnalyzer(fileInfo)
             SupportedLanguage.VBA -> VbaAnalyzer(fileInfo)

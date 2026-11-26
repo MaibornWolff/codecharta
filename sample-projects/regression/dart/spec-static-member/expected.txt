@@ -1,0 +1,4 @@
+# dart.md, a qualified name p.N: a p that is no import prefix is the declaration whose member N is
+file lib/facade.dart -> lib/model.dart
+leaf lib/facade.dart#hero -> lib/model.dart#Creature
+leaf lib/facade.dart#type -> lib/model.dart#CreatureType

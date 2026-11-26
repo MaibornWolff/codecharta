@@ -1,0 +1,2 @@
+# dart.md, a simple name 1: what the library declares itself hides what its imports provide
+leaf lib/game.dart#Game -> lib/game.dart#Dice

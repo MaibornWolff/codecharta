@@ -14,6 +14,7 @@ dependencies {
     implementation(libs.kasechange)
 
     implementation(libs.kotlinx.serialization.json)
+    implementation(libs.snakeyaml)
 
     testImplementation(kotlin("test"))
 }

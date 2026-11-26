@@ -2,6 +2,7 @@ package de.maibornwolff.treesitter.excavationsite.api
 
 import de.maibornwolff.treesitter.excavationsite.integration.dependencies.DependenciesFacade
 import de.maibornwolff.treesitter.excavationsite.languages.LanguageRegistry
+import de.maibornwolff.treesitter.excavationsite.languages.dart.model.DartFile
 import de.maibornwolff.treesitter.excavationsite.languages.delphi.model.DelphiUnit
 import de.maibornwolff.treesitter.excavationsite.languages.javascript.JavascriptDependencyMapping
 import de.maibornwolff.treesitter.excavationsite.languages.rust.model.RustModule
@@ -42,6 +43,9 @@ object TreeSitterDependencies {
      * declarations, `impl` blocks and `extern crate`, each at the inline modules around it.
      */
     fun rustModule(content: String): RustModule = DependenciesFacade.rustModule(content)
+
+    /** What a Dart file directs and declares: its directives, and each top-level declaration with the names it uses. */
+    fun dartFile(content: String): DartFile = DependenciesFacade.dartFile(content)
 
     /**
      * What a Delphi unit, program or library declares: its name, the entries of its `uses` clauses, and each declaration

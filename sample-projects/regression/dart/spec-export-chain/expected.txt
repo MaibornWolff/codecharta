@@ -1,0 +1,7 @@
+# dart.md, declarations, decision 2: a re-export of a re-export points at the next library on the way
+file lib/cellar.dart -> lib/model/model.dart
+file lib/game.dart -> lib/cellar.dart
+file lib/model/model.dart -> lib/model/creature.dart
+leaf lib/cellar.dart#Creature -> lib/model/model.dart#Creature
+leaf lib/game.dart#spawn -> lib/cellar.dart#Creature
+leaf lib/model/model.dart#Creature -> lib/model/creature.dart#Creature

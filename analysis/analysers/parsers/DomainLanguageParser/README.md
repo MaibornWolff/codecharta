@@ -15,7 +15,7 @@ The `domain` lens payload keys its entries under `nodes`:
 
 ## Supported Languages
 
-Kotlin, Java, TypeScript, JavaScript, Python, C#, Go, C, C++, PHP, Ruby, Swift, Rust, Objective-C, Vue, shell,
+Kotlin, Java, TypeScript, JavaScript, Python, C#, Go, C, C++, PHP, Ruby, Swift, Rust, Dart, Objective-C, Vue, shell,
 Angular templates (`.html`), SQL, VBA (`.bas`, `.cls`), VB6 forms (`.frm`), Access form and report layouts
 (`.form`, `.report`) and Access macros (`.macro`).
 

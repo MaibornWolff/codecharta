@@ -1,0 +1,4 @@
+# dart.md, declarations: a top-level function or variable is a leaf a name can mean
+file lib/encounter.dart -> lib/dice.dart
+leaf lib/encounter.dart#initiative -> lib/dice.dart#bonus
+leaf lib/encounter.dart#initiative -> lib/dice.dart#rollD20

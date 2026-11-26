@@ -1,0 +1,3 @@
+# dart.md, URIs 1: package:name/path means the lib folder of the package of that name
+file lib/src/stable.dart -> lib/model/centaur.dart
+leaf lib/src/stable.dart#Stable -> lib/model/centaur.dart#Centaur

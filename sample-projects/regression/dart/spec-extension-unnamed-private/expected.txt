@@ -1,0 +1,2 @@
+# dart.md, decision 4: an unnamed extension is in scope in its own library only
+leaf lib/hero.dart#Hero -> lib/hero.dart#extension on String
