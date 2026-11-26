@@ -249,6 +249,29 @@ class DartMetricsTest {
     }
 
     @Test
+    fun `should measure a body that a comment separates from its signature`() {
+        // Arrange
+        val code = """
+            int sign(int value) // keeps the sign
+            {
+              if (value > 0) return 1;
+              return 0;
+            }
+            void rest() /* sleeps */ {
+              print('zzz');
+            }
+        """.trimIndent()
+
+        // Act
+        val result = TreeSitterMetrics.parse(code, Language.DART)
+
+        // Assert
+        assertThat(result.perFunctionMetrics["max_complexity_per_function"]).isEqualTo(1.0)
+        assertThat(result.perFunctionMetrics["max_rloc_per_function"]).isEqualTo(2.0)
+        assertThat(result.perFunctionMetrics["min_rloc_per_function"]).isEqualTo(1.0)
+    }
+
+    @Test
     fun `should measure an expression body and an async body`() {
         // Arrange
         val code = """

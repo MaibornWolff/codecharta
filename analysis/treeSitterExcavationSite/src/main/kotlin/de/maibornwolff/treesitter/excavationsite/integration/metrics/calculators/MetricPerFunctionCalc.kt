@@ -4,6 +4,7 @@ import de.maibornwolff.treesitter.excavationsite.integration.metrics.domain.Avai
 import de.maibornwolff.treesitter.excavationsite.integration.metrics.domain.CalculationContext
 import de.maibornwolff.treesitter.excavationsite.integration.metrics.ports.MetricNodeTypes
 import de.maibornwolff.treesitter.excavationsite.shared.domain.SyntaxNode
+import de.maibornwolff.treesitter.excavationsite.shared.domain.orNull
 import de.maibornwolff.treesitter.excavationsite.shared.infrastructure.walker.NodeTypeMatcher
 import kotlin.math.round
 
@@ -51,6 +52,7 @@ abstract class MetricPerFunctionCalc {
         val node = nodeContext.node
         val nodeType = node.type
 
+        extendOverBodyBesideSignature(node, nodeTypeProvider)
         closeFunctionsEndedBefore(node, nodeTypeProvider)
         enterFunctionBodyIfReached(node, nodeType, nodeTypeProvider)
 
@@ -60,27 +62,36 @@ abstract class MetricPerFunctionCalc {
     }
 
     private fun closeFunctionsEndedBefore(node: SyntaxNode, nodeTypeProvider: MetricNodeTypes) {
-        extendOverBodyBesideSignature(node, nodeTypeProvider)
+        if (isCommentBeforeBodyBesideSignature(node, nodeTypeProvider)) return
         while (currentFunction?.hasEndedBefore(node) == true) {
             openFunctions.removeLast()
         }
     }
 
+    // The cheap checks first: this runs for every node of every language
     private fun extendOverBodyBesideSignature(node: SyntaxNode, nodeTypeProvider: MetricNodeTypes) {
         val function = currentFunction ?: return
-        if (isBodyBesideSignatureOf(function, node, nodeTypeProvider)) {
+        if (function.isInBody ||
+            !NodeTypeMatcher.isNodeTypeAllowed(node, node.type, nodeTypeProvider.functionBodyBesideSignatureNodeTypes)
+        ) {
+            return
+        }
+        if (signatureBefore(node, nodeTypeProvider)?.startByte == function.startByte) {
             function.endRow = node.endRow
             function.endColumn = node.endColumn
         }
     }
 
-    private fun isBodyBesideSignatureOf(function: OpenFunction, node: SyntaxNode, nodeTypeProvider: MetricNodeTypes): Boolean {
-        val signature = node.prevSibling
-        return !function.isInBody &&
-            !signature.isNull &&
-            signature.startByte == function.startByte &&
-            NodeTypeMatcher.isNodeTypeAllowed(node, node.type, nodeTypeProvider.functionBodyBesideSignatureNodeTypes)
-    }
+    private fun signatureBefore(body: SyntaxNode, nodeTypeProvider: MetricNodeTypes): SyntaxNode? =
+        generateSequence(body.prevSibling.orNull()) { it.prevSibling.orNull() }.firstOrNull { !isComment(it, nodeTypeProvider) }
+
+    private fun isCommentBeforeBodyBesideSignature(node: SyntaxNode, nodeTypeProvider: MetricNodeTypes): Boolean =
+        currentFunction?.isInBody == false &&
+            nodeTypeProvider.functionBodyBesideSignatureNodeTypes.simpleNodeTypes.isNotEmpty() &&
+            (isComment(node, nodeTypeProvider) || isComment(node.parent, nodeTypeProvider))
+
+    private fun isComment(node: SyntaxNode, nodeTypeProvider: MetricNodeTypes): Boolean =
+        NodeTypeMatcher.isNodeTypeAllowed(node, node.type, nodeTypeProvider.commentLineNodeTypes)
 
     private fun enterFunctionBodyIfReached(node: SyntaxNode, nodeType: String, nodeTypeProvider: MetricNodeTypes) {
         val function = currentFunction ?: return
