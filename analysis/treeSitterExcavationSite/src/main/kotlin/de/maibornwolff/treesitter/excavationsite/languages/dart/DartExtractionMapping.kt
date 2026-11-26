@@ -2,7 +2,8 @@ package de.maibornwolff.treesitter.excavationsite.languages.dart
 
 import de.maibornwolff.treesitter.excavationsite.languages.dart.extractors.DartStrings
 import de.maibornwolff.treesitter.excavationsite.languages.dart.extractors.extractConstructorName
-import de.maibornwolff.treesitter.excavationsite.languages.dart.extractors.extractLoopVariable
+import de.maibornwolff.treesitter.excavationsite.languages.dart.extractors.extractLoopVariables
+import de.maibornwolff.treesitter.excavationsite.languages.dart.extractors.extractPatternVariables
 import de.maibornwolff.treesitter.excavationsite.languages.dart.extractors.extractRepresentationField
 import de.maibornwolff.treesitter.excavationsite.languages.dart.extractors.extractTypeAliasName
 import de.maibornwolff.treesitter.excavationsite.shared.domain.CommentFormats
@@ -34,7 +35,8 @@ object DartExtractionMapping : ExtractionMapping {
         put("type_parameter", Extract.Identifier(single = ExtractionStrategy.FirstChildByType(TYPE_IDENTIFIER)))
         put("type_alias", Extract.Identifier(customSingle = ::extractTypeAliasName))
         DartNodeTypes.CONSTRUCTOR_SIGNATURES.forEach { put(it, Extract.Identifier(customSingle = ::extractConstructorName)) }
-        put("for_loop_parts", Extract.Identifier(customSingle = ::extractLoopVariable))
+        put("for_loop_parts", Extract.Identifier(customMulti = ::extractLoopVariables))
+        put("pattern_variable_declaration", Extract.Identifier(customMulti = ::extractPatternVariables))
         put("representation_declaration", Extract.Identifier(customSingle = ::extractRepresentationField))
         put("catch_parameters", Extract.Identifier(multi = ExtractionStrategy.AllChildrenByType(IDENTIFIER)))
 

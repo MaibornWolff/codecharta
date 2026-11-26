@@ -329,6 +329,106 @@ class DartFileTest {
     }
 
     @Test
+    fun `should bind the variables of a pattern declaration and read its field names as members`() {
+        // Arrange
+        val code = """
+            void measure(Object shape) {
+              var (width, height) = size();
+              final Point(:x, y: top) = shape;
+              final [first, ...rest] = corners;
+              print(width + height + x + top + first + rest);
+            }
+        """
+
+        // Act
+        val declaration = fileOf(code).declarations.single()
+
+        // Assert
+        assertThat(declaration.uses).containsExactlyInAnyOrder(
+            DartUse("Object"),
+            DartUse("size"),
+            DartUse("Point"),
+            DartUse("corners"),
+            DartUse("print")
+        )
+        assertThat(declaration.selectedMembers).containsExactlyInAnyOrder("x", "y")
+    }
+
+    @Test
+    fun `should bind the variables of a pattern in a for-in loop and use what it iterates`() {
+        // Arrange
+        val code = """
+            void roam() {
+              for (final (name, speed) in creatures) { print(name + speed); }
+              for (final Point(:x) in corners) { print(x); }
+            }
+        """
+
+        // Act
+        val uses = usesOf(code, "roam")
+
+        // Assert
+        assertThat(uses).containsExactlyInAnyOrder(DartUse("creatures"), DartUse("print"), DartUse("Point"), DartUse("corners"))
+    }
+
+    @Test
+    fun `should read neither a statement label nor the field name of a matching pattern as a use`() {
+        // Arrange
+        val code = """
+            void search(Object shape) {
+              outer: for (final row in grid) { continue outer; }
+              if (shape case Rect(width: final w)) { print(w); }
+            }
+        """
+
+        // Act
+        val declaration = fileOf(code).declarations.single()
+
+        // Assert
+        assertThat(declaration.uses).containsExactlyInAnyOrder(DartUse("Object"), DartUse("grid"), DartUse("Rect"), DartUse("print"))
+        assertThat(declaration.selectedMembers).containsExactlyInAnyOrder("width")
+    }
+
+    @Test
+    fun `should read a mixin application class with its base, mixins and interfaces`() {
+        // Arrange
+        val code = """
+            class Centaur = Creature with Galloping implements Fightable;
+        """
+
+        // Act
+        val declaration = fileOf(code).declarations.single()
+
+        // Assert
+        assertThat(declaration.name to declaration.kind).isEqualTo("Centaur" to DartDeclarationKind.CLASS)
+        assertThat(declaration.uses).containsExactlyInAnyOrder(
+            DartUse("Creature", usage = TypeUsage.INHERITANCE),
+            DartUse("Galloping", usage = TypeUsage.INHERITANCE),
+            DartUse("Fightable", usage = TypeUsage.IMPLEMENTATION)
+        )
+    }
+
+    @Test
+    fun `should read an external variable and name an unnamed extension after the whole type it extends`() {
+        // Arrange
+        val code = """
+            external int maxHitPoints;
+            extension on (int, int) { int get sum => 0; }
+            extension on List<int> { int get total => 0; }
+        """
+
+        // Act
+        val declarations = fileOf(code).declarations
+
+        // Assert
+        assertThat(declarations.map { it.name }).containsExactly(
+            "maxHitPoints",
+            "extension on (int, int)",
+            "extension on List<int>"
+        )
+    }
+
+    @Test
     fun `should name an old-style typedef by the name before its parameters`() {
         // Arrange
         val code = """
