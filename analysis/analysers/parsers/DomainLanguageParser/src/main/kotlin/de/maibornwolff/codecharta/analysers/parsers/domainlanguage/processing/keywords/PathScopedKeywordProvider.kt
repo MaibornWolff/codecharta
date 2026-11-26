@@ -31,9 +31,7 @@ class PathScopedKeywordProvider(private val frameworksByPath: Map<Path, Set<Fram
         .flatten()
         .toSet()
 
-    private fun isFileUnderDirectory(filePath: Path, directory: Path): Boolean {
-        val normalizedFile = filePath.normalize()
-        val normalizedDir = directory.normalize()
-        return normalizedFile.startsWith(normalizedDir)
-    }
+    // A run started on a relative folder finds its frameworks below that folder, and its files by absolute paths
+    private fun isFileUnderDirectory(filePath: Path, directory: Path): Boolean =
+        filePath.toAbsolutePath().normalize().startsWith(directory.toAbsolutePath().normalize())
 }
