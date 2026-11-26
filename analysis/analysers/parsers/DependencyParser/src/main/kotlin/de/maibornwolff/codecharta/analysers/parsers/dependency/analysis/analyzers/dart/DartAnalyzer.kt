@@ -29,8 +29,8 @@ class DartAnalyzer(private val fileInfo: FileInfo) : LanguageAnalyzer {
         val declarations = project.factsOf(file).declarations.groupBy { it.name }.map { (name, sameName) ->
             declarationNode(name, sameName)
         }
-        val reexports = project.libraries.reexportsOf(file).map { (name, target) ->
-            node(name, NodeType.REEXPORT, setOf(typeOf(target, TypeOfUsage.USAGE)))
+        val reexports = project.libraries.reexportsOf(file).map { (name, targets) ->
+            node(name, NodeType.REEXPORT, targets.mapTo(HashSet()) { typeOf(it, TypeOfUsage.USAGE) })
         }
         return FileReport(declarations + reexports)
     }

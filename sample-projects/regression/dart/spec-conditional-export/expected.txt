@@ -1,0 +1,7 @@
+# dart.md, decision 3: the re-export of a conditional export points at the declaration in each of its files
+file lib/app.dart -> lib/storage_barrel.dart
+file lib/storage_barrel.dart -> lib/storage.dart
+file lib/storage_barrel.dart -> lib/storage_io.dart
+leaf lib/app.dart#store -> lib/storage_barrel.dart#Storage
+leaf lib/storage_barrel.dart#Storage -> lib/storage.dart#Storage
+leaf lib/storage_barrel.dart#Storage -> lib/storage_io.dart#Storage

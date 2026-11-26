@@ -1,0 +1,11 @@
+# dart.md, namespaces: libraries that export each other pass on all they provide, whatever their names
+file lib/z.dart -> lib/b.dart upward
+file lib/b.dart -> lib/z.dart
+file lib/b.dart -> lib/d.dart
+file lib/user.dart -> lib/z.dart
+leaf lib/z.dart#B -> lib/b.dart#B upward
+leaf lib/z.dart#D -> lib/b.dart#D upward
+leaf lib/b.dart#A -> lib/z.dart#A
+leaf lib/b.dart#D -> lib/d.dart#D
+leaf lib/user.dart#User -> lib/z.dart#B
+leaf lib/user.dart#User -> lib/z.dart#D

@@ -15,7 +15,7 @@ tool. The rules shared by every language are in [README.md](README.md).
   has the file's path plus its name: `lib.model.creature.Creature`. A getter and a setter of one name are one
   declaration. A member of a class and everything inside a function belongs to the declaration around it.
 - An unnamed extension is a declaration named after the type it extends as written, `extension on List<int>`, as no
-  other declaration can name it.
+  other declaration can name it; unnamed extensions on the same type are one declaration with the members of all.
 - A name that an `export` directive passes on is a declaration of the exporting file, of the kind re-export, named by
   the name it passes on, that depends on what it passes on: the declaration, or the re-export of the next library on
   the way (decision 2).
@@ -40,9 +40,11 @@ A conditional import or export (`import 'a.dart' if (dart.library.io) 'b.dart'`)
 - A library provides what its own files declare and what its `export` directives pass on. A name starting with `_` and
   an unnamed extension are private: only their own library sees them, and no export passes them on.
 - `show A, B` lets only the listed names through an import or export, `hide A, B` every name but the listed ones.
-- A name the library declares itself wins over one an export would pass on; of two exports that pass on the same
-  name, the first one's wins (Dart rejects a library where they differ).
-- A library that exports itself through a cycle of exports passes on, inside that cycle, only what it declares itself.
+- A name the library declares itself wins over one an export would pass on; of several exports that pass on the same
+  name, the one with the fewest re-exports on its way to the declaration wins, then the first (Dart rejects a library
+  where they mean different declarations).
+- Libraries that export each other pass on to each other all they provide, as Dart does, whatever the order of their
+  files.
 
 An import binds names and draws no edge of its own; an edge comes from a use of the name.
 
@@ -95,6 +97,9 @@ Each rule is tested by a probe under `sample-projects/regression/dart/`.
 | Declarations, decision 2: an export passes on re-export leaves | `spec-export-barrel` | ok |
 | Declarations, decision 2: the combinators of an export | `spec-export-show` | ok |
 | Declarations, decision 2: a re-export of a re-export | `spec-export-chain` | ok |
+| Declarations, decision 3: a conditional export | `spec-conditional-export` | ok |
+| Declarations: unnamed extensions on the same type | `spec-extension-same-type` | ok |
+| Namespaces: libraries that export each other, whatever their names | `spec-export-cycle-a`, `spec-export-cycle-z` | ok |
 | Namespaces: a part shares the scope and imports of its library | `spec-part` | ok |
 | Namespaces: a private name | `spec-private-name` | ok |
 | Namespaces: `show` and `hide` on imports | `spec-show-hide` | ok |
