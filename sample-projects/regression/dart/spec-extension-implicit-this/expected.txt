@@ -1,0 +1,5 @@
+# dart.md, decision 4: a name no scope binds is a member of this, so an extension in scope that adds it is used
+file lib/search_icon.dart -> lib/result_ext.dart
+leaf lib/result_ext.dart#ResultIcon -> lib/result_ext.dart#Result
+leaf lib/search_icon.dart#SearchIcon -> lib/result_ext.dart#Result
+leaf lib/search_icon.dart#SearchIcon -> lib/result_ext.dart#ResultIcon

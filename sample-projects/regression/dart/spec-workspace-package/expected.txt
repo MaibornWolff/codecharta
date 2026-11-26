@@ -1,0 +1,3 @@
+# dart.md, URIs 1: a package of the project is found by the name its pubspec.yaml declares, wherever it lies
+file app/lib/main.dart -> packages/core/lib/core.dart
+leaf app/lib/main.dart#main -> packages/core/lib/core.dart#runEncounter

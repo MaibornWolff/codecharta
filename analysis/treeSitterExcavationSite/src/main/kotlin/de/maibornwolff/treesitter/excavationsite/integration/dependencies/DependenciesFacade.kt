@@ -9,6 +9,8 @@ import de.maibornwolff.treesitter.excavationsite.languages.accessmacro.extractor
 import de.maibornwolff.treesitter.excavationsite.languages.accessmacro.extractors.MacroObjects
 import de.maibornwolff.treesitter.excavationsite.languages.accessmacro.extractors.MacroReader
 import de.maibornwolff.treesitter.excavationsite.languages.accessmacro.model.AccessMacro
+import de.maibornwolff.treesitter.excavationsite.languages.dart.extractors.DartFileReader
+import de.maibornwolff.treesitter.excavationsite.languages.dart.model.DartFile
 import de.maibornwolff.treesitter.excavationsite.languages.delphi.extractors.UnitReader
 import de.maibornwolff.treesitter.excavationsite.languages.delphi.model.DelphiUnit
 import de.maibornwolff.treesitter.excavationsite.languages.rust.extractors.ModuleReader
@@ -76,6 +78,12 @@ object DependenciesFacade {
     fun rustModule(content: String): RustModule {
         val grammar = NativeTreeSitter.grammar(LanguageRegistry.getGrammarLibrary(Language.RUST))
         return FfmSyntaxTree.parse(content, grammar).use { it.readReleasingReachedNodes(ModuleReader::read) }
+    }
+
+    /** What a Dart file directs and declares, for the name lookup of `dart.md`. */
+    fun dartFile(content: String): DartFile {
+        val grammar = NativeTreeSitter.grammar(LanguageRegistry.getGrammarLibrary(Language.DART))
+        return FfmSyntaxTree.parse(content, grammar).use { it.readReleasingReachedNodes(DartFileReader::read) }
     }
 
     /** What a Delphi source declares, for the name lookup of `delphi.md`. */

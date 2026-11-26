@@ -73,7 +73,7 @@ works in. `leaves` are the individual declarations, `namespaces` the packages co
 - **`namespaces`** lists the packages with their level and their `parent`, the package containing them.
   The hierarchy comes from `parent`, never from the dots of a key.
 - **`language`** is the language the declaration is written in, lower case: `java`, `kotlin`, `csharp`,
-  `cpp`, `go`, `php`, `python`, `typescript`, `javascript`, `vue`, `delphi`, `rust`, `angular`, `sql` or `vba`.
+  `cpp`, `go`, `php`, `python`, `typescript`, `javascript`, `vue`, `delphi`, `rust`, `dart`, `angular`, `sql` or `vba`.
 - **`usage`** names how the source declaration uses the target: `usage`, `inheritance`,
   `implementation`, `instantiation`, `argument`, `return_value`, `constant_access`, `friend` for the class a C++
   `friend` declaration names, and `part_of` from an
@@ -158,6 +158,10 @@ edges on common project layouts; every item below is a bug in DependaCharta that
 - A Rust name is resolved as the compiler does, through the module tree of its crate: crate names from `Cargo.toml`,
   modules from the `mod` declarations and `#[path]`, function bodies and macro calls included; a `pub use` is a leaf of
   its own that the code importing through it points at, rather than an alias folded onto the declaration.
+- A Dart name is resolved as the compiler does, through the libraries of the run: its own library with its parts, then
+  its imports with their prefixes and `show`/`hide` combinators, `package:` URIs found by the `name` of each
+  `pubspec.yaml`; a name an `export` passes on is a leaf of its own, and a member after a dot is a use of each
+  extension in scope that adds it.
 - A Delphi name is resolved as the compiler does, through the units of the run by their unit name: the members of its
   class and the class's project ancestors, the own unit, then the units of the `uses` clauses, the last listed first;
   free routines, constants, variables and the main code are leaves of their own.
@@ -179,7 +183,8 @@ edges on common project layouts; every item below is a bug in DependaCharta that
    types they use. Imports are resolved through the language's own rules, plus tsconfig/jsconfig path
    aliases, bundler aliases (webpack, vite, vue.config), Module Federation remotes, workspace packages and
    `package.json` entry files, Go's `go.mod` files and `vendor/` folders, the folders above Python's top-level
-   packages, Rust's `Cargo.toml` files and `mod` declarations, the unit names of Delphi's files, and the schemas,
+   packages, Rust's `Cargo.toml` files and `mod` declarations, the package names of Dart's `pubspec.yaml` files, the
+   unit names of Delphi's files, and the schemas,
    packages and changed objects of SQL files, and the module names of VBA files. TypeScript,
    JavaScript and Vue write every name as the full path of what its binding names, so the resolve step only looks that
    path up.
@@ -202,8 +207,8 @@ differ from the namespace levels in the logical layer — which are DependaChart
 
 ## Supported languages
 
-Java, Kotlin, C#, C/C++, Go, Python, PHP, TypeScript, JavaScript, Vue, Delphi, Rust, Angular templates, SQL and VBA
-(with VB6 forms, Access form and report layouts and Access macros).
+Java, Kotlin, C#, C/C++, Go, Python, PHP, TypeScript, JavaScript, Vue, Delphi, Rust, Dart, Angular templates, SQL and
+VBA (with VB6 forms, Access form and report layouts and Access macros).
 
 An Angular template (`.html`) depends on each component and directive whose selector matches one of its elements, as
 the Angular compiler matches them by tag, attribute and value, property, two-way and event binding, class and, for a

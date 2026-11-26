@@ -311,9 +311,9 @@ class ApiSignatureContractTest {
     @Nested
     inner class LanguageEnumContract {
         @Test
-        fun `should have exactly 24 language values`() {
+        fun `should have exactly 25 language values`() {
             // Assert
-            assertThat(Language.entries).hasSize(24)
+            assertThat(Language.entries).hasSize(25)
         }
 
         @Test
@@ -410,6 +410,12 @@ class ApiSignatureContractTest {
         fun `should contain RUST`() {
             // Assert
             assertThat(Language.valueOf("RUST")).isEqualTo(Language.RUST)
+        }
+
+        @Test
+        fun `should contain DART`() {
+            // Assert
+            assertThat(Language.valueOf("DART")).isEqualTo(Language.DART)
         }
 
         @Test

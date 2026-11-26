@@ -150,7 +150,7 @@ There is no analytics, tracking or telemetry.
 
 | | |
 | --- | --- |
-| **Source code** | [Unified parser](https://codecharta.com/docs/parser/unified): Java, Kotlin, TypeScript, JavaScript, Python, C#, C, C++, Go, Rust, PHP, Ruby, Swift, Objective-C, Vue, Bash, Delphi, Angular templates, SQL |
+| **Source code** | [Unified parser](https://codecharta.com/docs/parser/unified): Java, Kotlin, TypeScript, JavaScript, Python, C#, C, C++, Go, Rust, Dart, PHP, Ruby, Swift, Objective-C, Vue, Bash, Delphi, Angular templates, SQL |
 | **Dependencies** | [Dependency parser](https://codecharta.com/docs/parser/dependency): imports between files, cycles and upward dependencies |
 | **Domain language** | [Domain language parser](https://codecharta.com/docs/parser/domain-language): words and phrases with frequency and TF-IDF |
 | **Version control** | [Git log](https://codecharta.com/docs/parser/git-log), [SVN log](https://codecharta.com/docs/parser/svn-log) |

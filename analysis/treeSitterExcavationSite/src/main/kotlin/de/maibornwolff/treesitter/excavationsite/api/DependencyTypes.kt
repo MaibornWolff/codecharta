@@ -4,6 +4,12 @@ package de.maibornwolff.treesitter.excavationsite.api
 
 import de.maibornwolff.treesitter.excavationsite.languages.accesslayout.model.AccessLayout
 import de.maibornwolff.treesitter.excavationsite.languages.accessmacro.model.AccessMacro
+import de.maibornwolff.treesitter.excavationsite.languages.dart.model.DartDeclaration
+import de.maibornwolff.treesitter.excavationsite.languages.dart.model.DartDeclarationKind
+import de.maibornwolff.treesitter.excavationsite.languages.dart.model.DartDirective
+import de.maibornwolff.treesitter.excavationsite.languages.dart.model.DartDirectiveKind
+import de.maibornwolff.treesitter.excavationsite.languages.dart.model.DartFile
+import de.maibornwolff.treesitter.excavationsite.languages.dart.model.DartUse
 import de.maibornwolff.treesitter.excavationsite.languages.delphi.model.DelphiDeclaration
 import de.maibornwolff.treesitter.excavationsite.languages.delphi.model.DelphiDeclarationKind
 import de.maibornwolff.treesitter.excavationsite.languages.delphi.model.DelphiName
@@ -81,6 +87,12 @@ typealias RustExternCrate = RustExternCrate
 typealias RustPath = RustPath
 typealias RustNamespace = RustNamespace
 typealias RustVisibility = RustVisibility
+typealias DartFile = DartFile
+typealias DartDirective = DartDirective
+typealias DartDirectiveKind = DartDirectiveKind
+typealias DartDeclaration = DartDeclaration
+typealias DartDeclarationKind = DartDeclarationKind
+typealias DartUse = DartUse
 typealias SqlScript = SqlScript
 typealias SqlObject = SqlObject
 typealias SqlObjectKind = SqlObjectKind

@@ -1,0 +1,70 @@
+# Identifiers
+Logging
+MAX_RETRIES
+Repository
+Sample
+SampleText
+Status
+T
+Transform
+_count
+a
+active
+addSuffix
+b
+c
+calculate
+chainedCall
+compareTo
+completed
+count
+count
+count
+d
+describe
+e
+error
+find
+i
+id
+id
+label
+load
+log
+message
+name
+named
+other
+pending
+prefix
+result
+transform
+value
+value
+value
+value
+value
+values
+
+# Comments
+A sample service.
+Maximum number of retries.
+Retry until done
+Status of a task,
+from pending to completed.
+
+# Strings
+
+
+ 
+ 
+ -sample
+-
+Sample   with   items
+first
+many
+negative
+none
+one
+second
+two

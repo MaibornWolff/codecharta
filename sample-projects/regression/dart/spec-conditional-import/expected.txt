@@ -1,0 +1,5 @@
+# dart.md, decision 3: the files of a conditional import are alternatives, and a use points at each of them
+file lib/app.dart -> lib/storage.dart
+file lib/app.dart -> lib/storage_io.dart
+leaf lib/app.dart#store -> lib/storage.dart#Storage
+leaf lib/app.dart#store -> lib/storage_io.dart#Storage

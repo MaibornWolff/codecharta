@@ -1,0 +1,5 @@
+# dart.md, URIs 2: a relative URI starts at the folder of the file that writes it
+file lib/hero.dart -> lib/model/creature.dart
+file lib/hero.dart -> shared/dice.dart
+leaf lib/hero.dart#Hero -> lib/model/creature.dart#Creature usage=inheritance
+leaf lib/hero.dart#Hero -> shared/dice.dart#Dice

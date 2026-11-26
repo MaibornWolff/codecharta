@@ -445,6 +445,70 @@ class FrameworkDetectorTest {
     }
 
     @Test
+    fun `should detect Flutter from the dependencies of a pubspec`(
+        @TempDir tempDir: Path
+    ) {
+        // Arrange
+        val appDir = Files.createDirectory(tempDir.resolve("app"))
+        appDir.resolve("pubspec.yaml").writeText(
+            """
+            name: cellar
+            dependencies:
+              flutter:
+                sdk: flutter
+              collection: ^1.18.0
+            """.trimIndent()
+        )
+        val detector = FrameworkDetector()
+
+        // Act
+        val frameworksByPath = detector.detectFrameworks(tempDir)
+
+        // Assert
+        assertEquals(mapOf(appDir to setOf(Framework.FLUTTER)), frameworksByPath)
+    }
+
+    @Test
+    fun `should detect Flutter from the dev dependencies of a pubspec`(
+        @TempDir tempDir: Path
+    ) {
+        // Arrange
+        tempDir.resolve("pubspec.yaml").writeText(
+            """
+            name: cellar_widgets
+            dev_dependencies:
+              flutter_test:
+                sdk: flutter
+            """.trimIndent()
+        )
+        val detector = FrameworkDetector()
+
+        // Act
+        val frameworksByPath = detector.detectFrameworks(tempDir)
+
+        // Assert
+        assertEquals(mapOf(tempDir to setOf(Framework.FLUTTER)), frameworksByPath)
+    }
+
+    @Test
+    fun `should not detect a framework for a pure Dart pubspec or an unreadable one`(
+        @TempDir tempDir: Path
+    ) {
+        // Arrange
+        val pureDir = Files.createDirectory(tempDir.resolve("pure"))
+        val brokenDir = Files.createDirectory(tempDir.resolve("broken"))
+        pureDir.resolve("pubspec.yaml").writeText("name: dice\ndependencies:\n  collection: ^1.18.0\n")
+        brokenDir.resolve("pubspec.yaml").writeText("name: [unclosed")
+        val detector = FrameworkDetector()
+
+        // Act
+        val frameworksByPath = detector.detectFrameworks(tempDir)
+
+        // Assert
+        assertTrue(frameworksByPath.isEmpty())
+    }
+
+    @Test
     fun `should skip the project files of folders the gitignore excludes`(
         @TempDir tempDir: Path
     ) {

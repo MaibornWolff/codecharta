@@ -7,6 +7,7 @@ import de.maibornwolff.treesitter.excavationsite.languages.bash.BashDefinition
 import de.maibornwolff.treesitter.excavationsite.languages.c.CDefinition
 import de.maibornwolff.treesitter.excavationsite.languages.cpp.CppDefinition
 import de.maibornwolff.treesitter.excavationsite.languages.csharp.CSharpDefinition
+import de.maibornwolff.treesitter.excavationsite.languages.dart.DartDefinition
 import de.maibornwolff.treesitter.excavationsite.languages.delphi.DelphiDefinition
 import de.maibornwolff.treesitter.excavationsite.languages.go.GoDefinition
 import de.maibornwolff.treesitter.excavationsite.languages.java.JavaDefinition
@@ -47,6 +48,7 @@ object LanguageRegistry {
         Language.VUE to Registration(GrammarLibrary("javascript"), VueDefinition),
         Language.DELPHI to Registration(GrammarLibrary("pascal"), DelphiDefinition),
         Language.RUST to Registration(GrammarLibrary("rust"), RustDefinition),
+        Language.DART to Registration(GrammarLibrary("dart"), DartDefinition),
         Language.ANGULAR to Registration(GrammarLibrary("angular"), AngularDefinition),
         Language.SQL to Registration(GrammarLibrary("sql-island", "sql_island"), SqlDefinition),
         Language.VBA to Registration(GrammarLibrary("vba"), VbaDefinition),

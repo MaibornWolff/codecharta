@@ -1,0 +1,2 @@
+class Dice {}
+class Loaded {}

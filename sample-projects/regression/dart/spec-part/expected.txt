@@ -1,0 +1,5 @@
+# dart.md, libraries: a part shares the scope and the imports of its library
+file lib/creature.dart -> lib/creature_parts.dart
+file lib/creature_parts.dart -> lib/speed.dart
+leaf lib/creature.dart#Creature -> lib/creature_parts.dart#HitPoints
+leaf lib/creature_parts.dart#HitPoints -> lib/speed.dart#Speed

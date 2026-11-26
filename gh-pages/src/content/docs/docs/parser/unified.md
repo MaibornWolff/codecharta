@@ -64,6 +64,7 @@ Usage: ccsh unifiedparser [-h] [--bypass-gitignore] [--commit=<ref>] [-ibf]
 | Vue          | .vue                                   |
 | Delphi       | .pas, .dpr                             |
 | Rust         | .rs                                    |
+| Dart         | .dart                                  |
 | Angular/HTML | .html                                  |
 | SQL          | .sql, .pks, .pkb, .pls                 |
 | VBA          | .bas, .cls                             |
@@ -292,6 +293,15 @@ One grammar covers ANSI SQL, T-SQL, PL/SQL, PL/pgSQL and MySQL, so no dialect ha
 - **Functions**: `function_item`, `function_signature_item` (bodyless trait method signatures), `closure_expression`
 - **Logical operators**: `&&`, `||` in binary expressions
 
+#### Dart (.dart)
+
+- **Control flow**: `if_statement`, `for_statement` (also `for … in`), `while_statement`, `do_statement`, each `case` of
+  a `switch` statement (not `default`), each case of a `switch` expression but its `_` wildcard case, a `when` guard,
+  each `catch` and `on` handler of a `try`, `if` and `for` elements of a collection literal
+- **Functions**: methods, constructors with a body, getters, setters and operators of a class, mixin, enum or extension,
+  top-level and local functions; `function_expression` (a lambda) contributes only to complexity
+- **Logical operators**: `&&`, `||`, the conditional `? :`, `??` and `??=`
+
 #### Angular templates (.html)
 
 - **Control flow blocks**: `@if`, `@else if`, `@for`, each `@case` of `@switch`, `@defer` (`@else`, `@empty`, `@default` and
@@ -323,6 +333,7 @@ These nodes count as comment lines, per language:
 - **Bash**: `comment`
 - **Delphi**: `comment` (covers `//` line, `{ }` brace, and `(* *)` star comments)
 - **Rust**: `line_comment`, `block_comment` (cover `//`, `///`, `//!` and `/* */`, `/** */`, `/*! */`)
+- **Dart**: `comment`, `documentation_comment` (cover `//`, `/* */` and `///`, `/** */`)
 - **Angular templates**: `comment` (`<!-- -->`)
 - **SQL**: `comment` (covers `--` line, `/* */` block and MySQL's `#` comments)
 
@@ -415,6 +426,13 @@ These definitions count as functions, per language:
 - **Functions**: `function_item` (free functions, `impl` methods, trait default methods) and `function_signature_item`
   (bodyless trait method signatures). `closure_expression` contributes only to complexity and is not counted as a function.
 
+#### Dart (.dart)
+
+- **Functions**: every function with a body: a method, a constructor with a body, a getter, a setter or an operator, and
+  a top-level or local function. An abstract or `external` declaration and a constructor without a body, such as
+  `const Creature(this.name);`, are not counted; a lambda contributes only to complexity. A body stands beside its
+  signature in the grammar, and the function spans both.
+
 #### Angular templates (.html)
 
 - **Functions**: none, a template declares no functions
@@ -454,6 +472,7 @@ These nodes count as parameters, per language:
 - **Bash**: not counted, as Bash functions declare no parameters
 - **Delphi**: `declArg`
 - **Rust**: `parameter` (the `self` receiver is a distinct `self_parameter` node and is excluded)
+- **Dart**: `formal_parameter`, the optional `[ ]` and named `{ }` ones and `this.`/`super.` parameters included
 - **Angular templates**: not counted, as a template declares no functions
 - **SQL**: `parameter`, in parentheses or, in T-SQL, as a bare `@name type` list
 
@@ -538,6 +557,11 @@ Message chains are not applicable to SQL as it does not support method chaining.
 
 - **Chain nodes**: `call_expression`, `field_expression`
 - **Call nodes**: `call_expression`
+
+#### Dart (.dart)
+
+- **Chain**: the selectors written one after the other on an expression (`.name`, `?.name`, `(…)`, `[…]`), of which a
+  `(…)` is a call; a cascade (`..`) is none
 
 #### Angular templates (.html)
 

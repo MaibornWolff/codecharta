@@ -34,6 +34,9 @@ sealed class Metric {
     /** Node marks function body boundaries with conditional matching requirements. */
     data class FunctionBodyConditional(val condition: MetricCondition) : Metric()
 
+    /** Node directly follows a function node and holds its body, for grammars that put a body beside its signature. */
+    data object FunctionBodyBesideSignature : Metric()
+
     /** Node is a function parameter. */
     data object Parameter : Metric()
 

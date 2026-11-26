@@ -51,7 +51,7 @@ abstract class MetricPerFunctionCalc {
         val node = nodeContext.node
         val nodeType = node.type
 
-        closeFunctionsEndedBefore(node)
+        closeFunctionsEndedBefore(node, nodeTypeProvider)
         enterFunctionBodyIfReached(node, nodeType, nodeTypeProvider)
 
         if (NodeTypeMatcher.isNodeTypeAllowed(node, nodeType, nodeTypeProvider.numberOfFunctionsNodeTypes) && !isOpenedBy(node)) {
@@ -59,10 +59,27 @@ abstract class MetricPerFunctionCalc {
         }
     }
 
-    private fun closeFunctionsEndedBefore(node: SyntaxNode) {
+    private fun closeFunctionsEndedBefore(node: SyntaxNode, nodeTypeProvider: MetricNodeTypes) {
+        extendOverBodyBesideSignature(node, nodeTypeProvider)
         while (currentFunction?.hasEndedBefore(node) == true) {
             openFunctions.removeLast()
         }
+    }
+
+    private fun extendOverBodyBesideSignature(node: SyntaxNode, nodeTypeProvider: MetricNodeTypes) {
+        val function = currentFunction ?: return
+        if (isBodyBesideSignatureOf(function, node, nodeTypeProvider)) {
+            function.endRow = node.endRow
+            function.endColumn = node.endColumn
+        }
+    }
+
+    private fun isBodyBesideSignatureOf(function: OpenFunction, node: SyntaxNode, nodeTypeProvider: MetricNodeTypes): Boolean {
+        val signature = node.prevSibling
+        return !function.isInBody &&
+            !signature.isNull &&
+            signature.startByte == function.startByte &&
+            NodeTypeMatcher.isNodeTypeAllowed(node, node.type, nodeTypeProvider.functionBodyBesideSignatureNodeTypes)
     }
 
     private fun enterFunctionBodyIfReached(node: SyntaxNode, nodeType: String, nodeTypeProvider: MetricNodeTypes) {

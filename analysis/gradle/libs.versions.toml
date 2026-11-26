@@ -21,6 +21,7 @@ tree-sitter-bash = "0.25.1"
 tree-sitter-c = "0.24.1"
 tree-sitter-cpp = "0.23.4"
 tree-sitter-csharp = "0.23.1"
+tree-sitter-dart = "master-a"
 tree-sitter-go = "0.25.0"
 tree-sitter-java = "0.23.5"
 tree-sitter-javascript = "0.25.0"
@@ -91,6 +92,7 @@ tree-sitter-bash = { group = "io.github.bonede", name = "tree-sitter-bash", vers
 tree-sitter-c = { group = "io.github.bonede", name = "tree-sitter-c", version.ref = "tree-sitter-c" }
 tree-sitter-cpp = { group = "io.github.bonede", name = "tree-sitter-cpp", version.ref = "tree-sitter-cpp" }
 tree-sitter-csharp = { group = "io.github.bonede", name = "tree-sitter-c-sharp", version.ref = "tree-sitter-csharp" }
+tree-sitter-dart = { group = "io.github.bonede", name = "tree-sitter-dart", version.ref = "tree-sitter-dart" }
 tree-sitter-go = { group = "io.github.bonede", name = "tree-sitter-go", version.ref = "tree-sitter-go" }
 tree-sitter-java = { group = "io.github.bonede", name = "tree-sitter-java", version.ref = "tree-sitter-java" }
 tree-sitter-javascript = { group = "io.github.bonede", name = "tree-sitter-javascript", version.ref = "tree-sitter-javascript" }

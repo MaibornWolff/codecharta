@@ -1,0 +1,5 @@
+# dart.md, a qualified name p.N: N in what the imports with the prefix p provide
+file lib/facade.dart -> lib/dto.dart
+file lib/facade.dart -> lib/model.dart
+leaf lib/facade.dart#Facade -> lib/dto.dart#Creature
+leaf lib/facade.dart#Facade -> lib/model.dart#Creature

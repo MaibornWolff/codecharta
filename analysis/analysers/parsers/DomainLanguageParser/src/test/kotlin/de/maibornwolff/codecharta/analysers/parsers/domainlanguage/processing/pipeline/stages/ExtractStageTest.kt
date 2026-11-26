@@ -357,6 +357,33 @@ class ExtractStageTest {
     }
 
     @Test
+    fun `should extract identifiers comments and strings from Dart source code`() {
+        // Arrange
+        val dartStage = ExtractStage(Language.DART)
+        val sourceCode =
+            """
+            /// Represents a customer order
+            class OrderProcessor {
+              final String orderId;
+              void process() {
+                final message = 'Processing order';
+              }
+            }
+            """.trimIndent()
+
+        // Act
+        val result = dartStage.extract(sourceCode)
+
+        // Assert
+        val identifiers = result.filter { it.context == ExtractionContext.IDENTIFIER }.map { it.text }
+        val comments = result.filter { it.context == ExtractionContext.COMMENT }.map { it.text }
+        val strings = result.filter { it.context == ExtractionContext.STRING }.map { it.text }
+        assertEquals(listOf("OrderProcessor", "orderId", "process", "message"), identifiers)
+        assertEquals(listOf("Represents a customer order"), comments)
+        assertEquals(listOf("Processing order"), strings)
+    }
+
+    @Test
     fun `should extract identifiers comments and strings from Rust source code`() {
         // Arrange
         val rustStage = ExtractStage(Language.RUST)

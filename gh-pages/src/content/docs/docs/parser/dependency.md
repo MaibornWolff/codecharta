@@ -133,7 +133,7 @@ gzipped; output is gzipped by default.
 
 ## Supported languages
 
-Java, Kotlin, C#, C/C++, Go, Python, PHP, TypeScript, JavaScript, Vue, Delphi, Rust, Angular templates, SQL and VBA, with
+Java, Kotlin, C#, C/C++, Go, Python, PHP, TypeScript, JavaScript, Vue, Delphi, Rust, Dart, Angular templates, SQL and VBA, with
 the same file extensions as the [Unified Parser](/docs/parser/unified#supported-languages). C files (`.c`, `.h`) are
 read as C++.
 
@@ -206,6 +206,17 @@ it points at, an `impl` block in another file than its type a leaf of that file,
 as `Creature::new()` or `SpeedType::Walking`, is a use of the type. Function bodies, calls, constants and macros count,
 the arguments of a macro read as the expressions they almost always are; a method called on a variable draws no edge.
 Code under `#[cfg(test)]` counts only in a run that analyses a Rust file in a test folder, so with `--include-tests`.
+
+Dart resolves a name as the compiler does, through the libraries of the analysed folder. A `package:name/…` URI means
+the `lib` folder of the `pubspec.yaml` whose `name` is `name`, wherever it lies, so the packages of a workspace find
+each other; a relative URI starts at the writing file, and `dart:` and outside packages such as Flutter mean no file. A
+name means a declaration of its own library, its parts included, else what the imports without a prefix provide, and
+`p.Name` what the imports with the prefix `p` provide, each through its `show` and `hide` combinators; a parameter, a
+local or a member of the declaration hides a top-level name, and a name starting with `_` stays in its library. A name
+an `export` passes on is a leaf of its own that the code importing through it points at, every file of a conditional
+import is an alternative, and `Creature.create()` is a use of `Creature`. A member called after a dot, or a name no
+place binds inside a class, is a use of every extension in scope that adds a member of that name, as the type of the
+value is not inferred.
 
 Delphi resolves a name as the compiler does, through the units of the analysed folder by their unit name, wherever the
 file lies. A name means a local declaration, a parameter or `Result` first, then a member of its class, of the class's

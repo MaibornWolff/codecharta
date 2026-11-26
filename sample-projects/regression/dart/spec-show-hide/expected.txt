@@ -1,0 +1,5 @@
+# dart.md, binding: show lets only the names it lists through, hide every name but those it lists
+file lib/user.dart -> lib/dto.dart
+file lib/user.dart -> lib/model.dart
+leaf lib/user.dart#User -> lib/dto.dart#Speed
+leaf lib/user.dart#User -> lib/model.dart#Creature

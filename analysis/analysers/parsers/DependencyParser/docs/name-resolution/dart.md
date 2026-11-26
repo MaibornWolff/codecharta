@@ -1,0 +1,132 @@
+# Name resolution: Dart
+
+Follows the Dart language specification, sections "Libraries and Scripts" (imports, exports, parts and their
+namespaces), "Lexical Rules" on identifiers starting with `_`, and "Extensions", and the package resolution of the `pub`
+tool. The rules shared by every language are in [README.md](README.md).
+
+## Declarations
+
+- A library is a `.dart` file with the parts its `part` directives name; a part has no library of its own. Its
+  logical path is its file path below the analysis root without `.dart`: `lib/model/creature.dart` is
+  `lib.model.creature`, `lib/creature.g.dart` is `lib.creature_g` (the dots of a file name become `_`, as in every
+  language).
+- A class, mixin, enum, extension, typedef, function, getter, setter or variable declared at the top level of a file
+  has the file's path plus its name: `lib.model.creature.Creature`. A getter and a setter of one name are one
+  declaration. A member of a class and everything inside a function belongs to the declaration around it.
+- An unnamed extension is a declaration named after the type it extends, `extension on String`, as no other
+  declaration can name it.
+- A name that an `export` directive passes on is a declaration of the exporting file, of the kind re-export, named by
+  the name it passes on, that depends on what it passes on: the declaration, or the re-export of the next library on
+  the way (decision 2).
+
+## URIs
+
+The URI of an `import`, `export` or `part` directive means a file of the project:
+
+1. `package:name/path` means `lib/path` below the folder of the `pubspec.yaml` whose `name` is `name`, wherever in the
+   analysis root it lies; of several packages of that name, the one that shares the longest folder path with the
+   writing file.
+2. A relative URI starts at the folder of the writing file; `../` steps out of it. One that leaves the analysis root
+   means no file.
+3. A `dart:` URI, any other scheme, a package no `pubspec.yaml` of the project declares and a file the run does not
+   analyse mean no file: a library such as `dart:async` or `package:flutter/material.dart`. A name through it draws no
+   edge.
+
+A conditional import or export (`import 'a.dart' if (dart.library.io) 'b.dart'`) means each of its files (decision 3).
+
+## Namespaces
+
+- A library provides what its own files declare and what its `export` directives pass on. A name starting with `_` and
+  an unnamed extension are private: only their own library sees them, and no export passes them on.
+- `show A, B` lets only the listed names through an import or export, `hide A, B` every name but the listed ones.
+- A name the library declares itself wins over one an export would pass on; of two exports that pass on the same
+  name, the first one's wins (Dart rejects a library where they differ).
+- A library that exports itself through a cycle of exports passes on, inside that cycle, only what it declares itself.
+
+An import binds names and draws no edge of its own; an edge comes from a use of the name.
+
+## A simple name `N`
+
+Looked up in this order; the first place that binds `N` wins:
+
+1. The declaration it is written in: a parameter, a local variable, a loop, catch or pattern variable, a member of the
+   class, mixin, enum or extension, a type parameter. Such a name draws no edge (decision 1).
+2. The library: what its files, the parts included, declare.
+3. The imports without a prefix: what each provides, through its combinators. A name several provide means each of
+   them.
+4. None of these: no edge; it may be a member of `this`, see decision 4.
+
+`dart:core` is imported by every library and declares nothing of the project.
+
+## A qualified name `p.N`
+
+- If `p` is the prefix of one or more imports of the library (`import 'model.dart' as model`), `p.N` is the name `N`
+  those imports provide, through their combinators.
+- Otherwise `p` is looked up as a simple name: `Creature.create()` and `CreatureType.dragon` are uses of `Creature` and
+  `CreatureType`, and a `p` that is a local or a member draws no edge.
+
+## Extensions
+
+A member written after a dot (`.`, `?.`, `..`) is a use of every extension in scope that adds a member of that name:
+the extensions of the own library and those the imports provide, prefixed or not. A simple name that no place binds is a
+member of `this` and counts the same way (decision 4).
+
+## Kinds of use
+
+- A type after `extends`, `with` or a mixin's `on` is used as `inheritance`, one after `implements` as `implementation`.
+- Every other use is `usage`.
+
+## Probes
+
+Each rule is tested by a probe under `sample-projects/regression/dart/`.
+
+| Rule | Probe | Today |
+| --- | --- | --- |
+| URIs 1: `package:` means the package's `lib` folder | `spec-package-import` | ok |
+| URIs 1: a package by its name, wherever it lies | `spec-workspace-package` | ok |
+| URIs 2: a relative URI | `spec-relative-import` | ok |
+| URIs 3: a platform library or another package | `spec-library-import` | ok |
+| URIs, decision 3: the files of a conditional import | `spec-conditional-import` | ok |
+| Declarations: a top-level function and variable | `spec-top-level-function` | ok |
+| Declarations: an unnamed extension | `spec-unnamed-extension` | ok |
+| Declarations, decision 2: an export passes on re-export leaves | `spec-export-barrel` | ok |
+| Declarations, decision 2: the combinators of an export | `spec-export-show` | ok |
+| Declarations, decision 2: a re-export of a re-export | `spec-export-chain` | ok |
+| Namespaces: a part shares the scope and imports of its library | `spec-part` | ok |
+| Namespaces: a private name | `spec-private-name` | ok |
+| Namespaces: `show` and `hide` on imports | `spec-show-hide` | ok |
+| Namespaces: an import alone draws no edge | `spec-unused-import` | ok |
+| Simple name 1, decision 1: a parameter, local or member | `spec-local-binding` | ok |
+| Simple name 2: the library before its imports | `spec-own-over-import` | ok |
+| Qualified name: an import prefix | `spec-prefix-import` | ok |
+| Qualified name: a static member or enum value | `spec-static-member` | ok |
+| Extensions, decision 4: a member after a dot | `spec-extension-member` | ok |
+| Extensions, decision 4: a member of `this` | `spec-extension-implicit-this` | ok |
+| Extensions: an unnamed extension is private | `spec-extension-unnamed-private` | ok |
+| Kinds of use: `extends`, `with`, `on` and `implements` | `spec-inheritance` | ok |
+
+## Not supported
+
+- The type of an expression is not inferred: a member called on a value draws no edge, and an extension member is
+  matched by its name alone, so a name that the receiver's own type declares too points at the extension as well.
+- The scope of a name a declaration binds is the whole declaration, not the block it is declared in.
+- `package_config.json`, `dependency_overrides` and a package's `path` dependencies are not read; a package is found by
+  the `name` of a `pubspec.yaml` of the analysed folder.
+- Generated part files that are not in the analysed folder (`*.g.dart`, `*.freezed.dart` left out by `.gitignore`)
+  declare nothing, so what the code uses of them draws no edge.
+- Syntax newer than the grammar: an extension type and an unnamed `library;` directive do not parse, so what such a
+  file declares is missing.
+
+## Decisions
+
+1. A name a declaration binds anywhere inside, a parameter, a local, a member or a type parameter, hides a top-level
+   name of the same name in the whole declaration, which only a file that binds one name in one place and uses the
+   top-level name in another would tell apart (decided 2026-11-26).
+2. A name an `export` passes on is a re-export declaration of the exporting file: a use through the library points at
+   it, and it points at what it passes on, as a TypeScript `export *` and a Python `__init__.py` do (decided
+   2026-11-26).
+3. The files of a conditional import or export are alternatives, of which only the platform decides, and a use points
+   at each of them, as a Go name points at every build-tag variant (decided 2026-11-26).
+4. A member name written after a dot, or a simple name that no place binds, is a use of every extension in scope that
+   adds a member of that name, as an extension method is the only kind of member an import brings in (decided
+   2026-11-26).

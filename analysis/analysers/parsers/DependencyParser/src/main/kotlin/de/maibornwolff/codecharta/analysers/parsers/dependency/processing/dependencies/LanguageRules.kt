@@ -6,6 +6,7 @@ import de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.analyzer
 import de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.analyzers.csharp.CSharpCopyRules
 import de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.analyzers.csharp.CSharpNameRules
 import de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.analyzers.csharp.CSharpProjects
+import de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.analyzers.dart.DartNameRules
 import de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.analyzers.delphi.DelphiNameRules
 import de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.analyzers.golang.GoNameRules
 import de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.analyzers.golang.goCopyRules
@@ -36,6 +37,7 @@ internal object LanguageRules {
         SupportedLanguage.PHP -> PhpNameRules
         SupportedLanguage.PYTHON -> PythonNameRules
         SupportedLanguage.RUST -> RustNameRules
+        SupportedLanguage.DART -> DartNameRules
         SupportedLanguage.SQL -> SqlNameRules
         SupportedLanguage.VBA, SupportedLanguage.ACCESS_LAYOUT, SupportedLanguage.ACCESS_MACRO -> VbaNameRules
         SupportedLanguage.TYPESCRIPT, SupportedLanguage.JAVASCRIPT, SupportedLanguage.VUE -> TypescriptNameRules

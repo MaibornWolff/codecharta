@@ -9,6 +9,7 @@ interface MetricNodeTypes {
     val commentLineNodeTypes: TreeNodeTypes
     val numberOfFunctionsNodeTypes: TreeNodeTypes
     val functionBodyNodeTypes: TreeNodeTypes
+    val functionBodyBesideSignatureNodeTypes: TreeNodeTypes
     val functionParameterNodeTypes: TreeNodeTypes
     val messageChainsNodeTypes: TreeNodeTypes
     val messageChainsCallNodeTypes: TreeNodeTypes

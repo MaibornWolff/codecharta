@@ -19,6 +19,7 @@ class PathScopedKeywordProvider(private val frameworksByPath: Map<Path, Set<Fram
                     Framework.REACT -> ResourceKeywords("keywords/react-keywords.txt")
                     Framework.ASPNET -> ResourceKeywords("keywords/aspnet-keywords.txt")
                     Framework.ENTITYFRAMEWORK -> ResourceKeywords("keywords/entityframework-keywords.txt")
+                    Framework.FLUTTER -> ResourceKeywords("keywords/flutter-keywords.txt")
                 }
             }
         }

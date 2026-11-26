@@ -6,7 +6,7 @@ A Kotlin library for calculating code metrics and extracting text from source co
 
 - **Code Metrics**: Complexity, lines of code, comment lines, function counts, code smells, per-function aggregations
 - **Text Extraction**: Identifiers, comments, and string literals with context
-- **24 Languages and Frameworks**: Java, Kotlin, TypeScript, TSX, JavaScript, Python, Go, PHP, Ruby, Swift, Bash, C#, C++, C, Objective-C, Vue, Delphi, Rust, Angular templates, SQL, VBA, VB6, Access form and report layouts, Access macros
+- **25 Languages and Frameworks**: Java, Kotlin, TypeScript, TSX, JavaScript, Python, Go, PHP, Ruby, Swift, Bash, C#, C++, C, Objective-C, Vue, Delphi, Rust, Dart, Angular templates, SQL, VBA, VB6, Access form and report layouts, Access macros
 - **Zero External Dependencies**: Only the native tree-sitter libraries are required, loaded through Java's foreign function API
 
 ## Requirements
@@ -132,6 +132,7 @@ println(TreeSitterDependencies.getSupportedLanguages())                        /
 | Vue | `.vue` | Stable | Stable | Experimental |
 | Delphi | `.pas`, `.dpr` | Stable | Stable | Experimental |
 | Rust | `.rs` | Stable | Stable | Experimental |
+| Dart | `.dart` | Experimental | Experimental | Experimental |
 | Angular templates (and plain HTML) | `.html` | Experimental | Experimental | Experimental |
 | SQL (ANSI, T-SQL, PL/SQL, PL/pgSQL, MySQL) | `.sql`, `.pks`, `.pkb`, `.pls` | Experimental | Experimental | Experimental |
 | VBA (Access, Excel, Word modules and classes) | `.bas`, `.cls` | Experimental | Experimental | — |

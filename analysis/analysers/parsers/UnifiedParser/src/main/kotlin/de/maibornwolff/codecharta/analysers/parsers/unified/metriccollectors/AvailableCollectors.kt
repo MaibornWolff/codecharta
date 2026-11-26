@@ -28,6 +28,7 @@ enum class AvailableCollectors(
     VUE(FileExtension.VUE, { TreeSitterLibraryCollector(Language.VUE) }),
     DELPHI(FileExtension.DELPHI, { TreeSitterLibraryCollector(Language.DELPHI) }),
     RUST(FileExtension.RUST, { TreeSitterLibraryCollector(Language.RUST) }),
+    DART(FileExtension.DART, { TreeSitterLibraryCollector(Language.DART) }),
     ANGULAR(FileExtension.HTML, { TreeSitterLibraryCollector(Language.ANGULAR) }),
     SQL(FileExtension.SQL, { TreeSitterLibraryCollector(Language.SQL) }),
     VBA(FileExtension.VBA, { TreeSitterLibraryCollector(Language.VBA) }),

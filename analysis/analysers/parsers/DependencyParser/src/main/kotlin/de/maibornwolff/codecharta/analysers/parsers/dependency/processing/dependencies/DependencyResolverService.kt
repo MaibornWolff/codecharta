@@ -75,6 +75,7 @@ class DependencyResolverService {
             SupportedLanguage.VUE -> EmptyStandardLibrary()
             SupportedLanguage.DELPHI -> EmptyStandardLibrary()
             SupportedLanguage.RUST -> EmptyStandardLibrary()
+            SupportedLanguage.DART -> EmptyStandardLibrary()
             SupportedLanguage.ANGULAR -> EmptyStandardLibrary()
             SupportedLanguage.SQL -> EmptyStandardLibrary()
             SupportedLanguage.VBA, SupportedLanguage.ACCESS_LAYOUT, SupportedLanguage.ACCESS_MACRO -> EmptyStandardLibrary()

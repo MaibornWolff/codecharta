@@ -101,6 +101,24 @@ class LanguageTest {
     }
 
     @Test
+    fun `should return DART for dart extension`() {
+        // Arrange & Act
+        val language = Language.fromExtension("dart")
+
+        // Assert
+        assertEquals(Language.DART, language)
+    }
+
+    @Test
+    fun `should have ResourceKeywords for DART with Dart keywords and core types`() {
+        // Arrange & Act
+        val keywords = Language.DART.keywords.getKeywords()
+
+        // Assert
+        assertTrue(keywords.containsAll(setOf("final", "late", "mixin", "required", "future", "string")))
+    }
+
+    @Test
     fun `should return ANGULAR for html extension`() {
         // Arrange & Act
         val language = Language.fromExtension("html")
