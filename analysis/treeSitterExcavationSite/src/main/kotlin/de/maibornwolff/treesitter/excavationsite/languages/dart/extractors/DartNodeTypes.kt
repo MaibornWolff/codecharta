@@ -1,4 +1,4 @@
-package de.maibornwolff.treesitter.excavationsite.languages.dart
+package de.maibornwolff.treesitter.excavationsite.languages.dart.extractors
 
 import de.maibornwolff.treesitter.excavationsite.shared.domain.SyntaxNode
 

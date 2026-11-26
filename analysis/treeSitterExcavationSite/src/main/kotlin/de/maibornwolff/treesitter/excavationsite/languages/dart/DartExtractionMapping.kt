@@ -1,5 +1,6 @@
 package de.maibornwolff.treesitter.excavationsite.languages.dart
 
+import de.maibornwolff.treesitter.excavationsite.languages.dart.extractors.DartNodeTypes
 import de.maibornwolff.treesitter.excavationsite.languages.dart.extractors.DartStrings
 import de.maibornwolff.treesitter.excavationsite.languages.dart.extractors.extractConstructorName
 import de.maibornwolff.treesitter.excavationsite.languages.dart.extractors.extractLoopVariables

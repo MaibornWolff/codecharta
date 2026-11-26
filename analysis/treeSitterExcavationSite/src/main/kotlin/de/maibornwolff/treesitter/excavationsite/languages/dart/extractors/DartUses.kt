@@ -1,6 +1,5 @@
 package de.maibornwolff.treesitter.excavationsite.languages.dart.extractors
 
-import de.maibornwolff.treesitter.excavationsite.languages.dart.firstIdentifier
 import de.maibornwolff.treesitter.excavationsite.languages.dart.model.DartUse
 import de.maibornwolff.treesitter.excavationsite.shared.domain.SyntaxNode
 import de.maibornwolff.treesitter.excavationsite.shared.domain.TypeUsage

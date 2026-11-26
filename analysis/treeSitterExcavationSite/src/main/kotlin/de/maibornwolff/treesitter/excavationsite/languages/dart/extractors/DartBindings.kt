@@ -1,7 +1,5 @@
 package de.maibornwolff.treesitter.excavationsite.languages.dart.extractors
 
-import de.maibornwolff.treesitter.excavationsite.languages.dart.DartNodeTypes
-import de.maibornwolff.treesitter.excavationsite.languages.dart.firstIdentifier
 import de.maibornwolff.treesitter.excavationsite.shared.domain.SyntaxNode
 
 /** The children of a node that are names it binds: of a declaration, a parameter, a variable, a loop or a pattern. */

@@ -1,12 +1,9 @@
 package de.maibornwolff.treesitter.excavationsite.languages.dart.extractors
 
-import de.maibornwolff.treesitter.excavationsite.languages.dart.DartNodeTypes
-import de.maibornwolff.treesitter.excavationsite.languages.dart.firstIdentifier
 import de.maibornwolff.treesitter.excavationsite.languages.dart.model.DartDeclaration
 import de.maibornwolff.treesitter.excavationsite.languages.dart.model.DartDeclarationKind
 import de.maibornwolff.treesitter.excavationsite.languages.dart.model.DartDirective
 import de.maibornwolff.treesitter.excavationsite.languages.dart.model.DartFile
-import de.maibornwolff.treesitter.excavationsite.languages.dart.variableName
 import de.maibornwolff.treesitter.excavationsite.shared.domain.SyntaxNode
 
 /**

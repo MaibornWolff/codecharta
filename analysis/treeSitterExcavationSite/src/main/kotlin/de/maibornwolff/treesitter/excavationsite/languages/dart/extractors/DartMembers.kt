@@ -1,8 +1,5 @@
 package de.maibornwolff.treesitter.excavationsite.languages.dart.extractors
 
-import de.maibornwolff.treesitter.excavationsite.languages.dart.DartNodeTypes
-import de.maibornwolff.treesitter.excavationsite.languages.dart.firstIdentifier
-import de.maibornwolff.treesitter.excavationsite.languages.dart.variableName
 import de.maibornwolff.treesitter.excavationsite.shared.domain.SyntaxNode
 
 /** The members of the body of a class, mixin, enum, extension or extension type. */
