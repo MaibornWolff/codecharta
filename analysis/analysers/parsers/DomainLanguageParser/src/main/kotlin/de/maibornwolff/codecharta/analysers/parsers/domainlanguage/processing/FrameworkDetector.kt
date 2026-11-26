@@ -24,7 +24,7 @@ class FrameworkDetector {
     private val ecosystems = listOf(
         Ecosystem("package.json", ::isPackageJson, ::extractAllDependencies, ::identifyJavaScriptFrameworks),
         Ecosystem(".csproj", ::isCsproj, ::extractPackageReferences, ::identifyCSharpFrameworks),
-        Ecosystem("pubspec.yaml", ::isPubspec, ::extractPubspecDependencies, ::identifyDartFrameworks)
+        Ecosystem(PUBSPEC, ::isPubspec, ::extractPubspecDependencies, ::identifyDartFrameworks)
     )
 
     // One walk for every ecosystem: the tree is walked again by FileScanner, so a walk per ecosystem on

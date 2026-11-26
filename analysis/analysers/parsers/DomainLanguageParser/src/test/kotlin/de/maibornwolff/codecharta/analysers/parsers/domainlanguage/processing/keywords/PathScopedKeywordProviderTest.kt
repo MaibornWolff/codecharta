@@ -37,6 +37,21 @@ class PathScopedKeywordProviderTest {
     }
 
     @Test
+    fun `should match a framework folder found below a relative path against the absolute path of a file`() {
+        // Arrange
+        val appFolder = Paths.get("app")
+        val provider = PathScopedKeywordProvider(mapOf(appFolder to setOf(Framework.FLUTTER)))
+        val filePath = appFolder.resolve("lib/stable.dart").toAbsolutePath()
+
+        // Act
+        val keywords = provider.getFrameworkKeywordsForFile(filePath)
+
+        // Assert
+        assertEquals(1, keywords.size)
+        assertTrue(keywords[0].getKeywords().contains("widget"))
+    }
+
+    @Test
     fun `should return empty list when file is not under any framework directory`() {
         // Arrange
         val frontendPath = Paths.get("/project/frontend")
