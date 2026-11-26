@@ -1,0 +1,2 @@
+# dart.md, declarations: unnamed extensions on the same type are one leaf that adds the members of all of them
+leaf lib/hero.dart#Hero -> lib/hero.dart#extension on String

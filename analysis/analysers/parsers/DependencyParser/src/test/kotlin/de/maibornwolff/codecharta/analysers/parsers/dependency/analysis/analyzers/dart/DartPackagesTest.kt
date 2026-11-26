@@ -51,11 +51,14 @@ class DartPackagesTest {
 
     @Test
     fun `should mean no file for a platform library, an outside package or another scheme`() {
-        // Act
+        // Arrange
         val uris = listOf("dart:async", "package:flutter/material.dart", "https://example.com/a.dart")
 
+        // Act
+        val meant = uris.map { packages.fileOf(it, main, files) }
+
         // Assert
-        assertThat(uris.map { packages.fileOf(it, main, files) }).containsOnlyNulls()
+        assertThat(meant).containsOnlyNulls()
     }
 
     @Test
