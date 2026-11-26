@@ -1,5 +1,6 @@
 package de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.analyzers.typescript
 
+import de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.analyzers.common.utils.isHiddenOrSkippedFolder
 import de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.common.ProjectListing
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
@@ -20,8 +21,7 @@ internal class WorkspacePackages private constructor(private val foldersByName: 
     companion object {
         private const val SEPARATOR = "/"
         private const val PACKAGE_JSON = "package.json"
-        private const val HIDDEN_PREFIX = "."
-        private const val NODE_MODULES = "node_modules"
+        private val SKIPPED_FOLDERS = setOf("node_modules")
         private val packagesByRoot = ConcurrentHashMap<String, WorkspacePackages>()
 
         /** The packages below [analysisRoot], read once, as every TypeScript and JavaScript file may ask for them. */
@@ -30,7 +30,7 @@ internal class WorkspacePackages private constructor(private val foldersByName: 
         private fun read(analysisRoot: File): WorkspacePackages {
             val listing = ProjectListing.of(analysisRoot)
             val packageFiles = listing
-                .filesOutside(::isSkippedFolder)
+                .filesOutside { isHiddenOrSkippedFolder(it, SKIPPED_FOLDERS) }
                 .filter { it.last() == PACKAGE_JSON }
                 .map { listing.fileAt(it) }
                 .sortedWith(compareBy<File>({ it.invariantSeparatorsPath.count { char -> char == '/' } }, { it.invariantSeparatorsPath }))
@@ -38,7 +38,5 @@ internal class WorkspacePackages private constructor(private val foldersByName: 
             packageFiles.forEach { file -> PackageJson.read(file)?.name?.let { name -> foldersByName.putIfAbsent(name, file.parentFile) } }
             return WorkspacePackages(foldersByName)
         }
-
-        private fun isSkippedFolder(name: String): Boolean = name.startsWith(HIDDEN_PREFIX) || name == NODE_MODULES
     }
 }

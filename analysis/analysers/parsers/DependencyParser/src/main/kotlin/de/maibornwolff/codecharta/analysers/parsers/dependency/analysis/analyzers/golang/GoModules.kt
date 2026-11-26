@@ -1,5 +1,6 @@
 package de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.analyzers.golang
 
+import de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.analyzers.common.utils.isHiddenOrSkippedFolder
 import de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.common.ProjectListing
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
@@ -68,8 +69,7 @@ internal class GoModules private constructor(private val analysisRoot: File, pri
         private const val VENDOR_FOLDER = "vendor"
         private const val MIN_SEGMENTS_OF_ENDING = 2
         private const val SEPARATOR = "/"
-        private const val HIDDEN_PREFIX = "."
-        private const val NODE_MODULES = "node_modules"
+        private val SKIPPED_FOLDERS = setOf("node_modules")
         private const val GO_SUFFIX = ".go"
         private const val TEST_SUFFIX = "_test.go"
         private const val NO_PACKAGE = ""
@@ -81,8 +81,8 @@ internal class GoModules private constructor(private val analysisRoot: File, pri
         fun of(analysisRoot: File): GoModules =
             modulesByRoot.computeIfAbsent(analysisRoot.absolutePath) { GoModules(analysisRoot, foldersBelow(analysisRoot)) }
 
-        private fun foldersBelow(analysisRoot: File): List<List<String>> = ProjectListing.of(analysisRoot).foldersOutside(::isSkippedFolder)
-
-        private fun isSkippedFolder(name: String): Boolean = name.startsWith(HIDDEN_PREFIX) || name == NODE_MODULES
+        private fun foldersBelow(analysisRoot: File): List<List<String>> = ProjectListing.of(analysisRoot).foldersOutside {
+            isHiddenOrSkippedFolder(it, SKIPPED_FOLDERS)
+        }
     }
 }

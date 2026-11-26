@@ -1,5 +1,7 @@
 package de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.analyzers.cpp
 
+import de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.analyzers.common.utils.isHiddenOrSkippedFolder
+import de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.analyzers.common.utils.sharedPrefixLength
 import de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.common.ProjectListing
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
@@ -57,7 +59,7 @@ internal class CppIncludes private constructor(private val analysisRoot: File, p
     }
 
     private fun sharedFolderCount(file: List<String>, includingFile: List<String>): Int =
-        file.dropLast(1).zip(includingFile.dropLast(1)).takeWhile { (first, second) -> first == second }.size
+        sharedPrefixLength(file.dropLast(1), includingFile.dropLast(1))
 
     companion object {
         private val INCLUDE_LINE = Regex("""\s*#\s*include\s*([<"])([^>"]+)[>"].*""")
@@ -68,7 +70,6 @@ internal class CppIncludes private constructor(private val analysisRoot: File, p
         private const val SEPARATOR = "/"
         private const val CURRENT_FOLDER = "."
         private const val PARENT_FOLDER = ".."
-        private const val HIDDEN_PREFIX = "."
         private val SKIPPED_FOLDERS = setOf("node_modules")
         private val includesByRoot = ConcurrentHashMap<String, CppIncludes>()
 
@@ -77,8 +78,6 @@ internal class CppIncludes private constructor(private val analysisRoot: File, p
 
         // Sorted, so of equally near files the first in path order wins
         private fun read(analysisRoot: File): CppIncludes =
-            CppIncludes(analysisRoot, ProjectListing.of(analysisRoot).filesOutside(::isSkippedFolder))
-
-        private fun isSkippedFolder(name: String): Boolean = name.startsWith(HIDDEN_PREFIX) || name in SKIPPED_FOLDERS
+            CppIncludes(analysisRoot, ProjectListing.of(analysisRoot).filesOutside { isHiddenOrSkippedFolder(it, SKIPPED_FOLDERS) })
     }
 }

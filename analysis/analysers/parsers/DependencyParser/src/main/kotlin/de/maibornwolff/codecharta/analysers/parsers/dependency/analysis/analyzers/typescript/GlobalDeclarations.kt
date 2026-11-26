@@ -1,6 +1,7 @@
 package de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.analyzers.typescript
 
 import de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.analyzers.TSE_GLOBAL_SEGMENT
+import de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.analyzers.common.utils.isHiddenOrSkippedFolder
 import de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.common.ProjectListing
 import de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.common.mapInParallel
 import de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.model.Path
@@ -22,8 +23,7 @@ internal class GlobalDeclarations private constructor(private val pathsByName: M
         private val MODULE_ENDINGS = setOf("ts", "tsx", "mts", "cts", "js", "jsx", "mjs", "cjs")
         private val MODULE_SYNTAX = Regex("""\b(import|export|exports|require)\b""")
         private const val DECLARE_GLOBAL = "declare global"
-        private const val HIDDEN_PREFIX = "."
-        private const val NODE_MODULES = "node_modules"
+        private val SKIPPED_FOLDERS = setOf("node_modules")
         private const val EXTENSION_SEPARATOR = '.'
         private val globalsByRoot = ConcurrentHashMap<String, GlobalDeclarations>()
 
@@ -40,12 +40,10 @@ internal class GlobalDeclarations private constructor(private val pathsByName: M
         private fun sourceFilesBelow(analysisRoot: File): List<File> {
             val listing = ProjectListing.of(analysisRoot)
             return listing
-                .filesOutside(::isSkippedFolder)
+                .filesOutside { isHiddenOrSkippedFolder(it, SKIPPED_FOLDERS) }
                 .filter { it.last().substringAfterLast(EXTENSION_SEPARATOR, "") in MODULE_ENDINGS }
                 .map { listing.fileAt(it) }
         }
-
-        private fun isSkippedFolder(name: String): Boolean = name.startsWith(HIDDEN_PREFIX) || name == NODE_MODULES
 
         private fun globalNamesIn(file: File): List<String> {
             val content = runCatching { file.readText() }.getOrNull() ?: return emptyList()

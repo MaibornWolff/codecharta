@@ -2,6 +2,7 @@ package de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.analyze
 
 import de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.analyzers.LanguageAnalyzer
 import de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.analyzers.TSE_MODULE_SCRIPT_NAME
+import de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.analyzers.common.utils.normalizedSegments
 import de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.analyzers.toNodeType
 import de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.analyzers.toTypeOfUsage
 import de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.common.splitNameToParts
@@ -53,17 +54,8 @@ class PhpAnalyzer(private val fileInfo: FileInfo) : LanguageAnalyzer {
     // An include path relative to the including file's folder, or from the analysis root when it starts with a slash
     private fun includedScriptOf(includePath: List<String>): List<String>? {
         val isAbsolute = includePath.firstOrNull() == ""
-        val segments = (if (isAbsolute) emptyList() else filePath.dropLast(1)).toMutableList()
-        for (segment in includePath.filter { it.isNotEmpty() && it != CURRENT_FOLDER }) {
-            if (segment != PARENT_FOLDER) {
-                segments.add(segment)
-            } else if (segments.isEmpty()) {
-                return null
-            } else {
-                segments.removeLast()
-            }
-        }
-        if (segments.isEmpty()) return null
+        val segments = normalizedSegments((if (isAbsolute) emptyList() else filePath.dropLast(1)) + includePath)
+        if (segments.isNullOrEmpty()) return null
         return scriptLeafOf(segments.dropLast(1) + segments.last().removeSuffix(PHP_ENDING))
     }
 
@@ -72,7 +64,5 @@ class PhpAnalyzer(private val fileInfo: FileInfo) : LanguageAnalyzer {
     companion object {
         private const val PHP_ENDING = ".php"
         private const val SCRIPT_SUFFIX = ".script"
-        private const val CURRENT_FOLDER = "."
-        private const val PARENT_FOLDER = ".."
     }
 }
