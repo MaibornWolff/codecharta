@@ -192,6 +192,37 @@ class DartMetricsTest {
     }
 
     @Test
+    fun `should not count a top-level external function as a function`() {
+        // Arrange
+        val code = """
+            @Native<Int32 Function(Int32, Int32)>()
+            external int nativeAdd(int left, int right);
+        """.trimIndent()
+
+        // Act
+        val result = TreeSitterMetrics.parse(code, Language.DART)
+
+        // Assert
+        assertThat(result.numberOfFunctions).isEqualTo(0.0)
+        assertThat(result.complexity).isEqualTo(0.0)
+        assertThat(result.perFunctionMetrics["max_parameters_per_function"]).isEqualTo(0.0)
+    }
+
+    @Test
+    fun `should count a function-typed parameter once and not the parameters of its type`() {
+        // Arrange
+        val code = """
+            void sortCreatures(int compare(int left, int right)) {}
+        """.trimIndent()
+
+        // Act
+        val result = TreeSitterMetrics.parse(code, Language.DART)
+
+        // Assert
+        assertThat(result.perFunctionMetrics["max_parameters_per_function"]).isEqualTo(1.0)
+    }
+
+    @Test
     fun `should count a lambda for complexity but not as a function`() {
         // Arrange
         val code = """
