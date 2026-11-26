@@ -1,5 +1,6 @@
 package de.maibornwolff.treesitter.excavationsite.languages.dart.extractors
 
+import de.maibornwolff.treesitter.excavationsite.languages.dart.firstIdentifier
 import de.maibornwolff.treesitter.excavationsite.shared.domain.SyntaxNode
 
 private const val IDENTIFIER = "identifier"
@@ -28,7 +29,7 @@ internal fun extractTypeAliasName(typeAlias: SyntaxNode): String? = typeAliasNam
 
 internal fun loopVariableOf(loopParts: SyntaxNode): SyntaxNode? {
     if (loopParts.children().none { it.type == IN_KEYWORD }) return null
-    return loopParts.children().firstOrNull { it.type == IDENTIFIER }
+    return loopParts.firstIdentifier()
 }
 
 /**

@@ -1,5 +1,6 @@
 package de.maibornwolff.treesitter.excavationsite.languages.dart.extractors
 
+import de.maibornwolff.treesitter.excavationsite.languages.dart.firstIdentifier
 import de.maibornwolff.treesitter.excavationsite.languages.dart.model.DartDirective
 import de.maibornwolff.treesitter.excavationsite.languages.dart.model.DartDirectiveKind
 import de.maibornwolff.treesitter.excavationsite.shared.domain.SyntaxNode
@@ -32,7 +33,7 @@ internal object DartDirectives {
         else -> null
     }
 
-    private fun prefixOf(specification: SyntaxNode): String? = specification.children().firstOrNull { it.type == IDENTIFIER }?.text
+    private fun prefixOf(specification: SyntaxNode): String? = specification.firstIdentifier()?.text
 
     private fun withCombinators(directive: DartDirective, node: SyntaxNode): DartDirective {
         val combinators = node.children().filter { it.type == COMBINATOR }.toList()
