@@ -12,7 +12,6 @@ object DartMetricMapping : MetricMapping {
     private const val FUNCTION_BODY = "function_body"
     private const val FORMAL_PARAMETER = "formal_parameter"
     private const val EXTERNAL_KEYWORD = "external"
-    private val SIGNATURES = listOf("function_signature", "getter_signature", "setter_signature")
     private const val TRY_STATEMENT = "try_statement"
     private const val TRY_KEYWORD = "try"
     private const val EXPRESSION_BODY_MARKER = "=>"
@@ -44,7 +43,7 @@ object DartMetricMapping : MetricMapping {
         put("block", setOf(Metric.LogicComplexityConditional(MetricCondition.Holds(::isCatchHandler)), functionBlock()))
 
         put("method_signature", setOf(Metric.FunctionComplexity, Metric.Function))
-        SIGNATURES.forEach { signature ->
+        DartNodeTypes.SIGNATURES.forEach { signature ->
             put(signature, setOf(Metric.FunctionComplexityConditional(FREE_FUNCTION), Metric.FunctionConditional(FREE_FUNCTION)))
         }
         put("function_expression", setOf(Metric.FunctionComplexity))
@@ -59,7 +58,7 @@ object DartMetricMapping : MetricMapping {
 
         put(FORMAL_PARAMETER, setOf(Metric.ParameterConditional(MetricCondition.NoAncestorMatches(setOf(FORMAL_PARAMETER)))))
 
-        listOf("comment", "documentation_comment").forEach { put(it, setOf(Metric.CommentLine)) }
+        DartNodeTypes.COMMENTS.forEach { put(it, setOf(Metric.CommentLine)) }
 
         // The grammar lists the selectors of a chain side by side instead of nesting them, which MessageChain expects
         put(

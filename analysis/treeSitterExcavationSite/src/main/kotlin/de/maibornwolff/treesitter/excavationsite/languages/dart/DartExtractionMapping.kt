@@ -33,17 +33,12 @@ object DartExtractionMapping : ExtractionMapping {
         ).forEach { put(it, Extract.Identifier(single = ExtractionStrategy.FirstChildByType(IDENTIFIER))) }
         put("type_parameter", Extract.Identifier(single = ExtractionStrategy.FirstChildByType(TYPE_IDENTIFIER)))
         put("type_alias", Extract.Identifier(customSingle = ::extractTypeAliasName))
-        listOf(
-            "constructor_signature",
-            "constant_constructor_signature",
-            "factory_constructor_signature",
-            "redirecting_factory_constructor_signature"
-        ).forEach { put(it, Extract.Identifier(customSingle = ::extractConstructorName)) }
+        DartNodeTypes.CONSTRUCTOR_SIGNATURES.forEach { put(it, Extract.Identifier(customSingle = ::extractConstructorName)) }
         put("for_loop_parts", Extract.Identifier(customSingle = ::extractLoopVariable))
         put("representation_declaration", Extract.Identifier(customSingle = ::extractRepresentationField))
         put("catch_parameters", Extract.Identifier(multi = ExtractionStrategy.AllChildrenByType(IDENTIFIER)))
 
-        listOf("comment", "documentation_comment").forEach { put(it, Extract.Comment(CommentFormats.AutoDetect)) }
+        DartNodeTypes.COMMENTS.forEach { put(it, Extract.Comment(CommentFormats.AutoDetect)) }
 
         put("string_literal", Extract.StringLiteral(custom = DartStrings::contentOutsideDirectives, isRaw = DartStrings::isRaw))
     }

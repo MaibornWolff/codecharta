@@ -1,5 +1,7 @@
 package de.maibornwolff.treesitter.excavationsite.languages.dart.extractors
 
+import de.maibornwolff.treesitter.excavationsite.languages.dart.DartNodeTypes
+import de.maibornwolff.treesitter.excavationsite.languages.dart.firstIdentifier
 import de.maibornwolff.treesitter.excavationsite.languages.dart.model.DartDeclaration
 import de.maibornwolff.treesitter.excavationsite.languages.dart.model.DartDeclarationKind
 import de.maibornwolff.treesitter.excavationsite.languages.dart.model.DartDirective
@@ -17,9 +19,6 @@ internal object DartFileReader {
     private const val UNNAMED_EXTENSION_PREFIX = "extension on "
     private const val EXTENSION_BODY = "extension_body"
     private val ENDS_OF_DECLARATION = setOf("function_body", ";")
-    private val SKIPPED = setOf("comment", "documentation_comment")
-    private val SIGNATURES = setOf("function_signature", "getter_signature", "setter_signature")
-    private val VARIABLE_LISTS = setOf("static_final_declaration_list", "initialized_identifier_list")
     private val VARIABLES = setOf("static_final_declaration", "initialized_identifier")
     private val KIND_OF_TYPE = mapOf(
         "class_definition" to DartDeclarationKind.CLASS,
@@ -36,7 +35,7 @@ internal object DartFileReader {
         val pending = mutableListOf<SyntaxNode>()
         program.children().forEach { child ->
             when (child.type) {
-                in SKIPPED -> Unit
+                in DartNodeTypes.COMMENTS -> Unit
                 in DartDirectives.TYPES -> directives.addAll(listOfNotNull(DartDirectives.read(child))).also { pending.clear() }
                 in KIND_OF_TYPE.keys, in ENDS_OF_DECLARATION ->
                     declarations
@@ -52,7 +51,7 @@ internal object DartFileReader {
     private fun declarationsOf(nodes: List<SyntaxNode>): List<DartDeclaration> {
         val typeDeclaration = nodes.lastOrNull { it.type in KIND_OF_TYPE }
         if (typeDeclaration != null) return listOfNotNull(typeDeclarationOf(typeDeclaration, nodes))
-        val signature = nodes.firstOrNull { it.type in SIGNATURES }
+        val signature = nodes.firstOrNull { it.type in DartNodeTypes.SIGNATURES }
         if (signature != null) return listOfNotNull(functionOf(signature, nodes))
         return variablesOf(nodes)
     }
@@ -60,7 +59,7 @@ internal object DartFileReader {
     private fun typeDeclarationOf(declaration: SyntaxNode, nodes: List<SyntaxNode>): DartDeclaration? {
         val kind = KIND_OF_TYPE.getValue(declaration.type)
         if (kind == DartDeclarationKind.EXTENSION) return extensionOf(declaration, nodes)
-        val name = if (kind == DartDeclarationKind.TYPE_ALIAS) typeAliasNameOf(declaration)?.text else firstIdentifierOf(declaration)
+        val name = if (kind == DartDeclarationKind.TYPE_ALIAS) typeAliasNameOf(declaration)?.text else declaration.firstIdentifier()?.text
         return name?.let { declarationOf(it, kind, nodes) }
     }
 
@@ -79,12 +78,12 @@ internal object DartFileReader {
         .children()
         .filter { it.type == EXTENSION_BODY }
         .flatMap { it.children() }
-        .flatMap { member -> member.children().filter { it.type in SIGNATURES } }
-        .mapNotNull { firstIdentifierOf(it) }
+        .flatMap { member -> member.children().filter { it.type in DartNodeTypes.SIGNATURES } }
+        .mapNotNull { it.firstIdentifier()?.text }
         .toSet()
 
     private fun functionOf(signature: SyntaxNode, nodes: List<SyntaxNode>): DartDeclaration? =
-        firstIdentifierOf(signature)?.let { declarationOf(it, DartDeclarationKind.FUNCTION, nodes) }
+        signature.firstIdentifier()?.text?.let { declarationOf(it, DartDeclarationKind.FUNCTION, nodes) }
 
     private fun declarationOf(name: String, kind: DartDeclarationKind, nodes: List<SyntaxNode>): DartDeclaration {
         val names = DartUses.of(nodes)
@@ -93,15 +92,13 @@ internal object DartFileReader {
 
     // Each variable of `final a = A(), b = B();` uses the type the statement writes and its own initializer
     private fun variablesOf(nodes: List<SyntaxNode>): List<DartDeclaration> {
-        val list = nodes.firstOrNull { it.type in VARIABLE_LISTS } ?: return emptyList()
-        val shared = nodes.filter { it.type !in VARIABLE_LISTS }
+        val list = nodes.firstOrNull { it.type in DartNodeTypes.VARIABLE_LISTS } ?: return emptyList()
+        val shared = nodes.filter { it.type !in DartNodeTypes.VARIABLE_LISTS }
         return list
             .children()
             .filter { it.type in VARIABLES }
             .mapNotNull { variable ->
-                firstIdentifierOf(variable)?.let { declarationOf(it, DartDeclarationKind.VARIABLE, shared + variable) }
+                variable.firstIdentifier()?.text?.let { declarationOf(it, DartDeclarationKind.VARIABLE, shared + variable) }
             }.toList()
     }
-
-    private fun firstIdentifierOf(node: SyntaxNode): String? = node.children().firstOrNull { it.type == IDENTIFIER }?.text
 }

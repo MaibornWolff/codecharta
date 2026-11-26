@@ -1,5 +1,7 @@
 package de.maibornwolff.treesitter.excavationsite.languages.dart.extractors
 
+import de.maibornwolff.treesitter.excavationsite.languages.dart.DartNodeTypes
+import de.maibornwolff.treesitter.excavationsite.languages.dart.firstIdentifier
 import de.maibornwolff.treesitter.excavationsite.shared.domain.SyntaxNode
 
 /** The children of a node that are names it binds: of a declaration, a parameter, a variable, a loop or a pattern. */
@@ -21,11 +23,7 @@ internal object DartBindings {
         "static_final_declaration",
         "variable_pattern"
     )
-    private val EVERY_IDENTIFIER = setOf(
-        "constructor_signature",
-        "constant_constructor_signature",
-        "factory_constructor_signature",
-        "redirecting_factory_constructor_signature",
+    private val EVERY_IDENTIFIER = DartNodeTypes.CONSTRUCTOR_SIGNATURES + setOf(
         "formal_parameter",
         "typed_identifier",
         "representation_declaration",
@@ -33,7 +31,7 @@ internal object DartBindings {
     )
 
     fun namesBoundBy(node: SyntaxNode): List<SyntaxNode> = when (node.type) {
-        in FIRST_IDENTIFIER -> listOfNotNull(node.children().firstOrNull { it.type == IDENTIFIER })
+        in FIRST_IDENTIFIER -> listOfNotNull(node.firstIdentifier())
         in EVERY_IDENTIFIER -> node.children().filter { it.type == IDENTIFIER }.toList()
         "initialized_variable_definition" -> node.children().takeWhile { it.type != ASSIGNMENT }.filter { it.type == IDENTIFIER }.toList()
         "type_parameter" -> listOfNotNull(node.children().firstOrNull { it.type == TYPE_IDENTIFIER })
