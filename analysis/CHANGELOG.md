@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/)
 
 ### Fixed 🐞
 
+- **Framework words with a relative folder**: `domainlanguageparser .` leaves out the words of React, Angular, ASP.NET
+  and Entity Framework as it does for an absolute folder.
 - **Kotlin classes after annotations with arguments**: `dependencyparser` reads a class written after several
   annotations, one of them with arguments such as `@Timeout(120)`, as the class it is instead of losing it.
 

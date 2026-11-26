@@ -304,8 +304,8 @@ and the exclude patterns only apply to a directory walk.
 A test depends on everything it exercises and nothing depends on it, so including tests shifts every
 level and every cycle. DependaCharta's results are calibrated on production code, and this parser keeps
 that default; `--include-tests` opts back in. Test files are recognized by directory (`test`, `tests`,
-`__tests__`, `spec`, `specs`, matched on the path *inside* the project) and by each language's naming
-convention (`FooTest.java`, `foo_test.go`, `foo.spec.ts`, `test_foo.py`, …).
+`__tests__`, `spec`, `specs`, `integration_test`, matched on the path *inside* the project) and by each language's
+naming convention (`FooTest.java`, `foo_test.go`, `foo_test.dart`, `foo.spec.ts`, `test_foo.py`, …).
 
 ### When the analysis does not finish
 
