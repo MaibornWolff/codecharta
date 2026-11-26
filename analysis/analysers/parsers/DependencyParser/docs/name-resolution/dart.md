@@ -14,8 +14,8 @@ tool. The rules shared by every language are in [README.md](README.md).
   level of a file
   has the file's path plus its name: `lib.model.creature.Creature`. A getter and a setter of one name are one
   declaration. A member of a class and everything inside a function belongs to the declaration around it.
-- An unnamed extension is a declaration named after the type it extends, `extension on String`, as no other
-  declaration can name it.
+- An unnamed extension is a declaration named after the type it extends as written, `extension on List<int>`, as no
+  other declaration can name it.
 - A name that an `export` directive passes on is a declaration of the exporting file, of the kind re-export, named by
   the name it passes on, that depends on what it passes on: the declaration, or the re-export of the next library on
   the way (decision 2).
@@ -75,7 +75,8 @@ member of `this` and counts the same way (decision 4).
 
 ## Kinds of use
 
-- A type after `extends`, `with` or a mixin's `on` is used as `inheritance`, one after `implements` as `implementation`.
+- A type after `extends`, `with`, a mixin's `on` or the `=` of a mixin application class (`class C = Base with M;`) is
+  used as `inheritance`, one after `implements` as `implementation`.
 - Every other use is `usage`.
 
 ## Probes
@@ -100,6 +101,7 @@ Each rule is tested by a probe under `sample-projects/regression/dart/`.
 | Namespaces: an import alone draws no edge | `spec-unused-import` | ok |
 | Simple name 1, decision 1: a parameter, local or member | `spec-local-binding` | ok |
 | Simple name 1, decision 1: a local binds in its own member only | `spec-member-scope` | ok |
+| Simple name 1: the variables of a pattern, also in a for-in loop | `spec-pattern-variable` | ok |
 | Simple name 2: the library before its imports | `spec-own-over-import` | ok |
 | Qualified name: an import prefix | `spec-prefix-import` | ok |
 | Qualified name: a static member or enum value | `spec-static-member` | ok |
@@ -107,6 +109,7 @@ Each rule is tested by a probe under `sample-projects/regression/dart/`.
 | Extensions, decision 4: a member of `this` | `spec-extension-implicit-this` | ok |
 | Extensions: an unnamed extension is private | `spec-extension-unnamed-private` | ok |
 | Kinds of use: `extends`, `with`, `on` and `implements` | `spec-inheritance` | ok |
+| Kinds of use: a mixin application class | `spec-mixin-application` | ok |
 
 ## Not supported
 

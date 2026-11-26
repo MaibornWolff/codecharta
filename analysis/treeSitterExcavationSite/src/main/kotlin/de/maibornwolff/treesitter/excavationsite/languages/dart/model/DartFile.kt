@@ -26,8 +26,7 @@ data class DartDirective(
     val hidden: Set<String> = emptySet(),
     val libraryName: String? = null
 ) {
-    /** Whether the combinators let [name] through. */
-    fun passes(name: String): Boolean = (shown == null || name in shown) && name !in hidden
+    fun combinatorsLetThrough(name: String): Boolean = (shown == null || name in shown) && name !in hidden
 }
 
 enum class DartDeclarationKind {
@@ -53,7 +52,6 @@ data class DartDeclaration(
     val members: Set<String> = emptySet(),
     val isUnnamed: Boolean = false
 ) {
-    /** Whether only its own library sees it: an unnamed extension, or a name with a leading `_`. */
     val isPrivate: Boolean get() = isUnnamed || name.startsWith(PRIVATE_PREFIX)
 
     private companion object {

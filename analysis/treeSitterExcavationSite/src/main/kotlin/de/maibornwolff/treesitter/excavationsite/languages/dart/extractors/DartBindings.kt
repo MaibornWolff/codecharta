@@ -21,7 +21,8 @@ internal object DartBindings {
         "setter_signature",
         "initialized_identifier",
         "static_final_declaration",
-        "variable_pattern"
+        "variable_pattern",
+        "mixin_application_class"
     )
     private val EVERY_IDENTIFIER = DartNodeTypes.CONSTRUCTOR_SIGNATURES + setOf(
         "formal_parameter",
@@ -36,7 +37,8 @@ internal object DartBindings {
         "initialized_variable_definition" -> node.children().takeWhile { it.type != ASSIGNMENT }.filter { it.type == IDENTIFIER }.toList()
         "type_parameter" -> listOfNotNull(node.children().firstOrNull { it.type == TYPE_IDENTIFIER })
         "type_alias" -> listOfNotNull(typeAliasNameOf(node))
-        "for_loop_parts" -> listOfNotNull(loopVariableOf(node))
+        "for_loop_parts" -> loopVariablesOf(node)
+        "pattern_variable_declaration" -> patternVariablesOf(node)
         else -> emptyList()
     }
 }

@@ -24,6 +24,23 @@ class DartExtractionTest {
     }
 
     @Test
+    fun `should extract the variables a pattern declares`() {
+        // Arrange
+        val code = """
+            void measure() {
+              var (width, height) = size();
+              for (final (name, speed) in creatures) {}
+            }
+        """.trimIndent()
+
+        // Act
+        val result = TreeSitterExtraction.extract(code, Language.DART)
+
+        // Assert
+        assertThat(result.identifiers).containsExactly("measure", "width", "height", "name", "speed")
+    }
+
+    @Test
     fun `should extract the name of an extension type and its representation`() {
         // Arrange
         val code = """

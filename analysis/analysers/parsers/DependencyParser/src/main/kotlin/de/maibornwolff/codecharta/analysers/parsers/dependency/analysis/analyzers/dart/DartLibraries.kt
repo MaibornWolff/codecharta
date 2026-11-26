@@ -72,14 +72,16 @@ internal class DartLibraries(
     }
 
     private fun providedBy(imports: List<DartDirective>, name: String, library: List<String>): List<DartLeaf> = imports
-        .filter { it.passes(name) }
+        .filter { it.combinatorsLetThrough(name) }
         .flatMap { import -> filesOf(import, library).mapNotNull { exportsOf(libraryOf(it))[name]?.leaf } }
         .distinct()
 
     // Its own extensions and those its imports provide, whatever their prefix
     private fun extensionsIn(library: List<String>): List<Provided> {
         val imported = importsOf(library).flatMap { import ->
-            filesOf(import, library).flatMap { imported -> exportsOf(libraryOf(imported)).filterKeys { import.passes(it) }.values }
+            filesOf(import, library).flatMap { imported ->
+                exportsOf(libraryOf(imported)).filterKeys { import.combinatorsLetThrough(it) }.values
+            }
         }
         return (declarations[library].orEmpty().values + imported)
             .filter { it.declaration.kind == DartDeclarationKind.EXTENSION }
@@ -102,7 +104,7 @@ internal class DartLibraries(
         directivesOf(library, DartDirectiveKind.EXPORT).forEach { export ->
             filesOf(export, library).forEach { exported ->
                 exportsOf(libraryOf(exported))
-                    .filterKeys { name -> export.passes(name) && name !in own }
+                    .filterKeys { name -> export.combinatorsLetThrough(name) && name !in own }
                     .forEach { (name, provided) -> passedOn.putIfAbsent(name, provided) }
             }
         }

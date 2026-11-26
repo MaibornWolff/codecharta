@@ -6,6 +6,7 @@ import de.maibornwolff.treesitter.excavationsite.languages.dart.model.DartDeclar
 import de.maibornwolff.treesitter.excavationsite.languages.dart.model.DartDeclarationKind
 import de.maibornwolff.treesitter.excavationsite.languages.dart.model.DartDirective
 import de.maibornwolff.treesitter.excavationsite.languages.dart.model.DartFile
+import de.maibornwolff.treesitter.excavationsite.languages.dart.variableName
 import de.maibornwolff.treesitter.excavationsite.shared.domain.SyntaxNode
 
 /**
@@ -19,7 +20,8 @@ internal object DartFileReader {
     private const val UNNAMED_EXTENSION_PREFIX = "extension on "
     private const val EXTENSION_BODY = "extension_body"
     private val ENDS_OF_DECLARATION = setOf("function_body", ";")
-    private val VARIABLES = setOf("static_final_declaration", "initialized_identifier")
+    private const val MIXIN_APPLICATION_CLASS = "mixin_application_class"
+    private val VARIABLES = setOf("static_final_declaration", "initialized_identifier", IDENTIFIER)
     private val KIND_OF_TYPE = mapOf(
         "class_definition" to DartDeclarationKind.CLASS,
         "extension_type_declaration" to DartDeclarationKind.CLASS,
@@ -59,18 +61,24 @@ internal object DartFileReader {
     private fun typeDeclarationOf(declaration: SyntaxNode, nodes: List<SyntaxNode>): DartDeclaration? {
         val kind = KIND_OF_TYPE.getValue(declaration.type)
         if (kind == DartDeclarationKind.EXTENSION) return extensionOf(declaration, nodes)
-        val name = if (kind == DartDeclarationKind.TYPE_ALIAS) typeAliasNameOf(declaration)?.text else declaration.firstIdentifier()?.text
+        val name = if (kind == DartDeclarationKind.TYPE_ALIAS) typeAliasNameOf(declaration)?.text else classNameOf(declaration)
         return name?.let { declarationOf(it, kind, nodes) }
     }
+
+    // A mixin application class `class C = Base with Mixin;` holds its name one level down
+    private fun classNameOf(declaration: SyntaxNode): String? = (
+        declaration.firstIdentifier()
+            ?: declaration.children().firstOrNull { it.type == MIXIN_APPLICATION_CLASS }?.firstIdentifier()
+    )?.text
 
     // An unnamed extension is named after the type it extends, as no other declaration can name it
     private fun extensionOf(extension: SyntaxNode, nodes: List<SyntaxNode>): DartDeclaration? {
         val children = extension.children().toList()
         val beforeOn = children.takeWhile { it.type != ON_KEYWORD }
         val name = beforeOn.firstOrNull { it.type == IDENTIFIER }?.text
-        val extendedType = children.drop(beforeOn.size).firstOrNull { it.type == TYPE_IDENTIFIER }?.text
-        val declaration =
-            declarationOf(name ?: (UNNAMED_EXTENSION_PREFIX + (extendedType ?: return null)), DartDeclarationKind.EXTENSION, nodes)
+        val extendedType = children.drop(beforeOn.size + 1).takeWhile { it.type != EXTENSION_BODY }.joinToString("") { it.text }
+        if (name == null && extendedType.isEmpty()) return null
+        val declaration = declarationOf(name ?: (UNNAMED_EXTENSION_PREFIX + extendedType), DartDeclarationKind.EXTENSION, nodes)
         return declaration.copy(members = membersOf(extension), isUnnamed = name == null)
     }
 
@@ -98,7 +106,7 @@ internal object DartFileReader {
             .children()
             .filter { it.type in VARIABLES }
             .mapNotNull { variable ->
-                variable.firstIdentifier()?.text?.let { declarationOf(it, DartDeclarationKind.VARIABLE, shared + variable) }
+                variable.variableName()?.let { declarationOf(it, DartDeclarationKind.VARIABLE, shared + variable) }
             }.toList()
     }
 }

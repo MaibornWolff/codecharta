@@ -1,5 +1,6 @@
 package de.maibornwolff.treesitter.excavationsite.languages.dart.extractors
 
+import de.maibornwolff.treesitter.excavationsite.languages.dart.firstIdentifier
 import de.maibornwolff.treesitter.excavationsite.languages.dart.model.DartUse
 import de.maibornwolff.treesitter.excavationsite.shared.domain.SyntaxNode
 import de.maibornwolff.treesitter.excavationsite.shared.domain.TypeUsage
@@ -45,9 +46,12 @@ internal class DartUses private constructor(private var bound: Set<String>) {
         while (index < children.size) {
             val child = children[index]
             index += when {
-                child.type !in NAMES -> 1.also { collectUses(child) }
-                child.startByte in declared -> 1
-                isMemberAfterDot(children, index) -> 1.also { selectedMembers.add(child.text) }
+                child.type !in NAMES -> 1.also {
+                    shorthandFieldOf(parent, children, index)?.let { selectedMembers.add(it) }
+                    collectUses(child)
+                }
+                child.startByte in declared || parent?.type in LABEL_HOLDERS -> 1
+                isMemberAfterDot(children, index) || isFieldName(parent, children, index) -> 1.also { selectedMembers.add(child.text) }
                 else -> addName(children, index, usageOfDirectChild(parent, children, index))
             }
         }
@@ -84,6 +88,18 @@ internal class DartUses private constructor(private var bound: Set<String>) {
 
     private fun isMemberAfterDot(children: List<SyntaxNode>, index: Int): Boolean = children.getOrNull(index - 1)?.type == DOT
 
+    // `Point(:x)` matches the getter `x` and names its variable after it
+    private fun shorthandFieldOf(parent: SyntaxNode?, children: List<SyntaxNode>, index: Int): String? {
+        val isShorthand = parent?.type in PATTERNS_WITH_FIELDS &&
+            children.getOrNull(index - 1)?.type == COLON &&
+            children.getOrNull(index - 2)?.type !in NAMES
+        return if (isShorthand) children[index].firstIdentifier()?.text else null
+    }
+
+    // `Rect(width: final w)` matches the getter `width` of the value
+    private fun isFieldName(parent: SyntaxNode?, children: List<SyntaxNode>, index: Int): Boolean =
+        parent?.type in PATTERNS_WITH_FIELDS && children.getOrNull(index + 1)?.type == COLON
+
     private fun usageOfDirectChild(parent: SyntaxNode?, children: List<SyntaxNode>, index: Int): TypeUsage {
         if (parent == null || children[index].type != TYPE_IDENTIFIER) return TypeUsage.USAGE
         if (parent.type == MIXIN_DECLARATION && children.take(index).any { it.type == ON_KEYWORD }) return TypeUsage.INHERITANCE
@@ -100,6 +116,9 @@ internal class DartUses private constructor(private var bound: Set<String>) {
         private const val MIXIN_DECLARATION = "mixin_declaration"
         private const val QUALIFIED_NAME_LENGTH = 3
         private val NAMES = setOf(IDENTIFIER, TYPE_IDENTIFIER, ESCAPED_IDENTIFIER)
+        private const val COLON = ":"
+        private val LABEL_HOLDERS = setOf("labeled_statement", "break_statement", "continue_statement")
+        private val PATTERNS_WITH_FIELDS = setOf("object_pattern", "record_pattern")
         private val QUALIFIED_NAMES = setOf("scoped_identifier", "qualified")
         private val BODIES = DartMembers.BODIES
         private val MEMBER_SELECTORS = setOf("unconditional_assignable_selector", "conditional_assignable_selector")
@@ -115,6 +134,7 @@ internal class DartUses private constructor(private var bound: Set<String>) {
         private val USAGE_OF_DIRECT_TYPES = mapOf(
             "superclass" to TypeUsage.INHERITANCE,
             "mixins" to TypeUsage.INHERITANCE,
+            "mixin_application" to TypeUsage.INHERITANCE,
             "interfaces" to TypeUsage.IMPLEMENTATION
         )
 

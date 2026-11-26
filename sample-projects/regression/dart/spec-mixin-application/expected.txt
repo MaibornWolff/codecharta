@@ -1,0 +1,5 @@
+# dart.md, kinds of use: a mixin application class inherits its base and mixins and implements its interfaces
+file lib/centaur.dart -> lib/model.dart
+leaf lib/centaur.dart#Centaur -> lib/model.dart#Creature usage=inheritance
+leaf lib/centaur.dart#Centaur -> lib/model.dart#Fightable usage=implementation
+leaf lib/centaur.dart#Centaur -> lib/model.dart#Galloping usage=inheritance

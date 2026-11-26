@@ -2,6 +2,7 @@ package de.maibornwolff.treesitter.excavationsite.languages.dart.extractors
 
 import de.maibornwolff.treesitter.excavationsite.languages.dart.DartNodeTypes
 import de.maibornwolff.treesitter.excavationsite.languages.dart.firstIdentifier
+import de.maibornwolff.treesitter.excavationsite.languages.dart.variableName
 import de.maibornwolff.treesitter.excavationsite.shared.domain.SyntaxNode
 
 /** The members of the body of a class, mixin, enum, extension or extension type. */
@@ -35,7 +36,7 @@ internal object DartMembers {
             member.children().flatMap { part ->
                 when (part.type) {
                     in DartNodeTypes.SIGNATURES -> listOfNotNull(part.firstIdentifier()?.text)
-                    in DartNodeTypes.VARIABLE_LISTS -> part.children().mapNotNull { it.firstIdentifier()?.text }.toList()
+                    in DartNodeTypes.VARIABLE_LISTS -> part.children().mapNotNull { it.variableName() }.toList()
                     IDENTIFIER -> listOf(part.text).takeIf { member.type == "enum_constant" }.orEmpty()
                     else -> emptyList()
                 }

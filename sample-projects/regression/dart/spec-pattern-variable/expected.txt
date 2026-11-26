@@ -1,0 +1,3 @@
+# dart.md, a simple name 1: the variables a pattern declares, in a declaration or a for-in loop, hide a top-level name
+file lib/game.dart -> lib/model.dart
+leaf lib/game.dart#score -> lib/model.dart#limit
