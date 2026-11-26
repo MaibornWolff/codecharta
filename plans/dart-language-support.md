@@ -1,19 +1,19 @@
 ---
 name: Dart support for the metrics, domain and dependency lenses
 state: complete
-version: 2
+version: 3
 ---
 
 ## Goal
 
 Dart files (`.dart`) get metrics, domain words and dependencies, so all three lenses work on Dart and Flutter
-projects. The grammar comes from `io.github.bonede:tree-sitter-dart` `master-a` on Maven Central.
+projects. The grammar is commit `0038280` of `UserNobody14/tree-sitter-dart`, compiled into `libs/` with zig.
 
 ## Tasks
 
 ### 1. Grammar spike
-- add `tree-sitter-dart` `master-a` to `libs.versions.toml` and the `treeSitterExcavationSite` build
-- the grammar loads on core 0.26.6 and parses the test project
+- first `master-a` from Maven Central; it predates Dart 3 syntax, so 13 AppFlowy files did not parse
+- then built from upstream: zig 0.11 `cc -O2 -fPIC -shared` for the five platforms, as tree-sitter-ng's `buildNative`
 
 ### 2. Register the language
 - `Language.DART` for `.dart`, `FileExtension.DART`, registered with `GrammarLibrary("dart")`
@@ -33,6 +33,9 @@ projects. The grammar comes from `io.github.bonede:tree-sitter-dart` `master-a` 
 ### 6. Docs and changelog
 - parser docs, READMEs, `analysis/CHANGELOG.md`
 
+### 7. The rest
+- extension types, a local scoped to its own member, Dart colouring in the source view
+
 ## Steps
 
 - [x] Complete Task 1: Grammar spike
@@ -41,13 +44,12 @@ projects. The grammar comes from `io.github.bonede:tree-sitter-dart` `master-a` 
 - [x] Complete Task 4: Domain lens
 - [x] Complete Task 5: Dependency lens
 - [x] Complete Task 6: Docs and changelog
-- [x] Run `./gradlew ktlintCheck test` and `npm run format:check`
+- [x] Complete Task 7: The rest
+- [x] Run all checks (the visualization unit tests and lint need a run on macOS: the sandbox has no Linux build of their tools)
 
 ## Notes
 
-- `master-a` was built in May 2024 against core 0.22.6; it loads on core 0.26.6 like `objc` `main-a`
-- test project: AppFlowy (`/AppFlowy/`, git-ignored, not committed): 1963 of 1976 Dart files parse without error;
-  the rest use `extension type` or an unnamed `library;`, which the grammar predates
+- test project: AppFlowy (`/AppFlowy/`, git-ignored, not committed): all 1976 Dart files parse without error
 - AppFlowy: 98.4% of the imports between project files draw a file edge; the rest import generated parts that are
   not in the repository or names an outside package re-exports
-- the visualization's source view (`sourceLanguage.ts`) has no Dart highlighting; out of scope here
+- extension members are matched by name alone: without type inference that cannot be told apart further

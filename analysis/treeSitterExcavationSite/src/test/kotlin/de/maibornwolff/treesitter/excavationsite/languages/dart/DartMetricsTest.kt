@@ -175,6 +175,23 @@ class DartMetricsTest {
     }
 
     @Test
+    fun `should count the methods of an extension type as functions`() {
+        // Arrange
+        val code = """
+            extension type CreatureId(int value) {
+              bool get isValid => value > 0;
+              CreatureId next() => CreatureId(value + 1);
+            }
+        """.trimIndent()
+
+        // Act
+        val result = TreeSitterMetrics.parse(code, Language.DART)
+
+        // Assert
+        assertThat(result.numberOfFunctions).isEqualTo(2.0)
+    }
+
+    @Test
     fun `should count a lambda for complexity but not as a function`() {
         // Arrange
         val code = """

@@ -9,6 +9,7 @@ internal object DartBindings {
     private const val ASSIGNMENT = "="
     private val FIRST_IDENTIFIER = setOf(
         "class_definition",
+        "extension_type_declaration",
         "mixin_declaration",
         "extension_declaration",
         "enum_declaration",
@@ -27,6 +28,7 @@ internal object DartBindings {
         "redirecting_factory_constructor_signature",
         "formal_parameter",
         "typed_identifier",
+        "representation_declaration",
         "catch_parameters"
     )
 

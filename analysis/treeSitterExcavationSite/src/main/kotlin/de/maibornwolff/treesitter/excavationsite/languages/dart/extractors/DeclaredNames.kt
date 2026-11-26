@@ -20,6 +20,10 @@ internal fun extractConstructorName(signature: SyntaxNode): String? = signature
 /** The variable of a `for (final x in xs)` loop; the classic loop declares its variable in a declaration of its own. */
 internal fun extractLoopVariable(loopParts: SyntaxNode): String? = loopVariableOf(loopParts)?.text
 
+/** The field an extension type wraps, after the type it writes and the name of a named constructor. */
+internal fun extractRepresentationField(representation: SyntaxNode): String? =
+    representation.children().lastOrNull { it.type == IDENTIFIER }?.text
+
 internal fun extractTypeAliasName(typeAlias: SyntaxNode): String? = typeAliasNameOf(typeAlias)?.text
 
 internal fun loopVariableOf(loopParts: SyntaxNode): SyntaxNode? {

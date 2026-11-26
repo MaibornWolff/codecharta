@@ -8,10 +8,11 @@ import de.maibornwolff.treesitter.excavationsite.shared.domain.TypeUsage
 internal data class DartNames(val uses: List<DartUse>, val selectedMembers: Set<String>)
 
 /**
- * Reads the names a top-level declaration uses. A name it binds anywhere inside, a parameter, a local, a member or a
- * type parameter, means that binding in all of it, so it is no use; a member written after a dot is none either.
+ * Reads the names a top-level declaration uses. A name bound inside means that binding, so it is no use: a member or a
+ * type parameter of a class in all of the class, a parameter or a local in all of the member or function it is in. A
+ * member written after a dot is no use either.
  */
-internal class DartUses private constructor() {
+internal class DartUses private constructor(private var bound: Set<String>) {
     private val uses = LinkedHashSet<DartUse>()
     private val selectedMembers = LinkedHashSet<String>()
 
@@ -20,8 +21,22 @@ internal class DartUses private constructor() {
             in NO_USES -> Unit
             in SELECTORS -> node.children().filter { it.type == IDENTIFIER }.forEach { selectedMembers.add(it.text) }
             in QUALIFIED_NAMES -> addQualified(node.children().filter { it.type in NAMES }.toList())
+            in BODIES -> collectMembers(node)
             else -> collectSiblings(node, node.children().toList())
         }
+    }
+
+    private fun collectMembers(body: SyntaxNode) {
+        val boundAround = bound
+        DartMembers.of(body).forEach { member ->
+            bound = boundAround + member.flatMap { boundBelow(it) }
+            collectSiblings(body, member)
+        }
+        bound = boundAround
+    }
+
+    private fun addUse(use: DartUse) {
+        if ((use.qualifier ?: use.name) !in bound) uses.add(use)
     }
 
     private fun collectSiblings(parent: SyntaxNode?, children: List<SyntaxNode>) {
@@ -43,12 +58,12 @@ internal class DartUses private constructor() {
         val name = children[index]
         val qualified = children.getOrNull(index + 2)
         if (children.getOrNull(index + 1)?.type == DOT && qualified != null && qualified.type in NAMES) {
-            uses.add(DartUse(qualified.text, name.text, usage))
+            addUse(DartUse(qualified.text, name.text, usage))
             selectedMembers.add(qualified.text)
             return QUALIFIED_NAME_LENGTH
         }
         val member = memberSelectedOn(children.getOrNull(index + 1))
-        uses.add(if (member == null) DartUse(name.text, usage = usage) else DartUse(member, name.text, usage))
+        addUse(if (member == null) DartUse(name.text, usage = usage) else DartUse(member, name.text, usage))
         return 1
     }
 
@@ -62,8 +77,8 @@ internal class DartUses private constructor() {
         names.drop(1).forEach { selectedMembers.add(it.text) }
         when (names.size) {
             0 -> Unit
-            1 -> uses.add(DartUse(names[0].text))
-            else -> uses.add(DartUse(names[1].text, names[0].text))
+            1 -> addUse(DartUse(names[0].text))
+            else -> addUse(DartUse(names[1].text, names[0].text))
         }
     }
 
@@ -86,6 +101,7 @@ internal class DartUses private constructor() {
         private const val QUALIFIED_NAME_LENGTH = 3
         private val NAMES = setOf(IDENTIFIER, TYPE_IDENTIFIER, ESCAPED_IDENTIFIER)
         private val QUALIFIED_NAMES = setOf("scoped_identifier", "qualified")
+        private val BODIES = DartMembers.BODIES
         private val MEMBER_SELECTORS = setOf("unconditional_assignable_selector", "conditional_assignable_selector")
         private val SELECTORS = MEMBER_SELECTORS + "cascade_selector"
         private val NO_USES = setOf(
@@ -103,16 +119,15 @@ internal class DartUses private constructor() {
         )
 
         fun of(nodes: List<SyntaxNode>): DartNames {
-            val bound = HashSet<String>()
-            nodes.forEach { collectBound(it, bound) }
-            val reader = DartUses()
+            val reader = DartUses(nodes.flatMapTo(HashSet()) { boundBelow(it) })
             reader.collectSiblings(null, nodes)
-            return DartNames(reader.uses.filterNot { (it.qualifier ?: it.name) in bound }, reader.selectedMembers)
+            return DartNames(reader.uses.toList(), reader.selectedMembers)
         }
 
-        private fun collectBound(node: SyntaxNode, bound: MutableSet<String>) {
-            DartBindings.namesBoundBy(node).forEach { bound.add(it.text) }
-            node.children().forEach { collectBound(it, bound) }
+        // The names bound in a node and below it; of a class body only the names of its members
+        private fun boundBelow(node: SyntaxNode): Set<String> {
+            if (node.type in BODIES) return DartMembers.namesOf(node)
+            return DartBindings.namesBoundBy(node).mapTo(HashSet()) { it.text } + node.children().flatMap { boundBelow(it) }
         }
     }
 }

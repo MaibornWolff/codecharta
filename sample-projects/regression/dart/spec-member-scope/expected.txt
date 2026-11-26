@@ -1,0 +1,3 @@
+# dart.md, a simple name 1: a local binds its name in its own member only, a member of the class in all of them
+file lib/game.dart -> lib/dice.dart
+leaf lib/game.dart#Game -> lib/dice.dart#dice
