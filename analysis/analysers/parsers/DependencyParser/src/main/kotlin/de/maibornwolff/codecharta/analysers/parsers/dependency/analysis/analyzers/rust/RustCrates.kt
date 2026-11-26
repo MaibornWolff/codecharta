@@ -1,5 +1,6 @@
 package de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.analyzers.rust
 
+import de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.analyzers.common.utils.isHiddenOrSkippedFolder
 import de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.common.ProjectListing
 import java.io.File
 
@@ -46,13 +47,11 @@ internal class RustCrates(private val analysisRoot: File?, private val rustFiles
         val root = analysisRoot ?: return emptyList()
         return ProjectListing
             .of(root)
-            .filesOutside(::isSkippedFolder)
+            .filesOutside { isHiddenOrSkippedFolder(it, SKIPPED_FOLDERS) }
             .filter { it.last() == MANIFEST }
             .map { manifest -> manifest.dropLast(1) }
             .sortedBy { it.joinToString(SEPARATOR) }
     }
-
-    private fun isSkippedFolder(name: String): Boolean = name.startsWith(HIDDEN_PREFIX) || name in SKIPPED_FOLDERS
 
     private fun packageIn(folder: List<String>): RustPackage? {
         val manifest = CargoManifestReader.parse(fileOf(folder + MANIFEST).readText())
@@ -142,7 +141,6 @@ internal class RustCrates(private val analysisRoot: File?, private val rustFiles
         private const val SEPARATOR = "/"
         private const val BACKSLASH = "\\"
         private const val CURRENT_FOLDER = "."
-        private const val HIDDEN_PREFIX = "."
         private const val FOLDER_BEFORE_SOURCE = 3
         private val SKIPPED_FOLDERS = setOf("target", "node_modules")
         private val LIB_ROOT = listOf(SOURCE_FOLDER, LIB_FILE)

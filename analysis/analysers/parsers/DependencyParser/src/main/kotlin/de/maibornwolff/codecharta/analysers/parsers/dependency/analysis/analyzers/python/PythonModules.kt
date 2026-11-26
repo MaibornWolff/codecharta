@@ -1,5 +1,7 @@
 package de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.analyzers.python
 
+import de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.analyzers.common.utils.isHiddenOrSkippedFolder
+import de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.analyzers.common.utils.sharedPrefixLength
 import de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.common.ProjectListing
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
@@ -39,15 +41,13 @@ internal class PythonModules private constructor(private val folders: Set<List<S
     private fun nearestFirst(paths: List<List<String>>, importingFolder: List<String>): List<List<String>> =
         paths.sortedWith(compareByDescending<List<String>> { sharedFolderCount(it, importingFolder) }.thenBy { it.joinToString(SEPARATOR) })
 
-    private fun sharedFolderCount(path: List<String>, folder: List<String>): Int =
-        path.zip(folder).takeWhile { (first, second) -> first == second }.size
+    private fun sharedFolderCount(path: List<String>, folder: List<String>): Int = sharedPrefixLength(path, folder)
 
     companion object {
         const val PACKAGE_FILE = "__init__"
         private val ANALYSIS_ROOT = emptyList<String>()
         private const val MIN_SEGMENTS_OF_ENDING = 2
         private const val SEPARATOR = "/"
-        private const val HIDDEN_PREFIX = "."
         private const val PYTHON_SUFFIX = ".py"
         private val SKIPPED_FOLDERS = setOf("node_modules", "__pycache__")
         private val modulesByRoot = ConcurrentHashMap<String, PythonModules>()
@@ -58,14 +58,12 @@ internal class PythonModules private constructor(private val folders: Set<List<S
         private fun read(analysisRoot: File): PythonModules {
             val listing = ProjectListing.of(analysisRoot)
             return PythonModules(
-                listing.foldersOutside(::isSkippedFolder).toHashSet(),
+                listing.foldersOutside { isHiddenOrSkippedFolder(it, SKIPPED_FOLDERS) }.toHashSet(),
                 listing
-                    .filesOutside(::isSkippedFolder)
+                    .filesOutside { isHiddenOrSkippedFolder(it, SKIPPED_FOLDERS) }
                     .filter { it.last().endsWith(PYTHON_SUFFIX) }
                     .mapTo(HashSet()) { path -> path.dropLast(1) + path.last().removeSuffix(PYTHON_SUFFIX) }
             )
         }
-
-        private fun isSkippedFolder(name: String): Boolean = name.startsWith(HIDDEN_PREFIX) || name in SKIPPED_FOLDERS
     }
 }

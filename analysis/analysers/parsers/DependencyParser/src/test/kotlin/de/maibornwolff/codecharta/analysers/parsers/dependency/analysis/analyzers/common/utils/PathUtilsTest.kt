@@ -97,4 +97,53 @@ class PathUtilsTest {
         // Assert
         assertThat(stripped).containsExactly("a", "b", "c", "d", "e", "f", "g", "h.css")
     }
+
+    @Test
+    fun `should drop empty and current folder segments and step out of a folder for a parent segment`() {
+        // Arrange
+        val segments = listOf("lib", "", ".", "model", "..", "src", "dice.dart")
+
+        // Act
+        val normalized = normalizedSegments(segments)
+
+        // Assert
+        assertThat(normalized).containsExactly("lib", "src", "dice.dart")
+    }
+
+    @Test
+    fun `should give no path for one that steps out of the analysis root`() {
+        // Arrange
+        val segments = listOf("lib", "..", "..", "outside.dart")
+
+        // Act
+        val normalized = normalizedSegments(segments)
+
+        // Assert
+        assertThat(normalized).isNull()
+    }
+
+    @Test
+    fun `should count the leading segments two paths share`() {
+        // Arrange
+        val first = listOf("packages", "core", "lib")
+        val second = listOf("packages", "core", "test", "a.dart")
+
+        // Act
+        val shared = sharedPrefixLength(first, second)
+
+        // Assert
+        assertThat(shared).isEqualTo(2)
+    }
+
+    @Test
+    fun `should skip hidden folders and the listed ones but no other`() {
+        // Arrange
+        val names = listOf(".git", "build", "lib")
+
+        // Act
+        val skipped = names.map { isHiddenOrSkippedFolder(it, setOf("build")) }
+
+        // Assert
+        assertThat(skipped).containsExactly(true, true, false)
+    }
 }

@@ -59,3 +59,26 @@ private fun makeRelativeToAnalysisRoot(absolutePath: File, analysisRoot: File): 
         else -> path.removePrefix("/")
     }
 }
+
+private const val HIDDEN_PREFIX = "."
+private const val CURRENT_FOLDER = "."
+private const val PARENT_FOLDER = ".."
+
+/** Whether lookups below the analysis root skip a folder of this name: a hidden one, or one of [skippedFolders]. */
+fun isHiddenOrSkippedFolder(name: String, skippedFolders: Set<String>): Boolean = name.startsWith(HIDDEN_PREFIX) || name in skippedFolders
+
+/** [segments] without empty and `.` segments, each `..` stepping out of the folder before it; null for a path that leaves the root. */
+fun normalizedSegments(segments: List<String>): List<String>? {
+    val path = ArrayDeque<String>()
+    segments.filter { it.isNotEmpty() && it != CURRENT_FOLDER }.forEach { segment ->
+        if (segment != PARENT_FOLDER) {
+            path.addLast(segment)
+        } else if (path.removeLastOrNull() == null) {
+            return null
+        }
+    }
+    return path.toList()
+}
+
+/** How many leading segments two paths share. */
+fun sharedPrefixLength(first: List<String>, second: List<String>): Int = first.zip(second).takeWhile { (a, b) -> a == b }.size

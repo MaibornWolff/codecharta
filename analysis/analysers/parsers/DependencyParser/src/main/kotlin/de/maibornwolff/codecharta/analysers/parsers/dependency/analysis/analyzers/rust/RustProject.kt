@@ -1,6 +1,7 @@
 package de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.analyzers.rust
 
 import de.maibornwolff.codecharta.analysers.analyserinterface.scan.TestFileDetector
+import de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.analyzers.common.utils.isHiddenOrSkippedFolder
 import de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.common.ProjectListing
 import de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.common.readInParallel
 import de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.common.splitNameToParts
@@ -35,7 +36,6 @@ internal class RustProject private constructor(
         private val projectsByRun = ConcurrentHashMap<Pair<String, Set<String>>, RustProject>()
         private const val RUST_SUFFIX = ".rs"
         private const val CURRENT_FOLDER = "."
-        private const val HIDDEN_PREFIX = "."
         private val SKIPPED_FOLDERS = setOf("target", "node_modules")
 
         /** The project of a run over [analysisRoot]; [analysedFiles] empty means every file below the root. */
@@ -70,8 +70,8 @@ internal class RustProject private constructor(
 
         fun segmentsOf(physicalPath: String): List<String> = splitNameToParts(physicalPath).filter { it != CURRENT_FOLDER }
 
-        private fun filesBelow(analysisRoot: File): Set<String> = ProjectListing.of(analysisRoot).filePathsOutside(::isSkippedFolder)
-
-        private fun isSkippedFolder(name: String): Boolean = name.startsWith(HIDDEN_PREFIX) || name in SKIPPED_FOLDERS
+        private fun filesBelow(analysisRoot: File): Set<String> = ProjectListing.of(analysisRoot).filePathsOutside {
+            isHiddenOrSkippedFolder(it, SKIPPED_FOLDERS)
+        }
     }
 }
