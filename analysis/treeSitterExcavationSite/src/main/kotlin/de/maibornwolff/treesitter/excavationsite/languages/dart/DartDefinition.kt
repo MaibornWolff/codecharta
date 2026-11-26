@@ -15,7 +15,6 @@ object DartDefinition : LanguageDefinition {
     override val nodeExtractions: Map<String, Extract> = DartExtractionMapping.nodeExtractions
 
     override val calculationConfig = CalculationConfig(
-        ignoreForComplexity = DartMetricMapping.signaturesOfMembers,
         ignoreForRloc = listOf(IgnoreRule.TypeInSet(COMMENT_MARKERS)),
         countAsLeafNode = LeafNodeRule.OfType(STRING_LITERAL)
     )

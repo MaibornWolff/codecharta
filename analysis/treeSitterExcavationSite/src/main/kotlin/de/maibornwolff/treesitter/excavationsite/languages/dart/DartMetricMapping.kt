@@ -2,22 +2,27 @@ package de.maibornwolff.treesitter.excavationsite.languages.dart
 
 import de.maibornwolff.treesitter.excavationsite.languages.dart.extractors.DartMessageChains
 import de.maibornwolff.treesitter.excavationsite.shared.domain.AvailableFileMetrics
-import de.maibornwolff.treesitter.excavationsite.shared.domain.IgnoreRule
 import de.maibornwolff.treesitter.excavationsite.shared.domain.Metric
 import de.maibornwolff.treesitter.excavationsite.shared.domain.MetricCondition
 import de.maibornwolff.treesitter.excavationsite.shared.domain.MetricMapping
 import de.maibornwolff.treesitter.excavationsite.shared.domain.SyntaxNode
+import de.maibornwolff.treesitter.excavationsite.shared.domain.orNull
 
 object DartMetricMapping : MetricMapping {
     private const val FUNCTION_BODY = "function_body"
-    private const val METHOD_SIGNATURE = "method_signature"
-    private const val DECLARATION = "declaration"
+    private const val FORMAL_PARAMETER = "formal_parameter"
+    private const val EXTERNAL_KEYWORD = "external"
     private val SIGNATURES = listOf("function_signature", "getter_signature", "setter_signature")
     private const val TRY_STATEMENT = "try_statement"
     private const val TRY_KEYWORD = "try"
     private const val EXPRESSION_BODY_MARKER = "=>"
     private val FREE_FUNCTION_PARENTS = setOf("program", "lambda_expression")
     private val NO_WILDCARD_CASE = Regex("(?s)(?!_\\s*=>).*")
+
+    // A member's signature counts through the method signature around it, a declaration without a body not at all
+    private val FREE_FUNCTION = MetricCondition.AllOf(
+        listOf(MetricCondition.ParentMatches(FREE_FUNCTION_PARENTS), MetricCondition.Holds(::isNotExternal))
+    )
 
     override val nodeMetrics: Map<String, Set<Metric>> = buildMap {
         listOf(
@@ -38,10 +43,9 @@ object DartMetricMapping : MetricMapping {
         put("switch_expression_case", setOf(Metric.LogicComplexityConditional(MetricCondition.TextMatches(NO_WILDCARD_CASE))))
         put("block", setOf(Metric.LogicComplexityConditional(MetricCondition.Holds(::isCatchHandler)), functionBlock()))
 
-        put(METHOD_SIGNATURE, setOf(Metric.FunctionComplexity, Metric.Function))
+        put("method_signature", setOf(Metric.FunctionComplexity, Metric.Function))
         SIGNATURES.forEach { signature ->
-            val isFreeFunction = MetricCondition.ParentMatches(FREE_FUNCTION_PARENTS)
-            put(signature, setOf(Metric.FunctionComplexity, Metric.FunctionConditional(isFreeFunction)))
+            put(signature, setOf(Metric.FunctionComplexityConditional(FREE_FUNCTION), Metric.FunctionConditional(FREE_FUNCTION)))
         }
         put("function_expression", setOf(Metric.FunctionComplexity))
 
@@ -53,7 +57,7 @@ object DartMetricMapping : MetricMapping {
             )
         )
 
-        put("formal_parameter", setOf(Metric.Parameter))
+        put(FORMAL_PARAMETER, setOf(Metric.ParameterConditional(MetricCondition.NoAncestorMatches(setOf(FORMAL_PARAMETER)))))
 
         listOf("comment", "documentation_comment").forEach { put(it, setOf(Metric.CommentLine)) }
 
@@ -64,12 +68,9 @@ object DartMetricMapping : MetricMapping {
         )
     }
 
-    /** A member's signature counts through the method signature around it, and a declaration without a body not at all. */
-    val signaturesOfMembers: List<IgnoreRule> = SIGNATURES.flatMap { signature ->
-        listOf(IgnoreRule.TypeWithParentType(signature, METHOD_SIGNATURE), IgnoreRule.TypeWithParentType(signature, DECLARATION))
-    }
-
     private fun functionBlock(): Metric = Metric.FunctionBodyConditional(MetricCondition.ParentMatches(setOf(FUNCTION_BODY)))
+
+    private fun isNotExternal(signature: SyntaxNode): Boolean = signature.prevSibling.orNull()?.type != EXTERNAL_KEYWORD
 
     private fun isCatchHandler(block: SyntaxNode): Boolean = block.parent.type == TRY_STATEMENT && block.prevSibling.type != TRY_KEYWORD
 }

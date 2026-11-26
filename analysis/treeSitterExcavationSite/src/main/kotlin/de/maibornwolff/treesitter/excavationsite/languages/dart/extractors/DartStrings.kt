@@ -14,6 +14,11 @@ internal object DartStrings {
     private const val EXPRESSION_START = '{'
     private const val EXPRESSION_END = '}'
     private const val INTERPOLATION_GAP = " "
+    private const val ESCAPE_LENGTH = 2
+    private const val LINE_COMMENT = "//"
+    private const val LINE_END = "\n"
+    private const val BLOCK_COMMENT = "/*"
+    private const val BLOCK_COMMENT_END = "*/"
     private val TRIPLE_QUOTES = listOf("'''", "\"\"\"")
     private val QUOTES = setOf('\'', '"')
 
@@ -26,13 +31,23 @@ internal object DartStrings {
         val content = StringBuilder()
         var position = 0
         while (position < literal.length) {
-            position = if (literal[position] == RAW_PREFIX || literal[position] in QUOTES) {
-                appendPart(literal, position, content)
-            } else {
-                position + 1
+            position = when {
+                startsPart(literal, position) -> appendPart(literal, position, content)
+                literal.startsWith(LINE_COMMENT, position) -> endOfComment(literal, position + LINE_COMMENT.length, LINE_END)
+                literal.startsWith(BLOCK_COMMENT, position) -> endOfComment(literal, position + BLOCK_COMMENT.length, BLOCK_COMMENT_END)
+                else -> position + 1
             }
         }
         return content.toString()
+    }
+
+    private fun startsPart(literal: String, position: Int): Boolean =
+        literal[position] in QUOTES || (literal[position] == RAW_PREFIX && literal.getOrNull(position + 1) in QUOTES)
+
+    // Past the end of a comment between two parts, or the end of the literal
+    private fun endOfComment(literal: String, afterOpening: Int, end: String): Int {
+        val found = literal.indexOf(end, afterOpening)
+        return if (found < 0) literal.length else found + end.length
     }
 
     private fun appendPart(literal: String, start: Int, content: StringBuilder): Int {
@@ -57,7 +72,7 @@ internal object DartStrings {
     }
 
     private fun appendEscape(literal: String, position: Int, content: StringBuilder): Int {
-        val end = minOf(position + 2, literal.length)
+        val end = minOf(position + ESCAPE_LENGTH, literal.length)
         content.append(literal, position, end)
         return end
     }

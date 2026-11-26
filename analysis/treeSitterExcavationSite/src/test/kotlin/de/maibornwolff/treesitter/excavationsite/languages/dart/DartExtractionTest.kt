@@ -196,6 +196,21 @@ class DartExtractionTest {
     }
 
     @Test
+    fun `should leave a comment between adjacent strings out of the string`() {
+        // Arrange
+        val code = """
+            final lair = 'The dragon guards ' // don't translate
+                /* lair */ "the hoard";
+        """.trimIndent()
+
+        // Act
+        val result = TreeSitterExtraction.extract(code, Language.DART)
+
+        // Assert
+        assertThat(result.strings).containsExactly("The dragon guards the hoard")
+    }
+
+    @Test
     fun `should not extract the paths of imports, exports and parts as strings`() {
         // Arrange
         val code = """

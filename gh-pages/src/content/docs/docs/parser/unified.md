@@ -472,7 +472,8 @@ These nodes count as parameters, per language:
 - **Bash**: not counted, as Bash functions declare no parameters
 - **Delphi**: `declArg`
 - **Rust**: `parameter` (the `self` receiver is a distinct `self_parameter` node and is excluded)
-- **Dart**: `formal_parameter`, the optional `[ ]` and named `{ }` ones and `this.`/`super.` parameters included
+- **Dart**: `formal_parameter`, the optional `[ ]` and named `{ }` ones and `this.`/`super.` parameters included, but
+  not the parameters of a function-typed parameter such as `int compare(int a, int b)`
 - **Angular templates**: not counted, as a template declares no functions
 - **SQL**: `parameter`, in parentheses or, in T-SQL, as a bare `@name type` list
 
