@@ -177,6 +177,24 @@ class DartFileTest {
     }
 
     @Test
+    fun `should bind a local in its own member only and a member of the class in all of them`() {
+        // Arrange
+        val code = """
+            class Game {
+              int count = 0;
+              void reroll() { final dice = count; }
+              int play() => dice + count;
+            }
+        """
+
+        // Act
+        val uses = usesOf(code, "Game")
+
+        // Assert
+        assertThat(uses).containsExactlyInAnyOrder(DartUse("int"), DartUse("dice"))
+    }
+
+    @Test
     fun `should leave out member names after a dot, named arguments and cascades`() {
         // Arrange
         val code = """
@@ -268,6 +286,46 @@ class DartFileTest {
 
         // Assert
         assertThat(declaration.selectedMembers).containsExactlyInAnyOrder("title", "capitalize", "lair", "trimLeft")
+    }
+
+    @Test
+    fun `should read an extension type as a class that binds its representation`() {
+        // Arrange
+        val code = """
+            extension type CreatureId(int value) implements Comparable<CreatureId> {
+              bool isAfter(CreatureId other) => value > other.value && isValid(other);
+            }
+        """
+
+        // Act
+        val declaration = fileOf(code).declarations.single()
+
+        // Assert
+        assertThat(declaration.name to declaration.kind).isEqualTo("CreatureId" to DartDeclarationKind.CLASS)
+        assertThat(declaration.uses).containsExactlyInAnyOrder(
+            DartUse("int"),
+            DartUse("Comparable", usage = TypeUsage.IMPLEMENTATION),
+            DartUse("bool"),
+            DartUse("isValid")
+        )
+    }
+
+    @Test
+    fun `should read the unnamed library directive of Dart 3`() {
+        // Arrange
+        val code = """
+            library;
+            import 'model.dart';
+        """
+
+        // Act
+        val directives = fileOf(code).directives
+
+        // Assert
+        assertThat(directives).containsExactly(
+            DartDirective(DartDirectiveKind.LIBRARY),
+            DartDirective(DartDirectiveKind.IMPORT, listOf("model.dart"))
+        )
     }
 
     @Test

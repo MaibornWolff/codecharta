@@ -45,6 +45,7 @@ describe("highlightSource", () => {
         "ruby",
         "swift",
         "rust",
+        "dart",
         "bash",
         "sql",
         "visual-basic",

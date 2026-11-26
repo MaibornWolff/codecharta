@@ -10,7 +10,8 @@ tool. The rules shared by every language are in [README.md](README.md).
   logical path is its file path below the analysis root without `.dart`: `lib/model/creature.dart` is
   `lib.model.creature`, `lib/creature.g.dart` is `lib.creature_g` (the dots of a file name become `_`, as in every
   language).
-- A class, mixin, enum, extension, typedef, function, getter, setter or variable declared at the top level of a file
+- A class, mixin, enum, extension, extension type, typedef, function, getter, setter or variable declared at the top
+  level of a file
   has the file's path plus its name: `lib.model.creature.Creature`. A getter and a setter of one name are one
   declaration. A member of a class and everything inside a function belongs to the declaration around it.
 - An unnamed extension is a declaration named after the type it extends, `extension on String`, as no other
@@ -49,8 +50,9 @@ An import binds names and draws no edge of its own; an edge comes from a use of 
 
 Looked up in this order; the first place that binds `N` wins:
 
-1. The declaration it is written in: a parameter, a local variable, a loop, catch or pattern variable, a member of the
-   class, mixin, enum or extension, a type parameter. Such a name draws no edge (decision 1).
+1. The declaration it is written in: a member or a type parameter of the class, mixin, enum, extension or extension
+   type it is in, or a parameter, a local variable, a loop, catch or pattern variable of the member or the top-level
+   function it is in. Such a name draws no edge (decision 1).
 2. The library: what its files, the parts included, declare.
 3. The imports without a prefix: what each provides, through its combinators. A name several provide means each of
    them.
@@ -97,6 +99,7 @@ Each rule is tested by a probe under `sample-projects/regression/dart/`.
 | Namespaces: `show` and `hide` on imports | `spec-show-hide` | ok |
 | Namespaces: an import alone draws no edge | `spec-unused-import` | ok |
 | Simple name 1, decision 1: a parameter, local or member | `spec-local-binding` | ok |
+| Simple name 1, decision 1: a local binds in its own member only | `spec-member-scope` | ok |
 | Simple name 2: the library before its imports | `spec-own-over-import` | ok |
 | Qualified name: an import prefix | `spec-prefix-import` | ok |
 | Qualified name: a static member or enum value | `spec-static-member` | ok |
@@ -109,19 +112,17 @@ Each rule is tested by a probe under `sample-projects/regression/dart/`.
 
 - The type of an expression is not inferred: a member called on a value draws no edge, and an extension member is
   matched by its name alone, so a name that the receiver's own type declares too points at the extension as well.
-- The scope of a name a declaration binds is the whole declaration, not the block it is declared in.
+- The scope of a local is the whole member or function it is in, not the block it is declared in.
 - `package_config.json`, `dependency_overrides` and a package's `path` dependencies are not read; a package is found by
   the `name` of a `pubspec.yaml` of the analysed folder.
 - Generated part files that are not in the analysed folder (`*.g.dart`, `*.freezed.dart` left out by `.gitignore`)
   declare nothing, so what the code uses of them draws no edge.
-- Syntax newer than the grammar: an extension type and an unnamed `library;` directive do not parse, so what such a
-  file declares is missing.
 
 ## Decisions
 
-1. A name a declaration binds anywhere inside, a parameter, a local, a member or a type parameter, hides a top-level
-   name of the same name in the whole declaration, which only a file that binds one name in one place and uses the
-   top-level name in another would tell apart (decided 2026-11-26).
+1. A local or a parameter hides a top-level name of the same name in the whole member or function it is in, and a
+   member or type parameter of a class in the whole class; only a member that binds one name in one block and uses the
+   top-level name in another would tell the blocks apart (decided 2026-11-26).
 2. A name an `export` passes on is a re-export declaration of the exporting file: a use through the library points at
    it, and it points at what it passes on, as a TypeScript `export *` and a Python `__init__.py` do (decided
    2026-11-26).

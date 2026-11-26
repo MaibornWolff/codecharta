@@ -52,6 +52,7 @@ const LANGUAGE_BY_EXTENSION: Readonly<Record<string, SourceLanguage>> = {
     gemspec: RUBY,
     swift: { grammar: "swift", label: "Swift" },
     rs: { grammar: "rust", label: "Rust" },
+    dart: { grammar: "dart", label: "Dart" },
     sh: SHELL,
     bash: SHELL,
     zsh: SHELL,

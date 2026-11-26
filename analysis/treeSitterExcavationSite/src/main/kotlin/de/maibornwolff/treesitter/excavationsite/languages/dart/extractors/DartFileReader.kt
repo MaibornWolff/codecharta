@@ -23,6 +23,7 @@ internal object DartFileReader {
     private val VARIABLES = setOf("static_final_declaration", "initialized_identifier")
     private val KIND_OF_TYPE = mapOf(
         "class_definition" to DartDeclarationKind.CLASS,
+        "extension_type_declaration" to DartDeclarationKind.CLASS,
         "mixin_declaration" to DartDeclarationKind.MIXIN,
         "enum_declaration" to DartDeclarationKind.ENUM,
         "extension_declaration" to DartDeclarationKind.EXTENSION,

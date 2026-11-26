@@ -24,6 +24,20 @@ class DartExtractionTest {
     }
 
     @Test
+    fun `should extract the name of an extension type and its representation`() {
+        // Arrange
+        val code = """
+            extension type CreatureId(int value) {}
+        """.trimIndent()
+
+        // Act
+        val result = TreeSitterExtraction.extract(code, Language.DART)
+
+        // Assert
+        assertThat(result.identifiers).containsExactly("CreatureId", "value")
+    }
+
+    @Test
     fun `should extract the names of type aliases and type parameters`() {
         // Arrange
         val code = """
