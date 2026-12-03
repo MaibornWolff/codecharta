@@ -133,8 +133,9 @@ Each rule is tested by a probe under `sample-projects/regression/dart/`.
   matched by its name alone, so a name that the receiver's own type declares too points at the extension as well.
 - A `rootUri` with a scheme in `package_config.json` means a package outside the analysis root, even a `file:` URI that
   points into it.
-- Generated part files that are not in the analysed folder (`*.g.dart`, `*.freezed.dart` left out by `.gitignore`)
-  declare nothing, so what the code uses of them draws no edge.
+- Generated files that are not in the analysed folder (`*.g.dart`, `*.freezed.dart` left out by `.gitignore`) declare
+  nothing, so what the code uses of them draws no edge; run `dart run build_runner build` and `flutter gen-l10n` before
+  the analysis.
 
 ## Decisions
 

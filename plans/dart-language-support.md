@@ -1,7 +1,7 @@
 ---
 name: Dart support for the metrics, domain and dependency lenses
 state: complete
-version: 3
+version: 4
 ---
 
 ## Goal
@@ -36,6 +36,10 @@ projects. The grammar is commit `0038280` of `UserNobody14/tree-sitter-dart`, co
 ### 7. The rest
 - extension types, a local scoped to its own member, Dart colouring in the source view
 
+### 8. Review fixes
+- 23 findings of a multi-agent review fixed test-first: export namespaces as a fixed point, conditional exports,
+  pattern and loop variables, labels, mixin applications, external declarations, framework words for a relative path
+
 ## Steps
 
 - [x] Complete Task 1: Grammar spike
@@ -45,11 +49,12 @@ projects. The grammar is commit `0038280` of `UserNobody14/tree-sitter-dart`, co
 - [x] Complete Task 5: Dependency lens
 - [x] Complete Task 6: Docs and changelog
 - [x] Complete Task 7: The rest
+- [x] Complete Task 8: Review fixes
 - [x] Run all checks (the visualization unit tests and lint need a run on macOS: the sandbox has no Linux build of their tools)
 
 ## Notes
 
 - test project: AppFlowy (`/AppFlowy/`, git-ignored, not committed): all 1976 Dart files parse without error
-- AppFlowy: 98.4% of the imports between project files draw a file edge; the rest import generated parts that are
+- AppFlowy: 98.5% of the imports between project files draw a file edge; the rest import generated parts that are
   not in the repository or names an outside package re-exports
 - extension members are matched by name alone: without type inference that cannot be told apart further
