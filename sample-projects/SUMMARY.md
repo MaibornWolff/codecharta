@@ -5,6 +5,8 @@ Round 3, 2026-10-08. Built from the 18 `FINDINGS.md` reports and cross-checked a
 `EncounterEdgeCases` file with constructs a parser is likely to miss, a German-words file and the rarer file
 extensions; then `unifiedparser`, `dependencyparser` and `domainlanguageparser` ran on it. The round-1 and
 round-2 summary of 2026-09-06 is in the git history of this file; what changed since is at the end.
+Dart followed on 2026-12-03 as round 4 with the same files (`dart/FINDINGS.md`); its Bad items were fixed or decided
+the same day, and the sections below do not list it.
 
 Christian decided every finding between 2026-10-08 and 2026-10-12 (`REVIEW_PROGRESS.md`). Each item below ends in
 its decision: **→ accept** is to be fixed in the parser, **→ ignore** stays as it is. Where one item bundles
@@ -23,6 +25,7 @@ edges are file edges without tests, expected / found.
 | c | 14/20/6 -> 15/23/6 | 110 / 24, 3 of them wrong | 17 / 3 | only struct fields give edges, 22 of 51 files absent; `struct X *` and `enum X` give no edge |
 | cpp | 14/21/5 -> 15/22/7 | new files 28 / 16 (62 in total) | 17 / 5 | pointer return types add complexity; `domain::model::Creature` resolves to the dto |
 | csharp | 15/22/6 -> 16/23/7 | new files 21 / 13 (61 in total) | 17 / 5 | expression-bodied properties, finalizers and operators are no functions; expression-bodied methods are measured as empty |
+| dart | 14/21/6 -> 14/21/6 | 90 / 90 | 17 / 7 | round 4 (2026-12-03): none open; extension types and interface classes got their kinds, analyzer directives give no word |
 | delphi | 13/20/6 -> 16/23/6 | 82 / 50 | not supported (exit 1, stack trace) | parameters counted per group (5 -> 3); alias-only unit and `.dpr` dropped with both cycles |
 | go | 14/22/5 -> 15/23/8 | new files 17 / 13 (58 in total) | 17 / 5 | results count as parameters; method names resolved as type names (false edges) |
 | java | 14/21/6 -> 15/22/6 | 70 / 53 | 17 / 7 (4 only as identifiers) | constructor bodies are no function bodies; patterns, casts, method references give no edge |
@@ -101,7 +104,8 @@ ignored in most cases, a form of one construct that counts differently from its 
    multi-line nested function counts for no function (python `initiative_order` 6, line 67 nowhere), the line
    of a one-line lambda counts for both (cpp `applyLambda` 2 and the lambda 1 on line 117). Recommended: each
    line to exactly one function, the header line of a nested function to its host (7 / 1, cpp 1 / 1), so the
-   per-function lines add up to the file's rloc. No decision yet.
+   per-function lines add up to the file's rloc. **→ decided 2026-12-03**: each line to exactly one function, a
+   nested function keeps its own lines; Dart already splits so (`initiativeOrder` 7 / `initiativeOf` 1).
 4. **What is a function is inconsistent.** A lambda or arrow assigned to a variable is a function, the same
    lambda passed, returned or stored in a field / object property is not (java, csharp, kotlin, python, ruby,
    php, js, ts, cpp, go counts every func literal). Bodyless declarations count in java (abstract and interface
