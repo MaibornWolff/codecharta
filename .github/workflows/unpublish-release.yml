@@ -176,7 +176,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Warning Message
+        env:
+          SETUP_RESULT: ${{ needs.setup.result }}
         run: |
+          if [[ "$SETUP_RESULT" != "success" ]]; then
+            echo "::error::The version was not accepted, so nothing was unpublished"
+            exit 0
+          fi
           echo "::warning::Release ${VERSION} has been unpublished. You may need to:"
           echo "::warning::1. Manually update the 'latest' tag in Docker Hub if needed"
           echo "::warning::2. Update version numbers in README.md"
