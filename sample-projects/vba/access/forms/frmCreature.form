@@ -1,0 +1,143 @@
+Version =21
+VersionRequired =20
+Begin Form
+    RecordSelectors = NotDefault
+    AutoCenter = NotDefault
+    Width =6236
+    DatasheetFontHeight =11
+    RecordSource ="qryCreatures"
+    Caption ="Creatures of the cellar"
+    OnOpen ="[Event Procedure]"
+    OnClose ="mcrStable.CloseStable"
+    Begin
+        Begin Label
+            BackStyle =0
+            FontSize =11
+        End
+        Begin TextBox
+            SpecialEffect =2
+            BorderLineStyle =0
+        End
+        Begin CommandButton
+            FontSize =11
+        End
+        Begin FormHeader
+            Height =850
+            Name ="FormHeader"
+            Begin
+                Begin Label
+                    Left =340
+                    Top =170
+                    Width =4535
+                    Height =510
+                    Name ="lblTitle"
+                    Caption ="Wandering centaur"
+                End
+            End
+        End
+        Begin Section
+            Height =4535
+            Name ="Detail"
+            Begin
+                Begin TextBox
+                    Left =1700
+                    Top =340
+                    Width =3401
+                    Height =315
+                    Name ="txtName"
+                    ControlSource ="Name"
+                End
+                Begin ComboBox
+                    Left =1700
+                    Top =794
+                    Width =3401
+                    Height =315
+                    Name ="cboCreatureType"
+                    RowSource ="SELECT qryCreatures.CreatureType FROM qryCreatures GROUP BY qryCreatures.Creatur"
+                        "eType;"
+                    AfterUpdate ="[Event Procedure]"
+                End
+                Begin TextBox
+                    Left =1700
+                    Top =1247
+                    Width =3401
+                    Height =315
+                    Name ="txtHitPoints"
+                    ControlSource ="=ToHitPointText([HitPointsMax])"
+                End
+                Begin TextBox
+                    Left =1700
+                    Top =1700
+                    Width =3401
+                    Height =315
+                    Name ="txtArmorClass"
+                    ControlSource ="=IIf([ArmorTotal]>15,\"Plated\",\"Hide\")"
+                    ValidationRule =">=0 And <=30"
+                End
+                Begin CommandButton
+                    Left =340
+                    Top =2267
+                    Width =2267
+                    Height =450
+                    Name ="cmdRollInitiative"
+                    Caption ="Roll initiative"
+                    OnClick ="=RollInitiativeForAll()"
+                End
+                Begin CommandButton
+                    Left =2834
+                    Top =2267
+                    Width =2267
+                    Height =450
+                    Name ="cmdOpenStable"
+                    Caption ="Open the stable"
+                    OnClickEmMacro = Begin
+                        Version =196611
+                        ColumnsShown =8
+                        Begin
+                            Action ="OpenQuery"
+                            Argument ="qryCentaurStable"
+                            Argument ="0"
+                            Argument ="1"
+                        End
+                    End
+                End
+                Begin Subform
+                    Left =340
+                    Top =2948
+                    Width =4761
+                    Height =1417
+                    Name ="sfrmSpeeds"
+                    SourceObject ="Form.sfrmSpeeds"
+                    LinkChildFields ="CreatureId"
+                    LinkMasterFields ="Id"
+                End
+            End
+        End
+    End
+End
+CodeBehindForm
+Attribute VB_GlobalNameSpace = False
+Attribute VB_Creatable = True
+Attribute VB_PredeclaredId = True
+Attribute VB_Exposed = False
+Option Compare Database
+Option Explicit
+
+Private Sub Form_Open(Cancel As Integer)
+    Me.Caption = "Creatures of the cellar"
+End Sub
+
+Private Sub cboCreatureType_AfterUpdate()
+    If Me.cboCreatureType = ctMonstrosity Then
+        Me.RecordSource = "qryCentaurStable"
+    Else
+        Me.RecordSource = "qryCreatures"
+    End If
+    Me.sfrmSpeeds.Form.Requery
+End Sub
+
+Private Sub cmdNew_Click()
+    Dim created As Creature
+    Set created = CreatureFacade.Create
+    Me.txtName = created.Id.Value
+End Sub

@@ -5,6 +5,9 @@
 gradlew.bat text eol=crlf
 # Stored with Windows line endings, which the VBA editor needs to import a module, also when downloaded raw
 analysis/script/access-export/*.bas -text
+# Kept byte for byte as an Access export writes them: Windows line endings, the Windows code page, UTF-16 layouts
+sample-projects/vba/access/** -text
+sample-projects/vba/vb6/** -text
 *.md text
 *.json text
 *.ts

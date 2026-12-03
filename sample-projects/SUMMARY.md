@@ -6,7 +6,8 @@ Round 3, 2026-10-08. Built from the 18 `FINDINGS.md` reports and cross-checked a
 extensions; then `unifiedparser`, `dependencyparser` and `domainlanguageparser` ran on it. The round-1 and
 round-2 summary of 2026-09-06 is in the git history of this file; what changed since is at the end.
 Dart followed on 2026-12-03 as round 4 with the same files (`dart/FINDINGS.md`); its Bad items were fixed or decided
-the same day, and the sections below do not list it.
+the same day, and the sections below do not list it. VBA with VB6 and Access followed the same day (`vba/FINDINGS.md`);
+its findings are not decided yet, and the sections below do not list them either.
 
 Christian decided every finding between 2026-10-08 and 2026-10-12 (`REVIEW_PROGRESS.md`). Each item below ends in
 its decision: **→ accept** is to be fixed in the parser, **→ ignore** stays as it is. Where one item bundles
@@ -38,6 +39,7 @@ edges are file edges without tests, expected / found.
 | rust | 15/22/6 -> 16/23/6 | 71 / 50 | 17 / 5 | types used in function bodies give no edge, so no cycle is found; re-exports resolve only in `lib.rs` |
 | swift | 14/21/6 -> 15/23/6 | not supported (74 / 0) | 17 / 5 | computed properties and accessors are no measured functions; `if let … = try await` counts as a closure |
 | typescript | 14/21/6 -> 15/22/7 | 79 / 71, 1 wrong | 17 / 6 | second import of the same name dropped; an import through a barrel stops at the barrel |
+| vba | 14/19/5 -> 15/20/5 | 86 / 90 (the test module is no test) | 17 / 7 | round 4 (2026-12-03), not decided: `Case Else` counts; a VBA test module is no test; `Implements` loses its kind next to another use |
 | vue | 14/21/6 -> 15/22/6 (`.ts` and `.vue`) | 93 / 81, 1 wrong | 17 / 5 | only the first `<script>` is read, the template never; `X.vue` and `X.ts` collapse into one node |
 
 `loc`, `rloc` and `comment_lines` of `EncounterResolver` are exact in every language that is analysed, and so
