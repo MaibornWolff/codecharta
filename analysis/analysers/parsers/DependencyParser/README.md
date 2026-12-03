@@ -160,7 +160,8 @@ edges on common project layouts; every item below is a bug in DependaCharta that
   its own that the code importing through it points at, rather than an alias folded onto the declaration.
 - A Dart name is resolved as the compiler does, through the libraries of the run: its own library with its parts, then
   its imports with their prefixes and `show`/`hide` combinators, `package:` URIs found by the `name` of each
-  `pubspec.yaml`; a name an `export` passes on is a leaf of its own, and a member after a dot is a use of each
+  `pubspec.yaml`, of several of one name the one `package_config.json`, `pubspec_overrides.yaml` or a `path` dependency
+  names; a name an `export` passes on is a leaf of its own, and a member after a dot is a use of each
   extension in scope that adds it.
 - A Delphi name is resolved as the compiler does, through the units of the run by their unit name: the members of its
   class and the class's project ancestors, the own unit, then the units of the `uses` clauses, the last listed first;

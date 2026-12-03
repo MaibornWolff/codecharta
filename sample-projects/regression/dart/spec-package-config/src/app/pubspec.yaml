@@ -1,0 +1,5 @@
+name: app
+dependencies:
+  core:
+    path: ../packages/core
+  dice: ^1.0.0

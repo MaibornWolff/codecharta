@@ -49,7 +49,8 @@ internal class DartProject private constructor(
                     )
                 }.filter { it.last() == DartPackages.PUBSPEC }
             val readText = { file: List<String> -> listing.fileAt(file).readText() }
-            DartProject(dartFiles, DartPackages.of(pubspecs, readText), readText)
+            val readTextIfThere = { file: List<String> -> listing.fileAt(file).takeIf { it.isFile }?.readText() }
+            DartProject(dartFiles, DartPackages.of(pubspecs, readTextIfThere), readText)
         }
 
         /** A file analysed without a root: a library of its own, without packages. */

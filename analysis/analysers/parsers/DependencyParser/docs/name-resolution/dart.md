@@ -24,9 +24,15 @@ tool. The rules shared by every language are in [README.md](README.md).
 
 The URI of an `import`, `export` or `part` directive means a file of the project:
 
-1. `package:name/path` means `lib/path` below the folder of the `pubspec.yaml` whose `name` is `name`, wherever in the
-   analysis root it lies; of several packages of that name, the one that shares the longest folder path with the
-   writing file.
+1. `package:name/path` means `path` below the `lib` folder of the package `name`, as `pub` resolves it for the package
+   of the writing file, the folder of its nearest `pubspec.yaml` (decision 5):
+   1. the `.dart_tool/package_config.json` of that folder or of the nearest folder above it, as a workspace shares one,
+      by the `rootUri` and `packageUri` of the package; a package it does not list, or puts outside the analysis root
+      such as into the pub cache, means no file;
+   2. without one, the first of `dependency_overrides` of `pubspec_overrides.yaml`, then `dependency_overrides`,
+      `dependencies` and `dev_dependencies` of `pubspec.yaml` that names the package, if it gives a `path`;
+   3. else the folder of the `pubspec.yaml` whose `name` is `name`, wherever in the analysis root it lies; of several
+      packages of that name, the one that shares the longest folder path with the writing file.
 2. A relative URI starts at the folder of the writing file; `../` steps out of it. One that leaves the analysis root
    means no file.
 3. A `dart:` URI, any other scheme, a package no `pubspec.yaml` of the project declares and a file the run does not
@@ -108,6 +114,9 @@ Each rule is tested by a probe under `sample-projects/regression/dart/`.
 | Simple name 1, decision 1: a parameter, local or member | `spec-local-binding` | ok |
 | Simple name 1, decision 1: a local binds in its own member only | `spec-member-scope` | ok |
 | Simple name 1, decision 1: a local binds in its block, a loop, catch or case variable in its branch | `spec-block-scope` | ok |
+| URIs 1.1, decision 5: the package config decides alone, also against a project package | `spec-package-config` | ok |
+| URIs 1.2: an override of `pubspec_overrides.yaml` before a path dependency | `spec-dependency-override` | ok |
+| URIs 1.2: a path dependency picks one of two packages of a name | `spec-path-dependency` | ok |
 | Simple name 1: the variables of a pattern, also in a for-in loop | `spec-pattern-variable` | ok |
 | Simple name 2: the library before its imports | `spec-own-over-import` | ok |
 | Qualified name: an import prefix | `spec-prefix-import` | ok |
@@ -122,8 +131,8 @@ Each rule is tested by a probe under `sample-projects/regression/dart/`.
 
 - The type of an expression is not inferred: a member called on a value draws no edge, and an extension member is
   matched by its name alone, so a name that the receiver's own type declares too points at the extension as well.
-- `package_config.json`, `dependency_overrides` and a package's `path` dependencies are not read; a package is found by
-  the `name` of a `pubspec.yaml` of the analysed folder.
+- A `rootUri` with a scheme in `package_config.json` means a package outside the analysis root, even a `file:` URI that
+  points into it.
 - Generated part files that are not in the analysed folder (`*.g.dart`, `*.freezed.dart` left out by `.gitignore`)
   declare nothing, so what the code uses of them draws no edge.
 
@@ -140,3 +149,6 @@ Each rule is tested by a probe under `sample-projects/regression/dart/`.
 4. A member name written after a dot, or a simple name that no place binds, is a use of every extension in scope that
    adds a member of that name, as an extension method is the only kind of member an import brings in (decided
    2026-11-26).
+5. `.dart_tool/package_config.json` and `pubspec_overrides.yaml` are read even where `.gitignore` leaves them out, as
+   they are how `pub` resolves the packages; a dependency given by version says nothing, as in a workspace
+   it means the workspace's own package (decided 2026-12-03).
