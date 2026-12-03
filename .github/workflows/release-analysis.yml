@@ -42,20 +42,28 @@ jobs:
           registry-url: 'https://registry.npmjs.org'
 
       - name: Set version
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_VERSION: ${{ inputs.version }}
+          BRANCH_NAME: ${{ github.event.pull_request.head.ref }}
         run: |
-          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
-            echo "VERSION=${{ inputs.version }}" >> $GITHUB_ENV
+          if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
+            RELEASE_VERSION="$INPUT_VERSION"
           else
-            BRANCH_NAME="${{ github.event.pull_request.head.ref }}"
-            echo "VERSION=${BRANCH_NAME#release/ana-}" >> $GITHUB_ENV
+            RELEASE_VERSION="${BRANCH_NAME#release/ana-}"
           fi
+          if [[ ! "$RELEASE_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Version must look like 1.2.3"
+            exit 1
+          fi
+          echo "VERSION=$RELEASE_VERSION" >> $GITHUB_ENV
 
       - name: Create tag
         run: |
           git config --local user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
-          git tag "ana-${{ env.VERSION }}"
-          git push origin "ana-${{ env.VERSION }}"
+          git tag "ana-$VERSION"
+          git push origin "ana-$VERSION"
 
       - name: Setup the JDK to build with
         uses: actions/setup-java@v5.2.0
