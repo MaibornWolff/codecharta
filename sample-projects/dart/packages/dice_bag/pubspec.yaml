@@ -1,0 +1,7 @@
+name: dice_bag
+description: A bag of dice, a path dependency of the sample project.
+publish_to: none
+version: 0.1.0
+
+environment:
+  sdk: ^3.5.0

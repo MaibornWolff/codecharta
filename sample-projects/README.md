@@ -39,7 +39,7 @@ also on the showcase projects, against a second build such as the last release. 
 differs, 1 when edges differ, 2 on wrong arguments or a probe folder without `expected.txt`, and 3 when a ccsh run
 fails, writes no map or cannot analyse a file.
 
-Language folders: `angular`, `bash`, `c`, `cpp`, `csharp`, `delphi`, `go`, `java`, `javascript`, `kotlin`,
+Language folders: `angular`, `bash`, `c`, `cpp`, `csharp`, `dart`, `delphi`, `go`, `java`, `javascript`, `kotlin`,
 `objectivec`, `php`, `python`, `ruby`, `rust`, `sql`, `swift`, `typescript`, `vue`.
 
 | Parser | Languages |
