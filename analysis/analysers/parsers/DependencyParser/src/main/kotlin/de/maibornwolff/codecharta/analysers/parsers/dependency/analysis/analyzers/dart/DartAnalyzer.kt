@@ -64,6 +64,8 @@ class DartAnalyzer(private val fileInfo: FileInfo) : LanguageAnalyzer {
         DartDeclarationKind.MIXIN,
         DartDeclarationKind.EXTENSION,
         DartDeclarationKind.TYPE_ALIAS -> NodeType.CLASS
+        DartDeclarationKind.INTERFACE -> NodeType.INTERFACE
+        DartDeclarationKind.EXTENSION_TYPE -> NodeType.VALUECLASS
         DartDeclarationKind.ENUM -> NodeType.ENUM
         DartDeclarationKind.FUNCTION -> NodeType.FUNCTION
         DartDeclarationKind.VARIABLE -> NodeType.VARIABLE

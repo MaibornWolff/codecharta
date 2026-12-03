@@ -31,6 +31,8 @@ data class DartDirective(
 
 enum class DartDeclarationKind {
     CLASS,
+    INTERFACE,
+    EXTENSION_TYPE,
     MIXIN,
     ENUM,
     EXTENSION,
