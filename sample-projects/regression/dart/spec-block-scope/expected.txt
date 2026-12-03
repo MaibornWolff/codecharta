@@ -1,0 +1,10 @@
+# dart.md, a simple name 1: a local binds its name in its block, a loop, catch, case or closure variable in its own
+# statement, case or closure, so the top-level name means the declaration again outside of it
+file lib/game.dart -> lib/dice.dart
+leaf lib/game.dart#block -> lib/dice.dart#dice
+leaf lib/game.dart#caught -> lib/dice.dart#error
+leaf lib/game.dart#closure -> lib/dice.dart#luck
+leaf lib/game.dart#ifCase -> lib/dice.dart#fate
+leaf lib/game.dart#localFunction -> lib/dice.dart#hero
+leaf lib/game.dart#loop -> lib/dice.dart#roll
+leaf lib/game.dart#switchCase -> lib/dice.dart#speed

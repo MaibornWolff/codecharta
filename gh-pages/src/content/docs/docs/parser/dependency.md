@@ -212,7 +212,8 @@ the `lib` folder of the `pubspec.yaml` whose `name` is `name`, wherever it lies,
 each other; a relative URI starts at the writing file, and `dart:` and outside packages such as Flutter mean no file. A
 name means a declaration of its own library, its parts included, else what the imports without a prefix provide, and
 `p.Name` what the imports with the prefix `p` provide, each through its `show` and `hide` combinators; a parameter, a
-local or a member of the declaration hides a top-level name, and a name starting with `_` stays in its library. A name
+local or a member hides a top-level name where Dart scopes it, a local in its block, and a name starting with `_` stays
+in its library. A name
 an `export` passes on is a leaf of its own that the code importing through it points at, every file of a conditional
 import is an alternative, and `Creature.create()` is a use of `Creature`. A member called after a dot, or a name no
 place binds inside a class, is a use of every extension in scope that adds a member of that name, as the type of the
