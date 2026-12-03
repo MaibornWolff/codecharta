@@ -544,7 +544,7 @@ Workflows in `.github/workflows/`:
 - Renovate auto-merges non-major updates and security patches
 - Manual review required if auto-merge fails
 - Assign to developer after completing non-dependency work
-- `.npmrc` disables install scripts and quarantines releases younger than 3 days. The quarantine is
+- `.npmrc` disables install scripts and quarantines releases younger than 7 days. The quarantine is
   **silently ignored by npm < 11.10** — check `npm -v` before running an update
 - Every PR that touches a lockfile runs `.github/workflows/scripts/auditLockfileDiff.mjs`: it fails on a
   tarball served from anywhere but the public registry, and on a newly added package whose signing key had
