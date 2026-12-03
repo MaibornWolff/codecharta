@@ -53,8 +53,9 @@ An import binds names and draws no edge of its own; an edge comes from a use of 
 Looked up in this order; the first place that binds `N` wins:
 
 1. The declaration it is written in: a member or a type parameter of the class, mixin, enum, extension or extension
-   type it is in, or a parameter, a local variable, a loop, catch or pattern variable of the member or the top-level
-   function it is in. Such a name draws no edge (decision 1).
+   type it is in; a parameter of the member, top-level function, local function or closure it is in; a local variable
+   or local function of a block it is in; a loop variable of its `for`; a catch variable of its catch block; a pattern
+   variable of its `if`-case up to the `else`, or of its switch case. Such a name draws no edge (decision 1).
 2. The library: what its files, the parts included, declare.
 3. The imports without a prefix: what each provides, through its combinators. A name several provide means each of
    them.
@@ -106,6 +107,7 @@ Each rule is tested by a probe under `sample-projects/regression/dart/`.
 | Namespaces: an import alone draws no edge | `spec-unused-import` | ok |
 | Simple name 1, decision 1: a parameter, local or member | `spec-local-binding` | ok |
 | Simple name 1, decision 1: a local binds in its own member only | `spec-member-scope` | ok |
+| Simple name 1, decision 1: a local binds in its block, a loop, catch or case variable in its branch | `spec-block-scope` | ok |
 | Simple name 1: the variables of a pattern, also in a for-in loop | `spec-pattern-variable` | ok |
 | Simple name 2: the library before its imports | `spec-own-over-import` | ok |
 | Qualified name: an import prefix | `spec-prefix-import` | ok |
@@ -120,7 +122,6 @@ Each rule is tested by a probe under `sample-projects/regression/dart/`.
 
 - The type of an expression is not inferred: a member called on a value draws no edge, and an extension member is
   matched by its name alone, so a name that the receiver's own type declares too points at the extension as well.
-- The scope of a local is the whole member or function it is in, not the block it is declared in.
 - `package_config.json`, `dependency_overrides` and a package's `path` dependencies are not read; a package is found by
   the `name` of a `pubspec.yaml` of the analysed folder.
 - Generated part files that are not in the analysed folder (`*.g.dart`, `*.freezed.dart` left out by `.gitignore`)
@@ -128,9 +129,9 @@ Each rule is tested by a probe under `sample-projects/regression/dart/`.
 
 ## Decisions
 
-1. A local or a parameter hides a top-level name of the same name in the whole member or function it is in, and a
-   member or type parameter of a class in the whole class; only a member that binds one name in one block and uses the
-   top-level name in another would tell the blocks apart (decided 2026-11-26).
+1. A name binds where Dart scopes it: a member or type parameter of a class in the whole class, a parameter in its
+   whole function, a local in the block it is declared in, also before its declaration, as Dart rejects a use there
+   anyway (decided 2026-11-26, narrowed from the whole member to the block on 2026-12-03).
 2. A name an `export` passes on is a re-export declaration of the exporting file: a use through the library points at
    it, and it points at what it passes on, as a TypeScript `export *` and a Python `__init__.py` do (decided
    2026-11-26).

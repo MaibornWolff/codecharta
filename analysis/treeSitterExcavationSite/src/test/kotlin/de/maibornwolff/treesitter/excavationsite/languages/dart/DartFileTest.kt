@@ -195,6 +195,36 @@ class DartFileTest {
     }
 
     @Test
+    fun `should bind a local in its block, a catch or case variable in its branch and a parameter in its function`() {
+        // Arrange
+        val code = """
+            void play(Object value) {
+              if (value case int fate) { print(fate); } else { print(fate); }
+              { final dice = 1; print(dice); }
+              try { roll(); } on StateError catch (error) { print(error); } finally { print(error); }
+              int twice(int hero) => hero * 2;
+              print(dice + hero + twice(1));
+            }
+        """
+
+        // Act
+        val uses = usesOf(code, "play")
+
+        // Assert
+        assertThat(uses).containsExactlyInAnyOrder(
+            DartUse("Object"),
+            DartUse("int"),
+            DartUse("print"),
+            DartUse("fate"),
+            DartUse("roll"),
+            DartUse("StateError"),
+            DartUse("error"),
+            DartUse("dice"),
+            DartUse("hero")
+        )
+    }
+
+    @Test
     fun `should leave out member names after a dot, named arguments and cascades`() {
         // Arrange
         val code = """

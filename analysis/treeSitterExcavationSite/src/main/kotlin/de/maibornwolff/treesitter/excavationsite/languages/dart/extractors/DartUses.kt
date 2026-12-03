@@ -9,8 +9,8 @@ internal data class DartNames(val uses: List<DartUse>, val selectedMembers: Set<
 
 /**
  * Reads the names a top-level declaration uses. A name bound inside means that binding, so it is no use: a member or a
- * type parameter of a class in all of the class, a parameter or a local in all of the member or function it is in. A
- * member written after a dot is no use either.
+ * type parameter of a class in all of the class, a parameter in all of its member or function, a local in its block, a
+ * loop variable in its loop, a catch or pattern variable in its branch. A member written after a dot is no use either.
  */
 internal class DartUses private constructor(private var bound: Set<String>) {
     private val uses = LinkedHashSet<DartUse>()
@@ -21,17 +21,17 @@ internal class DartUses private constructor(private var bound: Set<String>) {
             in NO_USES -> Unit
             in SELECTORS -> node.children().filter { it.type == IDENTIFIER }.forEach { selectedMembers.add(it.text) }
             in QUALIFIED_NAMES -> addQualified(node.children().filter { it.type in NAMES }.toList())
-            in BODIES -> collectMembers(node)
+            in BODIES -> DartMembers.of(node).forEach { member -> collectInScope(node, member) }
+            in SCOPES -> collectInScope(node, node.children().toList())
+            in BRANCHING -> branchesOf(node).forEach { branch -> collectInScope(node, branch) }
             else -> collectSiblings(node, node.children().toList())
         }
     }
 
-    private fun collectMembers(body: SyntaxNode) {
+    private fun collectInScope(parent: SyntaxNode, children: List<SyntaxNode>) {
         val boundAround = bound
-        DartMembers.of(body).forEach { member ->
-            bound = boundAround + member.flatMap { boundBelow(it) }
-            collectSiblings(body, member)
-        }
+        bound = boundAround + children.flatMap { boundInScope(it) }
+        collectSiblings(parent, children)
         bound = boundAround
     }
 
@@ -120,6 +120,20 @@ internal class DartUses private constructor(private var bound: Set<String>) {
         private val PATTERNS_WITH_FIELDS = setOf("object_pattern", "record_pattern")
         private val QUALIFIED_NAMES = setOf("scoped_identifier", "qualified")
         private val BODIES = DartMembers.BODIES
+        private const val BLOCK = "block"
+        private const val ELSE_KEYWORD = "else"
+        private const val LOCAL_FUNCTION = "lambda_expression"
+        private val SCOPES = setOf(
+            BLOCK,
+            LOCAL_FUNCTION,
+            "function_expression",
+            "for_statement",
+            "for_element",
+            "switch_statement_case",
+            "switch_statement_default",
+            "switch_expression_case"
+        )
+        private val BRANCHING = setOf("try_statement", "if_statement", "if_element")
         private val MEMBER_SELECTORS = setOf("unconditional_assignable_selector", "conditional_assignable_selector")
         private val SELECTORS = MEMBER_SELECTORS + "cascade_selector"
         private val NO_USES = setOf(
@@ -138,15 +152,29 @@ internal class DartUses private constructor(private var bound: Set<String>) {
         )
 
         fun of(nodes: List<SyntaxNode>): DartNames {
-            val reader = DartUses(nodes.flatMapTo(HashSet()) { boundBelow(it) })
+            val reader = DartUses(nodes.flatMapTo(HashSet()) { boundInScope(it) })
             reader.collectSiblings(null, nodes)
             return DartNames(reader.uses.toList(), reader.selectedMembers)
         }
 
-        // The names bound in a node and below it; of a class body only the names of its members
-        private fun boundBelow(node: SyntaxNode): Set<String> {
-            if (node.type in BODIES) return DartMembers.namesOf(node)
-            return DartBindings.namesBoundBy(node).mapTo(HashSet()) { it.text } + node.children().flatMap { boundBelow(it) }
+        // The names a node binds in the scope it stands in: of a class body its members, of a nested scope nothing but
+        // the name of a local function
+        private fun boundInScope(node: SyntaxNode): Set<String> = when (node.type) {
+            in BODIES -> DartMembers.namesOf(node)
+            LOCAL_FUNCTION -> setOfNotNull(node.children().firstNotNullOfOrNull { it.firstIdentifier() }?.text)
+            in SCOPES, in BRANCHING -> emptySet()
+            else -> DartBindings.namesBoundBy(node).mapTo(HashSet()) { it.text } + node.children().flatMap { boundInScope(it) }
+        }
+
+        // A catch or pattern variable binds up to the end of its branch: the block after it, or the `else`
+        private fun branchesOf(node: SyntaxNode): List<List<SyntaxNode>> {
+            val branches = mutableListOf(mutableListOf<SyntaxNode>())
+            node.children().forEach { child ->
+                if (child.type == ELSE_KEYWORD) branches.add(mutableListOf())
+                branches.last().add(child)
+                if (child.type == BLOCK) branches.add(mutableListOf())
+            }
+            return branches.filter { it.isNotEmpty() }
         }
     }
 }
