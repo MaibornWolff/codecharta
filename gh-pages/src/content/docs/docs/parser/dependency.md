@@ -219,7 +219,9 @@ in its library. A name
 an `export` passes on is a leaf of its own that the code importing through it points at, every file of a conditional
 import is an alternative, and `Creature.create()` is a use of `Creature`. A member called after a dot, or a name no
 place binds inside a class, is a use of every extension in scope that adds a member of that name, as the type of the
-value is not inferred.
+value is not inferred. Generated files such as `*.g.dart`, `*.freezed.dart` or the localizations are usually not
+checked in: run `dart run build_runner build` and `flutter gen-l10n` before the analysis, so the code that uses them
+draws its edges.
 
 Delphi resolves a name as the compiler does, through the units of the analysed folder by their unit name, wherever the
 file lies. A name means a local declaration, a parameter or `Result` first, then a member of its class, of the class's
