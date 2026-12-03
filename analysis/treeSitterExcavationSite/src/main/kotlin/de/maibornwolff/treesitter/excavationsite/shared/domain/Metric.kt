@@ -16,7 +16,6 @@ sealed class Metric {
     /** Node is a function definition that contributes to complexity count. */
     data object FunctionComplexity : Metric()
 
-    /** Node is a function definition that contributes to complexity count when [condition] holds. */
     data class FunctionComplexityConditional(val condition: MetricCondition) : Metric()
 
     /** Node is a comment (line or block). */
@@ -43,7 +42,6 @@ sealed class Metric {
     /** Node is a function parameter. */
     data object Parameter : Metric()
 
-    /** Node is a function parameter when [condition] holds. */
     data class ParameterConditional(val condition: MetricCondition) : Metric()
 
     /** Node is part of a method chain (navigation/member expression). */
