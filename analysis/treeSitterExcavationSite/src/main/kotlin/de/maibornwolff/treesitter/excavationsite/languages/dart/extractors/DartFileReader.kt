@@ -18,10 +18,11 @@ internal object DartFileReader {
     private const val EXTENSION_BODY = "extension_body"
     private val ENDS_OF_DECLARATION = setOf("function_body", ";")
     private const val MIXIN_APPLICATION_CLASS = "mixin_application_class"
+    private val INTERFACE_MODIFIERS = setOf("abstract", "interface")
     private val VARIABLES = setOf("static_final_declaration", "initialized_identifier", IDENTIFIER)
     private val KIND_OF_TYPE = mapOf(
         "class_definition" to DartDeclarationKind.CLASS,
-        "extension_type_declaration" to DartDeclarationKind.CLASS,
+        "extension_type_declaration" to DartDeclarationKind.EXTENSION_TYPE,
         "mixin_declaration" to DartDeclarationKind.MIXIN,
         "enum_declaration" to DartDeclarationKind.ENUM,
         "extension_declaration" to DartDeclarationKind.EXTENSION,
@@ -56,10 +57,16 @@ internal object DartFileReader {
     }
 
     private fun typeDeclarationOf(declaration: SyntaxNode, nodes: List<SyntaxNode>): DartDeclaration? {
-        val kind = KIND_OF_TYPE.getValue(declaration.type)
+        val kind = kindOf(declaration)
         if (kind == DartDeclarationKind.EXTENSION) return extensionOf(declaration, nodes)
         val name = if (kind == DartDeclarationKind.TYPE_ALIAS) typeAliasNameOf(declaration)?.text else classNameOf(declaration)
         return name?.let { declarationOf(it, kind, nodes) }
+    }
+
+    // Only an `abstract interface class` is a pure interface; an `interface class` can still be built
+    private fun kindOf(declaration: SyntaxNode): DartDeclarationKind {
+        val modifiers = declaration.children().map { it.type }.toSet()
+        return if (modifiers.containsAll(INTERFACE_MODIFIERS)) DartDeclarationKind.INTERFACE else KIND_OF_TYPE.getValue(declaration.type)
     }
 
     // A mixin application class `class C = Base with Mixin;` holds its name one level down

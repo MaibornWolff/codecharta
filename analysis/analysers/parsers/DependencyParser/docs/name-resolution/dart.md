@@ -14,6 +14,8 @@ tool. The rules shared by every language are in [README.md](README.md).
   level of a file
   has the file's path plus its name: `lib.model.creature.Creature`. A getter and a setter of one name are one
   declaration. A member of a class and everything inside a function belongs to the declaration around it.
+- An `abstract interface class` is a leaf of the kind interface, an extension type one of the kind value class; a mixin,
+  an extension and a typedef are of the kind class.
 - An unnamed extension is a declaration named after the type it extends as written, `extension on List<int>`, as no
   other declaration can name it; unnamed extensions on the same type are one declaration with the members of all.
 - A name that an `export` directive passes on is a declaration of the exporting file, of the kind re-export, named by

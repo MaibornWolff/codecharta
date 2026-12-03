@@ -30,6 +30,26 @@ class DartAnalyzerTest {
     }
 
     @Test
+    fun `should make an abstract interface class an interface and an extension type a value class`() {
+        // Arrange
+        val code = """
+            abstract interface class Fightable {}
+            extension type CreatureId(String value) {}
+            mixin Galloping {}
+        """.trimIndent()
+
+        // Act
+        val report = DartAnalyzer(FileInfo(SupportedLanguage.DART, "lib/creature.dart", code)).analyze()
+
+        // Assert
+        assertThat(report.nodes.map { it.pathWithName.withDots() to it.nodeType }).containsExactly(
+            "lib.creature.Fightable" to NodeType.INTERFACE,
+            "lib.creature.CreatureId" to NodeType.VALUECLASS,
+            "lib.creature.Galloping" to NodeType.CLASS
+        )
+    }
+
+    @Test
     fun `should make a getter and a setter of one name one leaf with the uses of both`() {
         // Arrange
         val code = """

@@ -78,6 +78,8 @@ class DartFileTest {
         // Arrange
         val code = """
             class Creature {}
+            abstract interface class Attacker {}
+            interface class Defender {}
             mixin Fightable {}
             enum SpeedType { walking }
             extension CreatureNames on Creature {}
@@ -95,6 +97,8 @@ class DartFileTest {
         // Assert
         assertThat(declarations.map { it.name to it.kind }).containsExactly(
             "Creature" to DartDeclarationKind.CLASS,
+            "Attacker" to DartDeclarationKind.INTERFACE,
+            "Defender" to DartDeclarationKind.CLASS,
             "Fightable" to DartDeclarationKind.MIXIN,
             "SpeedType" to DartDeclarationKind.ENUM,
             "CreatureNames" to DartDeclarationKind.EXTENSION,
@@ -319,7 +323,7 @@ class DartFileTest {
     }
 
     @Test
-    fun `should read an extension type as a class that binds its representation`() {
+    fun `should read an extension type that binds its representation`() {
         // Arrange
         val code = """
             extension type CreatureId(int value) implements Comparable<CreatureId> {
@@ -331,7 +335,7 @@ class DartFileTest {
         val declaration = fileOf(code).declarations.single()
 
         // Assert
-        assertThat(declaration.name to declaration.kind).isEqualTo("CreatureId" to DartDeclarationKind.CLASS)
+        assertThat(declaration.name to declaration.kind).isEqualTo("CreatureId" to DartDeclarationKind.EXTENSION_TYPE)
         assertThat(declaration.uses).containsExactlyInAnyOrder(
             DartUse("int"),
             DartUse("Comparable", usage = TypeUsage.IMPLEMENTATION),
