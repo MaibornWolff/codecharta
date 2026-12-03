@@ -18,6 +18,7 @@
       "automerge": true
     },
     {
+      "minimumReleaseAge": "7 days",
       "matchFileNames": ["build.gradle"],
       "matchUpdateTypes": ["minor", "patch", "pin", "digest"],
       "groupName": "gradle dependencies not Major update",
@@ -25,6 +26,7 @@
       "matchPackageNames": ["!org.sonarsource.java:sonar-java-plugin"]
     },
     {
+      "minimumReleaseAge": "7 days",
       "matchFileNames": ["package.json"],
       "matchUpdateTypes": ["minor", "patch", "pin", "digest"],
       "groupName": "npm dependencies not Major update",
@@ -32,6 +34,7 @@
       "matchPackageNames": ["!three", "!@types/three"]
     },
     {
+      "minimumReleaseAge": "7 days",
       "matchPackageNames": [
         "JamesIves/github-pages-deploy-action",
         "SonarSource/sonarcloud-github-action",
@@ -47,11 +50,13 @@
       "enabled": true
     },
     {
+      "minimumReleaseAge": "7 days",
       "matchPackageNames": ["@types/three", "org.sonarsource.java:sonar-java-plugin", "three"],
       "groupName": "Almost always breaking changes",
       "enabled": false
     },
     {
+      "minimumReleaseAge": "7 days",
       "matchPackageNames": ["org.json:json"],
       "versioning": "regex:^(?<major>\\d{4})(?<minor>\\d{2})(?<patch>\\d{2})$",
       "enabled": true,
