@@ -4,7 +4,7 @@
 
 [tools]
 java = "zulu-25"
-node = "24"
+node = "24.22.3"
 
 [tasks.install]
 description = "Install all dependencies (root, visualization, analysis)"
