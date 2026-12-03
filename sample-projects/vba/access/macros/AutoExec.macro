@@ -1,0 +1,16 @@
+Version =196611
+ColumnsShown =8
+Begin
+    Comment ="Rolls initiative when the dungeon opens"
+End
+Begin
+    Condition ="DCount(\"*\",\"qryCreatures\")>0"
+    Action ="RunMacro"
+    Argument ="mcrStable.OpenStable"
+    Argument ="1"
+End
+Begin
+    Action ="OpenReport"
+    Argument ="rptBestiary"
+    Argument ="2"
+End
