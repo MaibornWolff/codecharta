@@ -92,7 +92,7 @@ class ImporterStrategyTest {
         val exception = assertThrows<SAXParseException> { testStrategy.parseXML(report.absolutePath) }
 
         // Assert
-        assertThat(exception.message).contains("\"leak\" was referenced, but not declared")
+        assertThat(exception.message).contains("'file' access is not allowed")
     }
 
     companion object {

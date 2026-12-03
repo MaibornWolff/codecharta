@@ -73,8 +73,8 @@ interface ImporterStrategy {
         factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true)
         factory.setFeature("http://apache.org/xml/features/nonvalidating/load-dtd-grammar", false)
         factory.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false)
-        factory.setFeature("http://xml.org/sax/features/external-general-entities", false)
-        factory.setFeature("http://xml.org/sax/features/external-parameter-entities", false)
+        factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, "")
+        factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "")
         factory.isExpandEntityReferences = false
         factory.isXIncludeAware = false
 
