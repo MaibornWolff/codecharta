@@ -29,6 +29,10 @@ on:
         required: false
         default: false
 
+env:
+  REPOSITORY: ${{ inputs.repository }}
+  VERSION: ${{ inputs.version }}
+
 jobs:
   setup:
     name: Setup Variables
@@ -41,9 +45,13 @@ jobs:
       - name: Setup variables
         id: vars
         run: |
-          PREFIX=$([ "${{ inputs.repository }}" = "visualization" ] && echo "vis" || echo "ana")
-          NPM_PACKAGE=$([ "${{ inputs.repository }}" = "visualization" ] && echo "codecharta-visualization" || echo "@codechart/analysis")
-          DOCKER_REPO=$([ "${{ inputs.repository }}" = "visualization" ] && echo "codecharta-visualization" || echo "codecharta-analysis")
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Version must look like 1.2.3"
+            exit 1
+          fi
+          PREFIX=$([ "$REPOSITORY" = "visualization" ] && echo "vis" || echo "ana")
+          NPM_PACKAGE=$([ "$REPOSITORY" = "visualization" ] && echo "codecharta-visualization" || echo "@codechart/analysis")
+          DOCKER_REPO=$([ "$REPOSITORY" = "visualization" ] && echo "codecharta-visualization" || echo "codecharta-analysis")
           echo "prefix=${PREFIX}" >> $GITHUB_OUTPUT
           echo "npm_package=${NPM_PACKAGE}" >> $GITHUB_OUTPUT
           echo "docker_repo=${DOCKER_REPO}" >> $GITHUB_OUTPUT
@@ -62,9 +70,10 @@ jobs:
 
       - name: Unpublish from npm
         run: |
-          echo "Unpublishing ${{ needs.setup.outputs.npm_package }}@${{ inputs.version }}"
-          npm unpublish ${{ needs.setup.outputs.npm_package }}@${{ inputs.version }} --force || true
+          echo "Unpublishing ${NPM_PACKAGE}@${VERSION}"
+          npm unpublish "${NPM_PACKAGE}@${VERSION}" --force || true
         env:
+          NPM_PACKAGE: ${{ needs.setup.outputs.npm_package }}
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
   unpublish_docker:
@@ -75,13 +84,18 @@ jobs:
     steps:
       - name: Remove Docker tags
         run: |
-          echo ${{ secrets.DOCKER_PASSWORD }} | docker login -u ${{ secrets.DOCKER_USERNAME }} --password-stdin
+          echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
           
-          echo "Removing Docker tag: codecharta/${{ needs.setup.outputs.docker_repo }}:${{ inputs.version }}"
-          TOKEN=$(curl -s -H "Content-Type: application/json" -X POST -d '{"username": "${{ secrets.DOCKER_USERNAME }}", "password": "${{ secrets.DOCKER_PASSWORD }}"}' https://hub.docker.com/v2/users/login/ | jq -r .token)
-          curl -X DELETE -H "Authorization: JWT ${TOKEN}" https://hub.docker.com/v2/repositories/codecharta/${{ needs.setup.outputs.docker_repo }}/tags/${{ inputs.version }}/
+          echo "Removing Docker tag: codecharta/${DOCKER_REPO}:${VERSION}"
+          CREDENTIALS=$(jq -n --arg username "$DOCKER_USERNAME" --arg password "$DOCKER_PASSWORD" '{username: $username, password: $password}')
+          TOKEN=$(curl -s -H "Content-Type: application/json" -X POST -d "$CREDENTIALS" https://hub.docker.com/v2/users/login/ | jq -r .token)
+          curl -X DELETE -H "Authorization: JWT ${TOKEN}" "https://hub.docker.com/v2/repositories/codecharta/${DOCKER_REPO}/tags/${VERSION}/"
           
           echo "Note: If this was the latest version, you may need to manually update the 'latest' tag"
+        env:
+          DOCKER_REPO: ${{ needs.setup.outputs.docker_repo }}
+          DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+          DOCKER_PASSWORD: ${{ secrets.DOCKER_PASSWORD }}
 
   unpublish_github:
     name: Unpublish from GitHub
@@ -98,18 +112,20 @@ jobs:
 
       - name: Delete GitHub Release
         run: |
-          TAG="${{ needs.setup.outputs.prefix }}-${{ inputs.version }}"
+          TAG="${PREFIX}-${VERSION}"
           echo "Deleting release: ${TAG}"
-          gh release delete ${TAG} --yes || true
+          gh release delete "${TAG}" --yes || true
         env:
+          PREFIX: ${{ needs.setup.outputs.prefix }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Delete Git Tag
         run: |
-          TAG="${{ needs.setup.outputs.prefix }}-${{ inputs.version }}"
+          TAG="${PREFIX}-${VERSION}"
           echo "Deleting tag: ${TAG}"
-          git push --delete origin ${TAG} || true
+          git push --delete origin "${TAG}" || true
         env:
+          PREFIX: ${{ needs.setup.outputs.prefix }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   create_revert_pr:
@@ -131,25 +147,26 @@ jobs:
           git config --local user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
           
-          COMMIT_MSG="Releasing ${{ needs.setup.outputs.prefix }}-${{ inputs.version }}"
+          COMMIT_MSG="Releasing ${PREFIX}-${VERSION}"
           COMMIT_HASH=$(git log --format="%H" --grep="$COMMIT_MSG" -1)
           
           if [ ! -z "$COMMIT_HASH" ]; then
             echo "Found release commit: ${COMMIT_HASH}"
-            BRANCH_NAME="revert-release/${{ needs.setup.outputs.prefix }}-${{ inputs.version }}"
+            BRANCH_NAME="revert-release/${PREFIX}-${VERSION}"
             git checkout -b $BRANCH_NAME
             git revert --no-edit $COMMIT_HASH
             git push origin $BRANCH_NAME
             
             gh pr create \
-              --title "Revert release ${{ needs.setup.outputs.prefix }}-${{ inputs.version }}" \
-              --body "This PR reverts the release commit for version ${{ inputs.version }}" \
+              --title "Revert release ${PREFIX}-${VERSION}" \
+              --body "This PR reverts the release commit for version ${VERSION}" \
               --base main \
               --head $BRANCH_NAME
           else
             echo "::warning::Could not find release commit with message: $COMMIT_MSG"
           fi
         env:
+          PREFIX: ${{ needs.setup.outputs.prefix }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   notify:
@@ -160,7 +177,7 @@ jobs:
     steps:
       - name: Warning Message
         run: |
-          echo "::warning::Release ${{ inputs.version }} has been unpublished. You may need to:"
+          echo "::warning::Release ${VERSION} has been unpublished. You may need to:"
           echo "::warning::1. Manually update the 'latest' tag in Docker Hub if needed"
           echo "::warning::2. Update version numbers in README.md"
           echo "::warning::3. Consider creating a new patch release"
