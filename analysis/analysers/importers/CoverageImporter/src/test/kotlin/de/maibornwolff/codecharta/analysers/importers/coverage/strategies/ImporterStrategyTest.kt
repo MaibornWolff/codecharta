@@ -8,6 +8,8 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance
 import org.junit.jupiter.api.assertThrows
+import org.junit.jupiter.api.io.TempDir
+import org.xml.sax.SAXParseException
 import java.io.File
 import java.io.PrintStream
 
@@ -47,5 +49,53 @@ class ImporterStrategyTest {
         assertThat(exception1.message).isEqualTo("Denominator must be greater than or equal to 0")
         val exception2 = assertThrows<IllegalArgumentException> { testStrategy.calculatePercentage(-1, 1) }
         assertThat(exception2.message).isEqualTo("Numerator must be greater than or equal to 0")
+    }
+
+    @Test
+    fun `should not resolve an external general entity when parsing a report`(
+        @TempDir directory: File
+    ) {
+        // Arrange
+        val secretFile = File(directory, "secret.txt").apply { writeText(SECRET) }
+        val report = File(directory, "report.xml").apply {
+            writeText(
+                """<?xml version="1.0"?>
+                |<!DOCTYPE report [<!ENTITY leak SYSTEM "${secretFile.toURI()}">]>
+                |<report>&leak;</report>
+                """.trimMargin()
+            )
+        }
+
+        // Act
+        val document = testStrategy.parseXML(report.absolutePath)
+
+        // Assert
+        assertThat(document.documentElement.textContent).doesNotContain(SECRET)
+    }
+
+    @Test
+    fun `should not load an external parameter entity when parsing a report`(
+        @TempDir directory: File
+    ) {
+        // Arrange
+        val declarations = File(directory, "declarations.dtd").apply { writeText("<!ENTITY leak \"$SECRET\">") }
+        val report = File(directory, "report.xml").apply {
+            writeText(
+                """<?xml version="1.0"?>
+                |<!DOCTYPE report [<!ENTITY % declarations SYSTEM "${declarations.toURI()}"> %declarations;]>
+                |<report>&leak;</report>
+                """.trimMargin()
+            )
+        }
+
+        // Act
+        val exception = assertThrows<SAXParseException> { testStrategy.parseXML(report.absolutePath) }
+
+        // Assert
+        assertThat(exception.message).contains("\"leak\" was referenced, but not declared")
+    }
+
+    companion object {
+        private const val SECRET = "top-secret-content"
     }
 }

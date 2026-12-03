@@ -11,6 +11,7 @@ import org.xml.sax.InputSource
 import java.io.File
 import java.io.FileInputStream
 import java.io.PrintStream
+import javax.xml.XMLConstants
 import javax.xml.parsers.DocumentBuilder
 import javax.xml.parsers.DocumentBuilderFactory
 
@@ -69,8 +70,13 @@ interface ImporterStrategy {
 
     fun parseXML(filePath: String): Document {
         val factory = DocumentBuilderFactory.newInstance()
+        factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true)
         factory.setFeature("http://apache.org/xml/features/nonvalidating/load-dtd-grammar", false)
         factory.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false)
+        factory.setFeature("http://xml.org/sax/features/external-general-entities", false)
+        factory.setFeature("http://xml.org/sax/features/external-parameter-entities", false)
+        factory.isExpandEntityReferences = false
+        factory.isXIncludeAware = false
 
         val builder: DocumentBuilder = factory.newDocumentBuilder()
         return builder.parse(InputSource(FileInputStream(filePath)))
