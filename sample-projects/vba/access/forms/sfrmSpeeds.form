@@ -1,0 +1,34 @@
+Version =21
+VersionRequired =20
+Begin Form
+    DefaultView =2
+    RecordSource ="SELECT tblSpeeds.SpeedType, tblSpeeds.FeetPerRound FROM tblSpeeds WHERE tblSpeeds.C"
+        "reatureId=[Forms]![frmCreature]![txtName];"
+    Caption ="Speeds"
+    Begin
+        Begin Section
+            Height =1417
+            Name ="Detail"
+            Begin
+                Begin ComboBox
+                    Left =340
+                    Top =113
+                    Width =2267
+                    Height =315
+                    Name ="cboSpeedType"
+                    ControlSource ="SpeedType"
+                    RowSourceType ="Value List"
+                    RowSource ="0;\"Walking\";1;\"Flying\";2;\"Swimming\";3;\"Burrowing\";4;\"Climbing\""
+                End
+                Begin TextBox
+                    Left =2834
+                    Top =113
+                    Width =1134
+                    Height =315
+                    Name ="txtFeetPerRound"
+                    ControlSource ="FeetPerRound"
+                End
+            End
+        End
+    End
+End

@@ -1,0 +1,33 @@
+Version =196611
+ColumnsShown =8
+Begin
+    Comment ="_AXL:<?xml version=\"1.0\" encoding=\"UTF-16\" standalone=\"no\"?>\015\012<UserI"
+        "nterfaceMacro MinimumClientDesignVersion=\"14.0.0000.0000\" xmlns=\"http://schem"
+        "as.microsoft.com/office/accessservices/2009/11/application\"><Statements><Commen"
+        "t>Opens the centaur stable and rolls initiative for every creature in it</Commen"
+        "t"
+End
+Begin
+    Comment ="_AXL:><Action Name=\"OnError\"><Argument Name=\"Goto\">Macro Name</Argument><Arg"
+        "ument Name=\"MacroName\">Bolted</Argument></Action><ConditionalBlock><If><Condit"
+        "ion>DCount(\"*\",\"qryCentaurStable\")&gt;0</Condition><Statements><Action Name="
+        "\"OpenForm\"><Argument Name=\"FormName\">frmCreature</Argument><Argument Name=\""
+End
+Begin
+    Comment ="_AXL:WhereCondition\">[CreatureType]=[Forms]![frmCreature]![cboCreatureType]</Ar"
+        "gument></Action></Statements></If><Else><Statements><Action Name=\"MessageBox\">"
+        "<Argument Name=\"Message\">The stable is empty</Argument></Action></Statements><"
+        "/Else></ConditionalBlock></Statements><Sub Name=\"OpenStable\"><Statemen"
+End
+Begin
+    Comment ="_AXL:ts><Action Name=\"OpenQuery\"><Argument Name=\"QueryName\">qryCentaurStable"
+        "</Argument></Action><Action Name=\"RunCode\"><Argument Name=\"FunctionName\">Rol"
+        "lInitiativeForAll()</Argument></Action></Statements></Sub><Sub Name=\"CloseStabl"
+        "e\"><Statements><Action Name=\"CloseWindow\"><Argument Name=\"ObjectType\">Form"
+End
+Begin
+    Comment ="_AXL:</Argument><Argument Name=\"ObjectName\">frmCreature</Argument></Action></S"
+        "tatements></Sub><Sub Name=\"Bolted\"><Statements><Action Name=\"MessageBox\"><Ar"
+        "gument Name=\"Message\">The centaurs bolted from the stable</Argument></Action><"
+        "/Statements></Sub></UserInterfaceMacro>"
+End
