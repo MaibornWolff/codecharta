@@ -242,7 +242,7 @@ projection of namespace levels, so both trees are levelized separately. The file
 size uncompressed (520 KB to 2.0 MB on this project’s own frontend) and grows two and a half times
 gzipped; output is gzipped by default.</p>
 <div class="sl-heading-wrapper level-h2"><h2 id="supported-languages">Supported languages</h2><a class="sl-anchor-link" href="#supported-languages"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “Supported languages”</span></a></div>
-<p>Java, Kotlin, C#, C/C++, Go, Python, PHP, TypeScript, JavaScript, Vue, Delphi, Rust, Angular templates, SQL and VBA, with
+<p>Java, Kotlin, C#, C/C++, Go, Python, PHP, TypeScript, JavaScript, Vue, Delphi, Rust, Dart, Angular templates, SQL and VBA, with
 the same file extensions as the <a href="/docs/parser/unified#supported-languages">Unified Parser</a>. C files (<code dir="auto">.c</code>, <code dir="auto">.h</code>) are
 read as C++.</p>
 <p>An Angular template (<code dir="auto">.html</code>) depends on each component and directive whose selector matches one of its elements, as
@@ -307,6 +307,21 @@ it points at, an <code dir="auto">impl</code> block in another file than its typ
 as <code dir="auto">Creature::new()</code> or <code dir="auto">SpeedType::Walking</code>, is a use of the type. Function bodies, calls, constants and macros count,
 the arguments of a macro read as the expressions they almost always are; a method called on a variable draws no edge.
 Code under <code dir="auto">#[cfg(test)]</code> counts only in a run that analyses a Rust file in a test folder, so with <code dir="auto">--include-tests</code>.</p>
+<p>Dart resolves a name as the compiler does, through the libraries of the analysed folder. A <code dir="auto">package:name/…</code> URI means
+the <code dir="auto">lib</code> folder of the <code dir="auto">pubspec.yaml</code> whose <code dir="auto">name</code> is <code dir="auto">name</code>, wherever it lies, so the packages of a workspace find
+each other; of several packages of one name, the one <code dir="auto">.dart_tool/package_config.json</code>, <code dir="auto">pubspec_overrides.yaml</code> or a
+<code dir="auto">path</code> dependency points to. A relative URI starts at the writing file, and <code dir="auto">dart:</code> and outside packages such as
+Flutter mean no file. A
+name means a declaration of its own library, its parts included, else what the imports without a prefix provide, and
+<code dir="auto">p.Name</code> what the imports with the prefix <code dir="auto">p</code> provide, each through its <code dir="auto">show</code> and <code dir="auto">hide</code> combinators; a parameter, a
+local or a member hides a top-level name where Dart scopes it, a local in its block, and a name starting with <code dir="auto">_</code> stays
+in its library. A name
+an <code dir="auto">export</code> passes on is a leaf of its own that the code importing through it points at, every file of a conditional
+import is an alternative, and <code dir="auto">Creature.create()</code> is a use of <code dir="auto">Creature</code>. A member called after a dot, or a name no
+place binds inside a class, is a use of every extension in scope that adds a member of that name, as the type of the
+value is not inferred. Generated files such as <code dir="auto">*.g.dart</code>, <code dir="auto">*.freezed.dart</code> or the localizations are usually not
+checked in: run <code dir="auto">dart run build_runner build</code> and <code dir="auto">flutter gen-l10n</code> before the analysis, so the code that uses them
+draws its edges.</p>
 <p>Delphi resolves a name as the compiler does, through the units of the analysed folder by their unit name, wherever the
 file lies. A name means a local declaration, a parameter or <code dir="auto">Result</code> first, then a member of its class, of the class’s
 ancestors in the project and of the classes around it, then a declaration of the own unit, then of the units of the
@@ -383,8 +398,8 @@ the forms and functions its conditions and expressions name; <code dir="auto">Do
 <div class="sl-heading-wrapper level-h2"><h2 id="tests-are-excluded-by-default">Tests are excluded by default</h2><a class="sl-anchor-link" href="#tests-are-excluded-by-default"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “Tests are excluded by default”</span></a></div>
 <p>A test depends on everything it exercises and nothing depends on it, so including tests shifts every
 level and every cycle. <code dir="auto">--include-tests</code> opts back in. Test files are recognized by directory (<code dir="auto">test</code>,
-<code dir="auto">tests</code>, <code dir="auto">__tests__</code>, <code dir="auto">spec</code>, <code dir="auto">specs</code>, matched on the path <em>inside</em> the project) and by each language’s
-naming convention (<code dir="auto">FooTest.java</code>, <code dir="auto">foo_test.go</code>, <code dir="auto">foo.spec.ts</code>, <code dir="auto">test_foo.py</code>, …).</p>
+<code dir="auto">tests</code>, <code dir="auto">__tests__</code>, <code dir="auto">spec</code>, <code dir="auto">specs</code>, <code dir="auto">integration_test</code>, matched on the path <em>inside</em> the project) and by each
+language’s naming convention (<code dir="auto">FooTest.java</code>, <code dir="auto">foo_test.go</code>, <code dir="auto">foo_test.dart</code>, <code dir="auto">foo.spec.ts</code>, <code dir="auto">test_foo.py</code>, …).</p>
 <div class="sl-heading-wrapper level-h2"><h2 id="when-the-analysis-does-not-finish">When the analysis does not finish</h2><a class="sl-anchor-link" href="#when-the-analysis-does-not-finish"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “When the analysis does not finish”</span></a></div>
 <p>Cycle detection and levelization are both superlinear in the size of the graph, and levelization runs
 twice — once per projection. On a repository where they do not finish, <code dir="auto">--omit-graph-analysis</code> emits the

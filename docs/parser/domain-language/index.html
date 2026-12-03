@@ -280,7 +280,11 @@ its entries by node id under <code dir="auto">nodes</code>:</p>
 
 
 
-<table><thead><tr><th>Language</th><th>File extensions</th></tr></thead><tbody><tr><td>Kotlin</td><td>.kt, .kts</td></tr><tr><td>TypeScript</td><td>.ts, .tsx, .cts, .mts</td></tr><tr><td>JavaScript</td><td>.js, .jsx, .mjs, .cjs</td></tr><tr><td>Java</td><td>.java</td></tr><tr><td>Python</td><td>.py, .pyw</td></tr><tr><td>C#</td><td>.cs</td></tr><tr><td>Go</td><td>.go</td></tr><tr><td>C</td><td>.c, .h</td></tr><tr><td>C++</td><td>.cpp, .cc, .cxx, .hpp, .hxx, .h++</td></tr><tr><td>PHP</td><td>.php, .phtml</td></tr><tr><td>Ruby</td><td>.rb, .rake, .gemspec</td></tr><tr><td>Swift</td><td>.swift</td></tr><tr><td>Bash</td><td>.sh, .bash, .zsh</td></tr><tr><td>Objective-C</td><td>.m, .mm</td></tr><tr><td>Vue</td><td>.vue</td></tr><tr><td>Rust</td><td>.rs</td></tr><tr><td>Angular templates</td><td>.html</td></tr><tr><td>SQL</td><td>.sql, .pks, .pkb, .pls</td></tr><tr><td>VBA</td><td>.bas, .cls</td></tr><tr><td>VB6 forms</td><td>.frm</td></tr><tr><td>Access forms and reports</td><td>.form, .report</td></tr><tr><td>Access macros</td><td>.macro</td></tr></tbody></table>
+
+
+
+
+<table><thead><tr><th>Language</th><th>File extensions</th></tr></thead><tbody><tr><td>Kotlin</td><td>.kt, .kts</td></tr><tr><td>TypeScript</td><td>.ts, .tsx, .cts, .mts</td></tr><tr><td>JavaScript</td><td>.js, .jsx, .mjs, .cjs</td></tr><tr><td>Java</td><td>.java</td></tr><tr><td>Python</td><td>.py, .pyw</td></tr><tr><td>C#</td><td>.cs</td></tr><tr><td>Go</td><td>.go</td></tr><tr><td>C</td><td>.c, .h</td></tr><tr><td>C++</td><td>.cpp, .cc, .cxx, .hpp, .hxx, .h++</td></tr><tr><td>PHP</td><td>.php, .phtml</td></tr><tr><td>Ruby</td><td>.rb, .rake, .gemspec</td></tr><tr><td>Swift</td><td>.swift</td></tr><tr><td>Bash</td><td>.sh, .bash, .zsh</td></tr><tr><td>Objective-C</td><td>.m, .mm</td></tr><tr><td>Vue</td><td>.vue</td></tr><tr><td>Rust</td><td>.rs</td></tr><tr><td>Dart</td><td>.dart</td></tr><tr><td>Angular templates</td><td>.html</td></tr><tr><td>SQL</td><td>.sql, .pks, .pkb, .pls</td></tr><tr><td>VBA</td><td>.bas, .cls</td></tr><tr><td>VB6 forms</td><td>.frm</td></tr><tr><td>Access forms and reports</td><td>.form, .report</td></tr><tr><td>Access macros</td><td>.macro</td></tr></tbody></table>
 <p>Every <code dir="auto">.html</code> file is read as an Angular template, by this parser as by <code dir="auto">unifiedparser</code> and <code dir="auto">dependencyparser</code>.
 Exclude the <code dir="auto">.html</code> files that are no templates of an Angular application, such as reports or documentation, with
 <code dir="auto">-e</code>.</p>
@@ -329,6 +333,9 @@ words of VBA apply.</p>
 <code dir="auto">.dlcignore</code> file, the framework detection and the paths the words are keyed by are relative to it. A run that finds
 no analysable file fails rather than writing an empty lens. See also
 <a href="/docs/analysis/codecharta-shell#files-a-parser-cannot-analyse">files a parser cannot analyse</a>.</p>
+<p>Below a <code dir="auto">package.json</code> that depends on React or Angular, a <code dir="auto">.csproj</code> that references ASP.NET or Entity Framework, or a
+<code dir="auto">pubspec.yaml</code> that depends on Flutter, the words of that framework are stop words too, such as <code dir="auto">widget</code>, <code dir="auto">context</code>
+and <code dir="auto">build</code> in a Flutter app.</p>
 <p>To drop project-specific noise words, such as product names, put them in a <code dir="auto">.dlcignore</code> file in that folder: one
 word per line, case-insensitive, with <code dir="auto">#</code> starting a comment line.</p>
 <div class="sl-heading-wrapper level-h2"><h2 id="examples">Examples</h2><a class="sl-anchor-link" href="#examples"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “Examples”</span></a></div>

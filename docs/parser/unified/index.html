@@ -243,7 +243,11 @@ Tree-sitter grammars and is the parser behind most CodeCharta maps.</p>
 
 
 
-<table><thead><tr><th>Language</th><th>Supported file extensions</th></tr></thead><tbody><tr><td>Javascript</td><td>.js, .cjs, .mjs, .jsx</td></tr><tr><td>Typescript</td><td>.ts, .cts, .mts</td></tr><tr><td>TSX</td><td>.tsx</td></tr><tr><td>Java</td><td>.java</td></tr><tr><td>Kotlin</td><td>.kt, .kts</td></tr><tr><td>C#</td><td>.cs</td></tr><tr><td>C++</td><td>.cpp, .cc, .cxx, .c++, .hh, .hpp, .hxx</td></tr><tr><td>C</td><td>.c, .h</td></tr><tr><td>Objective-C</td><td>.m</td></tr><tr><td>Python</td><td>.py</td></tr><tr><td>Go</td><td>.go</td></tr><tr><td>PHP</td><td>.php</td></tr><tr><td>Ruby</td><td>.rb</td></tr><tr><td>Swift</td><td>.swift</td></tr><tr><td>Bash</td><td>.sh</td></tr><tr><td>Vue</td><td>.vue</td></tr><tr><td>Delphi</td><td>.pas, .dpr</td></tr><tr><td>Rust</td><td>.rs</td></tr><tr><td>Angular/HTML</td><td>.html</td></tr><tr><td>SQL</td><td>.sql, .pks, .pkb, .pls</td></tr><tr><td>VBA</td><td>.bas, .cls</td></tr><tr><td>VB6 forms</td><td>.frm</td></tr><tr><td>Access forms and reports</td><td>.form, .report</td></tr><tr><td>Access macros</td><td>.macro</td></tr></tbody></table>
+
+
+
+
+<table><thead><tr><th>Language</th><th>Supported file extensions</th></tr></thead><tbody><tr><td>Javascript</td><td>.js, .cjs, .mjs, .jsx</td></tr><tr><td>Typescript</td><td>.ts, .cts, .mts</td></tr><tr><td>TSX</td><td>.tsx</td></tr><tr><td>Java</td><td>.java</td></tr><tr><td>Kotlin</td><td>.kt, .kts</td></tr><tr><td>C#</td><td>.cs</td></tr><tr><td>C++</td><td>.cpp, .cc, .cxx, .c++, .hh, .hpp, .hxx</td></tr><tr><td>C</td><td>.c, .h</td></tr><tr><td>Objective-C</td><td>.m</td></tr><tr><td>Python</td><td>.py</td></tr><tr><td>Go</td><td>.go</td></tr><tr><td>PHP</td><td>.php</td></tr><tr><td>Ruby</td><td>.rb</td></tr><tr><td>Swift</td><td>.swift</td></tr><tr><td>Bash</td><td>.sh</td></tr><tr><td>Vue</td><td>.vue</td></tr><tr><td>Delphi</td><td>.pas, .dpr</td></tr><tr><td>Rust</td><td>.rs</td></tr><tr><td>Dart</td><td>.dart</td></tr><tr><td>Angular/HTML</td><td>.html</td></tr><tr><td>SQL</td><td>.sql, .pks, .pkb, .pls</td></tr><tr><td>VBA</td><td>.bas, .cls</td></tr><tr><td>VB6 forms</td><td>.frm</td></tr><tr><td>Access forms and reports</td><td>.form, .report</td></tr><tr><td>Access macros</td><td>.macro</td></tr></tbody></table>
 <p>Some languages need a word of explanation:</p>
 <ul>
 <li><strong>Vue</strong>: the parser measures the first <code dir="auto">&#x3C;script></code> block of a <code dir="auto">.vue</code> file with the JavaScript rules. The template and
@@ -526,6 +530,15 @@ single-statement routines included</li>
 <li><strong>Functions</strong>: <code dir="auto">function_item</code>, <code dir="auto">function_signature_item</code> (bodyless trait method signatures), <code dir="auto">closure_expression</code></li>
 <li><strong>Logical operators</strong>: <code dir="auto">&#x26;&#x26;</code>, <code dir="auto">||</code> in binary expressions</li>
 </ul>
+<div class="sl-heading-wrapper level-h4"><h4 id="dart-dart">Dart (.dart)</h4><a class="sl-anchor-link" href="#dart-dart"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “Dart (.dart)”</span></a></div>
+<ul>
+<li><strong>Control flow</strong>: <code dir="auto">if_statement</code>, <code dir="auto">for_statement</code> (also <code dir="auto">for … in</code>), <code dir="auto">while_statement</code>, <code dir="auto">do_statement</code>, each <code dir="auto">case</code> of
+a <code dir="auto">switch</code> statement (not <code dir="auto">default</code>), each case of a <code dir="auto">switch</code> expression but its <code dir="auto">_</code> wildcard case, a <code dir="auto">when</code> guard,
+each <code dir="auto">catch</code> and <code dir="auto">on</code> handler of a <code dir="auto">try</code>, <code dir="auto">if</code> and <code dir="auto">for</code> elements of a collection literal</li>
+<li><strong>Functions</strong>: methods, constructors with a body, getters, setters and operators of a class, mixin, enum or extension,
+top-level and local functions; <code dir="auto">function_expression</code> (a lambda) contributes only to complexity</li>
+<li><strong>Logical operators</strong>: <code dir="auto">&#x26;&#x26;</code>, <code dir="auto">||</code>, the conditional <code dir="auto">? :</code>, <code dir="auto">??</code> and <code dir="auto">??=</code></li>
+</ul>
 <div class="sl-heading-wrapper level-h4"><h4 id="angular-templates-html">Angular templates (.html)</h4><a class="sl-anchor-link" href="#angular-templates-html"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “Angular templates (.html)”</span></a></div>
 <ul>
 <li><strong>Control flow blocks</strong>: <code dir="auto">@if</code>, <code dir="auto">@else if</code>, <code dir="auto">@for</code>, each <code dir="auto">@case</code> of <code dir="auto">@switch</code>, <code dir="auto">@defer</code> (<code dir="auto">@else</code>, <code dir="auto">@empty</code>, <code dir="auto">@default</code> and
@@ -556,6 +569,7 @@ adds to the complexity and logic complexity of the <code dir="auto">.ts</code> f
 <li><strong>Bash</strong>: <code dir="auto">comment</code></li>
 <li><strong>Delphi</strong>: <code dir="auto">comment</code> (covers <code dir="auto">//</code> line, <code dir="auto">{ }</code> brace, and <code dir="auto">(* *)</code> star comments)</li>
 <li><strong>Rust</strong>: <code dir="auto">line_comment</code>, <code dir="auto">block_comment</code> (cover <code dir="auto">//</code>, <code dir="auto">///</code>, <code dir="auto">//!</code> and <code dir="auto">/* */</code>, <code dir="auto">/** */</code>, <code dir="auto">/*! */</code>)</li>
+<li><strong>Dart</strong>: <code dir="auto">comment</code>, <code dir="auto">documentation_comment</code> (cover <code dir="auto">//</code>, <code dir="auto">/* */</code> and <code dir="auto">///</code>, <code dir="auto">/** */</code>)</li>
 <li><strong>Angular templates</strong>: <code dir="auto">comment</code> (<code dir="auto">&#x3C;!-- --></code>)</li>
 <li><strong>SQL</strong>: <code dir="auto">comment</code> (covers <code dir="auto">--</code> line, <code dir="auto">/* */</code> block and MySQL’s <code dir="auto">#</code> comments)</li>
 </ul>
@@ -644,6 +658,13 @@ its middle: the body ends there. Neither the <code dir="auto">END</code> line of
 <li><strong>Functions</strong>: <code dir="auto">function_item</code> (free functions, <code dir="auto">impl</code> methods, trait default methods) and <code dir="auto">function_signature_item</code>
 (bodyless trait method signatures). <code dir="auto">closure_expression</code> contributes only to complexity and is not counted as a function.</li>
 </ul>
+<div class="sl-heading-wrapper level-h4"><h4 id="dart-dart-1">Dart (.dart)</h4><a class="sl-anchor-link" href="#dart-dart-1"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “Dart (.dart)”</span></a></div>
+<ul>
+<li><strong>Functions</strong>: every function with a body: a method, a constructor with a body, a getter, a setter or an operator, and
+a top-level or local function. An abstract or <code dir="auto">external</code> declaration and a constructor without a body, such as
+<code dir="auto">const Creature(this.name);</code>, are not counted; a lambda contributes only to complexity. A body stands beside its
+signature in the grammar, and the function spans both.</li>
+</ul>
 <div class="sl-heading-wrapper level-h4"><h4 id="angular-templates-html-1">Angular templates (.html)</h4><a class="sl-anchor-link" href="#angular-templates-html-1"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “Angular templates (.html)”</span></a></div>
 <ul>
 <li><strong>Functions</strong>: none, a template declares no functions</li>
@@ -678,6 +699,8 @@ For a Vue file, it counts the lines of its script block.</p>
 <li><strong>Bash</strong>: not counted, as Bash functions declare no parameters</li>
 <li><strong>Delphi</strong>: <code dir="auto">declArg</code></li>
 <li><strong>Rust</strong>: <code dir="auto">parameter</code> (the <code dir="auto">self</code> receiver is a distinct <code dir="auto">self_parameter</code> node and is excluded)</li>
+<li><strong>Dart</strong>: <code dir="auto">formal_parameter</code>, the optional <code dir="auto">[ ]</code> and named <code dir="auto">{ }</code> ones and <code dir="auto">this.</code>/<code dir="auto">super.</code> parameters included, but
+not the parameters of a function-typed parameter such as <code dir="auto">int compare(int a, int b)</code></li>
 <li><strong>Angular templates</strong>: not counted, as a template declares no functions</li>
 <li><strong>SQL</strong>: <code dir="auto">parameter</code>, in parentheses or, in T-SQL, as a bare <code dir="auto">@name type</code> list</li>
 </ul>
@@ -753,6 +776,11 @@ can indicate tight coupling and violations of the Law of Demeter. The metric cou
 <ul>
 <li><strong>Chain nodes</strong>: <code dir="auto">call_expression</code>, <code dir="auto">field_expression</code></li>
 <li><strong>Call nodes</strong>: <code dir="auto">call_expression</code></li>
+</ul>
+<div class="sl-heading-wrapper level-h4"><h4 id="dart-dart-2">Dart (.dart)</h4><a class="sl-anchor-link" href="#dart-dart-2"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “Dart (.dart)”</span></a></div>
+<ul>
+<li><strong>Chain</strong>: the selectors written one after the other on an expression (<code dir="auto">.name</code>, <code dir="auto">?.name</code>, <code dir="auto">(…)</code>, <code dir="auto">[…]</code>), of which a
+<code dir="auto">(…)</code> is a call; a cascade (<code dir="auto">..</code>) is none</li>
 </ul>
 <div class="sl-heading-wrapper level-h4"><h4 id="angular-templates-html-2">Angular templates (.html)</h4><a class="sl-anchor-link" href="#angular-templates-html-2"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “Angular templates (.html)”</span></a></div>
 <p>Message chains are not counted in templates.</p>
