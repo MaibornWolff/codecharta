@@ -1,5 +1,6 @@
 package de.maibornwolff.treesitter.excavationsite.languages.dart
 
+import de.maibornwolff.treesitter.excavationsite.languages.dart.extractors.DartComments
 import de.maibornwolff.treesitter.excavationsite.languages.dart.extractors.DartNodeTypes
 import de.maibornwolff.treesitter.excavationsite.languages.dart.extractors.DartStrings
 import de.maibornwolff.treesitter.excavationsite.languages.dart.extractors.extractConstructorName
@@ -41,7 +42,7 @@ object DartExtractionMapping : ExtractionMapping {
         put("representation_declaration", Extract.Identifier(customSingle = ::extractRepresentationField))
         put("catch_parameters", Extract.Identifier(multi = ExtractionStrategy.AllChildrenByType(IDENTIFIER)))
 
-        DartNodeTypes.COMMENTS.forEach { put(it, Extract.Comment(CommentFormats.AutoDetect)) }
+        DartNodeTypes.COMMENTS.forEach { put(it, Extract.Comment(CommentFormats.AutoDetect, custom = DartComments::proseOf)) }
 
         put("string_literal", Extract.StringLiteral(custom = DartStrings::contentOutsideDirectives, isRaw = DartStrings::isRaw))
     }

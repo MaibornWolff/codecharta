@@ -176,6 +176,26 @@ class DartExtractionTest {
     }
 
     @Test
+    fun `should leave out analyzer directives but keep a comment that only mentions one`() {
+        // Arrange
+        val code = """
+            // ignore_for_file: public_member_api_docs
+            class Creature {
+              // ignore: constant_identifier_names
+              static const MAX_HIT_POINTS = 300;
+              // Creatures ignore the lair: they roam.
+              void roam() {}
+            }
+        """.trimIndent()
+
+        // Act
+        val result = TreeSitterExtraction.extract(code, Language.DART)
+
+        // Assert
+        assertThat(result.comments).containsExactly("Creatures ignore the lair: they roam.")
+    }
+
+    @Test
     fun `should extract string content without quotes, raw prefixes or interpolations`() {
         // Arrange
         val code = """
