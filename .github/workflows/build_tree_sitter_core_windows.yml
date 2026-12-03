@@ -29,7 +29,7 @@ jobs:
       # to cancel the other runs of the commit when the library does not match
       actions: write
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
 
@@ -63,7 +63,7 @@ jobs:
           sha256sum "$LIBRARY"
 
       - name: Upload the library with its license
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: tree-sitter-core-windows
           path: |
