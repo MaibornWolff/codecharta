@@ -1,0 +1,4 @@
+# dart.md, URIs 1: the package config of a folder above decides alone, over a path dependency, and a package it puts
+# into the pub cache means no file even if the project has one of that name
+file app/lib/main.dart -> vendor/core/lib/core.dart
+leaf app/lib/main.dart#core -> vendor/core/lib/core.dart#Core

@@ -1,0 +1,3 @@
+# dart.md, URIs 1: a dependency override of pubspec_overrides.yaml wins over the path dependency of pubspec.yaml
+file app/lib/main.dart -> vendor/core/lib/core.dart
+leaf app/lib/main.dart#core -> vendor/core/lib/core.dart#Core

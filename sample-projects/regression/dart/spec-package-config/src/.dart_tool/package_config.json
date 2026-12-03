@@ -1,0 +1,8 @@
+{
+  "configVersion": 2,
+  "packages": [
+    {"name": "app", "rootUri": "../app", "packageUri": "lib/"},
+    {"name": "core", "rootUri": "../vendor/core", "packageUri": "lib/"},
+    {"name": "dice", "rootUri": "file:///home/me/.pub-cache/hosted/pub.dev/dice-1.0.0", "packageUri": "lib/"}
+  ]
+}

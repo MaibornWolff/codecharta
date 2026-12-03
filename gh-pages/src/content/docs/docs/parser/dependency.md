@@ -209,7 +209,9 @@ Code under `#[cfg(test)]` counts only in a run that analyses a Rust file in a te
 
 Dart resolves a name as the compiler does, through the libraries of the analysed folder. A `package:name/…` URI means
 the `lib` folder of the `pubspec.yaml` whose `name` is `name`, wherever it lies, so the packages of a workspace find
-each other; a relative URI starts at the writing file, and `dart:` and outside packages such as Flutter mean no file. A
+each other; of several packages of one name, the one `.dart_tool/package_config.json`, `pubspec_overrides.yaml` or a
+`path` dependency points to. A relative URI starts at the writing file, and `dart:` and outside packages such as
+Flutter mean no file. A
 name means a declaration of its own library, its parts included, else what the imports without a prefix provide, and
 `p.Name` what the imports with the prefix `p` provide, each through its `show` and `hide` combinators; a parameter, a
 local or a member hides a top-level name where Dart scopes it, a local in its block, and a name starting with `_` stays
