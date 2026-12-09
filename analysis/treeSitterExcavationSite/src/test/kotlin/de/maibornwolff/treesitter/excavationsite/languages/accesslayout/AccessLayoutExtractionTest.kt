@@ -123,4 +123,27 @@ class AccessLayoutExtractionTest {
         assertThat(result.identifiers).containsExactly("cmdPrint", "rptInvoice")
         assertThat(result.strings).containsExactly("Printing the invoice")
     }
+
+    @Test
+    fun `should extract the texts of the code behind the form`() {
+        // Arrange
+        val form = """
+            Begin Form
+                Caption ="Orders"
+            End
+            CodeBehindForm
+            Private Sub Form_Open(Cancel As Integer)
+                ' Greets the clerk
+                MsgBox "Welcome"
+            End Sub
+        """.trimIndent()
+
+        // Act
+        val result = TreeSitterExtraction.extract(form, Language.ACCESS_LAYOUT)
+
+        // Assert
+        assertThat(result.identifiers).containsExactly("Form_Open", "Cancel")
+        assertThat(result.strings).containsExactly("Orders", "Welcome")
+        assertThat(result.comments).containsExactly("Greets the clerk")
+    }
 }

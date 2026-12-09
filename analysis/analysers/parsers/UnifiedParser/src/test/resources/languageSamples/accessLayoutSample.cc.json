@@ -2,7 +2,7 @@
   "meta": {
     "projectName": "",
     "apiVersion": "2.1",
-    "checksum": "596dc2e20828325720b279467d5edda2"
+    "checksum": "631004305f96c46262b2e62e2b86105a"
   },
   "files": [
     {
@@ -25,30 +25,30 @@
     "metrics": {
       "attributes": {
         "d63055ce0b4b1e0b": {
-          "complexity": 2.0,
+          "complexity": 3.0,
           "logic_complexity": 2.0,
           "comment_lines": 0.0,
-          "number_of_functions": 0.0,
+          "number_of_functions": 1.0,
           "message_chains": 0.0,
-          "rloc": 4.0,
+          "rloc": 9.0,
           "long_method": 0.0,
           "long_parameter_list": 0.0,
           "excessive_comments": 0.0,
           "comment_ratio": 0.0,
-          "loc": 48.0,
+          "loc": 55.0,
           "number_of_controls": 5.0,
-          "max_parameters_per_function": 0.0,
-          "min_parameters_per_function": 0.0,
-          "mean_parameters_per_function": 0.0,
-          "median_parameters_per_function": 0.0,
+          "max_parameters_per_function": 1.0,
+          "min_parameters_per_function": 1.0,
+          "mean_parameters_per_function": 1.0,
+          "median_parameters_per_function": 1.0,
           "max_complexity_per_function": 0.0,
           "min_complexity_per_function": 0.0,
           "mean_complexity_per_function": 0.0,
           "median_complexity_per_function": 0.0,
-          "max_rloc_per_function": 0.0,
-          "min_rloc_per_function": 0.0,
-          "mean_rloc_per_function": 0.0,
-          "median_rloc_per_function": 0.0
+          "max_rloc_per_function": 1.0,
+          "min_rloc_per_function": 1.0,
+          "mean_rloc_per_function": 1.0,
+          "median_rloc_per_function": 1.0
         }
       },
       "attributeDescriptors": {

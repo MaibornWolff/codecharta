@@ -9,7 +9,7 @@ import de.maibornwolff.treesitter.excavationsite.languages.accessmacro.extractor
  * forms and reports of its subform controls, the [logicLines] all of these take up, and its [controls]; the [names]
  * of its controls, but for the names Access gives by default, and the fields they show, and the [captions] the user sees; whether it [bindsEventProcedure], an event
  * the code module of the form handles; the [macros] embedded in its events and the [macroNames] of the stand-alone
- * macros they run (`OnClick ="mcrOrders.Print"`).
+ * macros they run (`OnClick ="mcrOrders.Print"`); the [codeBehind] the export holds, null for a layout without code.
  */
 internal data class LayoutLogic(
     val expressions: List<String>,
@@ -19,7 +19,7 @@ internal data class LayoutLogic(
     val subreports: List<String>,
     val logicLines: Int,
     val controls: Int,
-    val lines: Int,
+    val codeBehind: String?,
     val names: List<String>,
     val captions: List<String>,
     val bindsEventProcedure: Boolean,
@@ -80,7 +80,7 @@ internal object LayoutLogicReader {
             collected.subreports,
             collected.logicLines,
             layout.blocks.count { it.isControl },
-            layout.lines,
+            layout.codeBehind,
             collected.names,
             collected.captions,
             collected.bindsEventProcedure,

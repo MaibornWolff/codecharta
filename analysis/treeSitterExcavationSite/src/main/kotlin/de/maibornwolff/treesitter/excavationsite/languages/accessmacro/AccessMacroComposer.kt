@@ -25,10 +25,10 @@ internal object AccessMacroComposer {
     const val EXPRESSION_ROUTINE = "L"
     private const val NEWLINE = "\n"
 
-    fun compose(content: String): ComposedSource {
-        val lines = content.lines().size - if (content.endsWith(NEWLINE)) 1 else 0
-        return composedOf(MacroReader.read(content), lines)
-    }
+    fun compose(content: String): ComposedSource = composedOf(MacroReader.read(content), linesOf(content))
+
+    /** The lines of [content], none after a newline that ends it. */
+    fun linesOf(content: String): Int = content.lines().size - if (content.endsWith(NEWLINE)) 1 else 0
 
     /** The parts, lines and texts of [macro], in a file of [lines]. */
     fun composedOf(macro: Macro, lines: Int): ComposedSource {

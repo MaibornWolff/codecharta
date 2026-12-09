@@ -14,7 +14,7 @@ import de.maibornwolff.treesitter.excavationsite.shared.domain.Language
  * Takes a form or report layout apart into its code: the expressions as one VBA routine, each the value of an
  * assignment, and the SQL of each record or row source. The names of its controls and the fields they show are its
  * identifiers, the captions its strings. A macro embedded in an event adds its code, lines and texts as a stand-alone
- * macro has them.
+ * macro has them, the code behind the form all that a VBA module has.
  */
 internal object AccessLayoutComposer {
     private const val EXPRESSION_ROUTINE = AccessMacroComposer.EXPRESSION_ROUTINE
@@ -26,11 +26,12 @@ internal object AccessLayoutComposer {
         return ComposedSource(
             codeParts + macros.flatMap { it.codeParts },
             logic.logicLines + macros.sumOf { it.codeLines },
-            logic.lines,
+            AccessMacroComposer.linesOf(content),
             mapOf(AvailableFileMetrics.NUMBER_OF_CONTROLS to logic.controls),
             textsOf(logic) + macros.flatMap { it.texts },
             commentLines = macros.sumOf { it.commentLines },
-            routines = macros.flatMap { it.routines }
+            routines = macros.flatMap { it.routines },
+            module = logic.codeBehind?.let { EmbeddedSource(it, Language.VBA) }
         )
     }
 

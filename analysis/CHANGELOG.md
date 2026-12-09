@@ -23,6 +23,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/)
   annotations, one of them with arguments such as `@Timeout(120)`, as the class it is instead of losing it.
 - **Coverage reports cannot read other files**: `coverageimporter` no longer lets a crafted XML report pull the content
   of other files on your machine, or of a web address, into the map.
+- **Code behind Access forms and reports**: `unifiedparser` measures the VBA code an exported Access form or report
+  holds after its layout, and counts every line of the file.
 
 ## [2.4.0] - 2026-11-10
 

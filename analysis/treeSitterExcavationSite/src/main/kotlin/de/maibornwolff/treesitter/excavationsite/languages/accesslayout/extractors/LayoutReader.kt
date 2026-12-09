@@ -14,10 +14,11 @@ internal data class LayoutBlock(val type: String, val isControl: Boolean, val is
 }
 
 /**
- * The layout part of a form or report export, the code after `CodeBehindForm` left out; [lines] counts that part. Each
- * of its [embeddedMacros] is the text of a macro an event runs, as a stand-alone macro is exported.
+ * A form or report export: the blocks of its layout, the [codeBehind] after `CodeBehindForm` as it is written, null
+ * for a layout without code. Each of its [embeddedMacros] is the text of a macro an event runs, as a stand-alone macro
+ * is exported.
  */
-internal data class Layout(val blocks: List<LayoutBlock>, val lines: Int, val embeddedMacros: List<String>)
+internal data class Layout(val blocks: List<LayoutBlock>, val codeBehind: String?, val embeddedMacros: List<String>)
 
 /**
  * Reads the text Access writes with `SaveAsText` for a form or report: nested `Begin <type>` … `End` blocks of
@@ -38,10 +39,13 @@ internal object LayoutReader {
     private const val GROUPING_LEVEL = "breaklevel"
 
     fun read(content: String): Layout {
-        val lines = content.lineSequence().map { it.trim() }.takeWhile { !CODE_BEHIND.matches(it) }.toList()
-        val reading = Reading(lines)
+        val lines = content.lines()
+        val codeBehindStart = lines.indexOfFirst { CODE_BEHIND.matches(it.trim()) }
+        val layoutLines = if (codeBehindStart < 0) lines else lines.subList(0, codeBehindStart)
+        val codeBehind = if (codeBehindStart < 0) null else lines.drop(codeBehindStart + 1).joinToString("\n")
+        val reading = Reading(layoutLines.map { it.trim() })
         reading.readAll()
-        return Layout(reading.blocks, lines.size, reading.embeddedMacros)
+        return Layout(reading.blocks, codeBehind, reading.embeddedMacros)
     }
 
     private class OpenBlock(val type: String, val isControl: Boolean, val isSection: Boolean, val isStyle: Boolean) {
