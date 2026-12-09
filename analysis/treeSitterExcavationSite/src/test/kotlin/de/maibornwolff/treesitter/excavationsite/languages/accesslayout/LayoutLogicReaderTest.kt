@@ -107,7 +107,32 @@ class LayoutLogicReaderTest {
         // Assert
         assertThat(logic.logicLines).isEqualTo(5)
         assertThat(logic.controls).isEqualTo(6)
-        assertThat(logic.lines).isEqualTo(form.lines().indexOf("CodeBehindForm"))
+    }
+
+    @Test
+    fun `should read the code behind the form as it is written`() {
+        // Act
+        val logic = LayoutLogicReader.read(form)
+
+        // Assert
+        assertThat(logic.codeBehind).isEqualTo(
+            "Attribute VB_GlobalNameSpace = False\n" +
+                "Private Sub Form_Open(Cancel As Integer)\n" +
+                "    RecordSource = \"=Hidden()\"\n" +
+                "End Sub"
+        )
+    }
+
+    @Test
+    fun `should read no code behind a layout without it`() {
+        // Arrange
+        val report = "Begin Report\n    Caption =\"Empty\"\nEnd\n"
+
+        // Act
+        val logic = LayoutLogicReader.read(report)
+
+        // Assert
+        assertThat(logic.codeBehind).isNull()
     }
 
     @Test

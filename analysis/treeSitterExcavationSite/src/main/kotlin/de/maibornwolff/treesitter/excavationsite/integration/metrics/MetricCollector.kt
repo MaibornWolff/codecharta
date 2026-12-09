@@ -3,6 +3,7 @@ package de.maibornwolff.treesitter.excavationsite.integration.metrics
 import de.maibornwolff.treesitter.excavationsite.integration.metrics.adapters.CalculationExtensionsFactory
 import de.maibornwolff.treesitter.excavationsite.integration.metrics.adapters.LanguageDefinitionMetricsAdapter
 import de.maibornwolff.treesitter.excavationsite.integration.metrics.domain.AvailableFileMetrics
+import de.maibornwolff.treesitter.excavationsite.integration.metrics.domain.AvailableFunctionMetrics
 import de.maibornwolff.treesitter.excavationsite.integration.metrics.ports.MetricNodeTypes
 import de.maibornwolff.treesitter.excavationsite.shared.domain.LanguageDefinition
 import de.maibornwolff.treesitter.excavationsite.shared.domain.SyntaxNode
@@ -44,6 +45,9 @@ internal class MetricCollector(private val definition: LanguageDefinition) {
         perFileMetricInfo.keys.forEachIndexed { index, metric -> metricValues[metric] = metricValues.getValue(metric) + sums[index] }
         return buildMetricsResult(metricValues, totalLines(content, tree.rootNode.endRow))
     }
+
+    /** The value of each function of the content collected last, for each metric measured per function. */
+    fun valuesPerFunction(): Map<AvailableFunctionMetrics, List<Int>> = calculatorsMap.valuesPerFunction()
 
     private fun newMetricValues(): MutableMap<AvailableFileMetrics, Int> {
         val metricValues = mutableMapOf<AvailableFileMetrics, Int>()

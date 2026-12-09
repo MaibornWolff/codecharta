@@ -7,6 +7,7 @@ import de.maibornwolff.treesitter.excavationsite.integration.metrics.calculators
 import de.maibornwolff.treesitter.excavationsite.integration.metrics.calculators.ParametersPerFunctionCalc
 import de.maibornwolff.treesitter.excavationsite.integration.metrics.calculators.RealLinesOfCodeCalc
 import de.maibornwolff.treesitter.excavationsite.integration.metrics.domain.AvailableFileMetrics
+import de.maibornwolff.treesitter.excavationsite.integration.metrics.domain.AvailableFunctionMetrics
 import de.maibornwolff.treesitter.excavationsite.integration.metrics.domain.CalculationContext
 import de.maibornwolff.treesitter.excavationsite.integration.metrics.ports.MetricNodeTypes
 import de.maibornwolff.treesitter.excavationsite.shared.domain.CalculationExtensions
@@ -126,4 +127,7 @@ class MetricsToCalculatorsMap(nodeTypeProvider: MetricNodeTypes, val calcExtensi
 
         return metricNameToValue
     }
+
+    fun valuesPerFunction(): Map<AvailableFunctionMetrics, List<Int>> =
+        listOf(parametersPerFunctionCalc, complexityCalc, realLinesOfCodeCalc).associate { it.metric to it.getMetricPerFunction() }
 }

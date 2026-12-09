@@ -3,6 +3,8 @@
 Report of 2026-12-03 (round 4, the first round for VBA). All numbers come from the runs in `output/` made on that day
 with the CLI built on 2026-11-30 from `main`, under `LC_ALL=C.UTF-8`. The expected values of `EncounterResolver`,
 `EncounterEdgeCases`, the layouts, the macros and the dependency edges were written down before the first run.
+Rerun of 2026-12-09 for `unifiedparser` and `domainlanguageparser`: the code behind a layout now counts as a module
+does, and a layout's loc is every line of its file; the rows of the layouts and the domain word sums are from that run.
 
 ## Project
 - Layout: `access/` is the folder `CodeChartaExport.bas` writes for an Access application "Cellars and Centaurs":
@@ -154,13 +156,14 @@ suffixes `%` `$`, a date literal, `ReDim Preserve`, `Erase`, `CallByName`, a cha
 | file | metric | expected | reported | verdict |
 | --- | --- | --- | --- | --- |
 | `frmCreature.form` | number_of_controls | 8 (the header label included, the default styles not) | 8 | ok |
-| | rloc | 6: two control sources, the validation rule, the `OnClick` expression, the row source SQL, the embedded action | 6 | right sum, wrong parts: the validation rule is not read, the row source counts 2 |
-| | logic_complexity | 2 (`IIf`, `And` in the validation rule) | 1 | missing: the validation rule |
-| | loc | 117, the layout up to `CodeBehindForm` | 117 | ok |
+| | rloc | 28: two control sources, the validation rule, the `OnClick` expression, the row source SQL, the embedded action, and the 22 of the code behind | 28 | right sum, wrong parts: the validation rule is not read, the row source counts 2 |
+| | logic_complexity | 3 (`IIf`, `And` in the validation rule, the `If` of the code behind) | 2 | missing: the validation rule |
+| | functions | 3, the routines of the code behind, as in `Form_frmCreature.cls` | 3 | ok |
+| | loc | 143, every line, the code behind included | 143 | ok |
 | `sfrmSpeeds.form` | rloc / controls | 1 / 2 | 2 / 2 | bad: a record source SQL counts once per line `SaveAsText` wraps it into |
-| | loc | 34 | 35 | wrong: one more than the file has |
+| | loc | 34 | 34 | ok |
 | `rptBestiary.report` (UTF-16) | rloc / controls / logic | 3 / 4 (the page footer included) / 0 | 3 / 4 / 0 | ok |
-| | loc | 57 | 58 | wrong: one more than the file has |
+| | loc | 57 | 57 | ok |
 | `mcrStable.macro` (XML) | rloc / comment_lines / functions / logic | 8 / 1 / 3 / 2 | 8 / 1 / 3 / 2 | ok |
 | `AutoExec.macro` (action rows) | rloc / comment_lines / functions / logic | 3 / 1 / 0 / 1 | 3 / 1 / 0 / 1 | ok |
 | `frmBestiary.frm` (VB6) | functions / logic | 2 / 2 | 2 / 2 | ok |
@@ -187,8 +190,8 @@ suffixes `%` `$`, a date literal, `ReDim Preserve`, `Erase`, `CallByName`, a cha
   `--exclude-tests` still 35 files: the test module stays.
 
 ### Expected words
-All 17, summed over the files: creature 61, centaur 27, cellar 11, dungeon 8, armor 14, hit 22, points 18, speed 21,
-damage 14, lair 5, initiative 22, encounter 6, treasure 4, hoard 15, stable 49, dice 7, roll 102.
+All 17, summed over the files: creature 64, centaur 28, cellar 12, dungeon 8, armor 14, hit 22, points 18, speed 21,
+damage 14, lair 5, initiative 22, encounter 6, treasure 4, hoard 15, stable 50, dice 7, roll 102.
 
 ### Keyword, technical-word and naming-prefix leakage
 - No VBA keyword appears, nor anything of the class header (`VERSION`, `MultiUse`, `Attribute`, `VB_Name`).
@@ -240,8 +243,6 @@ damage 14, lair 5, initiative 22, encounter 6, treasure 4, hoard 15, stable 49, 
   the counting rule and every other language leave the default branch out. The parser docs say "every `Case`".
 - Wrong: the line after a comment that ends in ` _` is a comment in VBA but counts as code (`CreatureUtil.bas`,
   `EncounterResolver.cls`: rloc +1, comment_lines -1).
-- Wrong: a layout without code behind it reports one line more than it has (`sfrmSpeeds.form` 35 of 34,
-  `rptBestiary.report` 58 of 57).
 - Missing: a validation rule is no expression to the unified parser: neither its line nor its `And` counts
   (`frmCreature.form`, `ValidationRule =">=0 And <=30"`).
 - Bad: a VB6 form counts every line of its layout as code and its generated comment as a comment (`frmBestiary.frm`
@@ -250,8 +251,9 @@ damage 14, lair 5, initiative 22, encounter 6, treasure 4, hoard 15, stable 49, 
 - Bad: a record or row source counts as many lines as `SaveAsText` wraps it into at 80 characters, not its SQL lines.
 - Bad: a bitwise `And` counts like a logical one (`EncounterEdgeCases.BitwiseAnd`); the syntax cannot tell them apart.
 - Good: all else in `EncounterResolver.cls` and 45 of 47 constructs of `EncounterEdgeCases.cls`; the control count with
-  header and footer sections and without the default styles; the expressions and SQL of layouts, embedded macros, both
-  macro formats; UTF-16, cp1252 and Windows line endings; `Rem`, comment markers in strings, `#If` branches, `Declare`.
+  header and footer sections and without the default styles; the expressions and SQL of layouts, the code behind a
+  layout as its module counts it, embedded macros, both macro formats; UTF-16, cp1252 and Windows line endings; `Rem`,
+  comment markers in strings, `#If` branches, `Declare`.
 
 ### Dependency parser
 - Missing: a VBA test module is no test, so the default run draws its 4 edges (`CreatureServiceTests.bas`, a Rubberduck
