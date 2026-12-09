@@ -52,7 +52,8 @@ UserForms as `.frm`. VB6 forms (`.frm`) are read the same way.
 
 - [Unified Parser](/docs/parser/unified#supported-languages): complexity, functions, lines of code and comment lines of
   every module. A form or report layout counts the lines that hold logic (expressions, the SQL of its record and row
-  sources) and its `number_of_controls`; a macro counts its actions and conditions, its submacros as functions.
+  sources), the code behind it, which its module in `vba` holds as well, and its `number_of_controls`; a macro counts
+  its actions and conditions, its submacros as functions.
 - [Dependency Parser](/docs/parser/dependency): the edges between modules, from a module to the forms, reports, queries
   and macros it opens, from a layout to its sources, subforms, code module and the functions its expressions call, from
   a macro to what its actions open and run, and from a query to the forms and VBA functions it names. The rules are

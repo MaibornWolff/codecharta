@@ -89,10 +89,10 @@ Some languages need a word of explanation:
   as such, so its umlauts stay intact; so does an Access query in a `queries` folder.
 - **Access forms and reports**: a `.form` or `.report` file holds the layout Access writes with `SaveAsText`. Its
   `rloc` counts only the lines that hold logic: the expressions of controls and events (`=Sum([Total])`,
-  `=OpenOrder()`) and the SQL of a record or row source; positions, colours and the code after `CodeBehindForm`,
-  which the exported class module holds, count for nothing. The expressions add to the complexity like VBA, the SQL
-  like SQL, and `number_of_controls` counts the controls of its sections. A macro embedded in an event counts for the
-  layout as a stand-alone macro counts. A layout reads in the encoding its byte order mark names, UTF-16 as Access
+  `=OpenOrder()`) and the SQL of a record or row source; positions and colours count for nothing. The expressions add
+  to the complexity like VBA, the SQL like SQL, and `number_of_controls` counts the controls of its sections. The code
+  after `CodeBehindForm` counts as a VBA module counts, so a form whose module is also exported as `Form_<name>.cls`
+  shows that code in both files. A macro embedded in an event counts for the layout as a stand-alone macro counts. A layout reads in the encoding its byte order mark names, UTF-16 as Access
   writes it.
 - **Access macros**: a `.macro` file holds a stand-alone macro as Access writes it with `SaveAsText`. Its actions and
   conditions count as `rloc`, its comments as `comment_lines`; `If` and `Else If`, `And`/`Or` and `IIf` in its
