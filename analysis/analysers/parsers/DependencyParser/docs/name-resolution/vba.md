@@ -67,8 +67,9 @@ one declaration with two copies (shared rule 2).
 A form or report named by a literal means its module (decision 2): `DoCmd.OpenForm "frmX"`,
 `DoCmd.OpenForm FormName:="frmX"`, `Forms!frmX` (also `[Forms]![frmX]`) and `Forms("frmX")` mean `Form_frmX`; `DoCmd.OpenReport "rptX"`,
 `Reports!rptX` and `Reports("rptX")` mean `Report_rptX`, and so do a project's `AllForms("frmX")` and
-`AllReports("rptX")` (`CurrentProject.AllForms("frmX").IsLoaded`). A form without code has no module: its layout
-stands for it, and with neither it draws no edge. A name in a variable (`DoCmd.OpenForm strName`) draws none.
+`AllReports("rptX")` (`CurrentProject.AllForms("frmX").IsLoaded`). A form whose module the run does not hold, as one
+without code, has its layout stand for it, also for the module's name (`Form_frmX.Refresh`, decision 11); with
+neither it draws no edge. A name in a variable (`DoCmd.OpenForm strName`) draws none.
 
 The layout of a form or report is the `.form` or `.report` file `SaveAsText` writes, named after the form (decision 7):
 
@@ -82,7 +83,9 @@ The layout of a form or report is the `.form` or `.report` file `SaveAsText` wri
   module, so does an event bound to `[Event Procedure]` (decision 8); a public routine of a standard module, a domain
   function's query and `[Forms]![x]` mean what they mean in VBA. A name in brackets is a field or control of the form.
 - The SQL of a record or row source names what an Access query names.
-- The code after `CodeBehindForm` is the module's, which its own export holds; the layout does not read it.
+- The code after `CodeBehindForm` is the module's. When the run holds the module (`Form_frmOrders.cls`), the layout
+  does not read it; otherwise the layout is the module: it uses what that code names, looked up as a class module
+  looks names up, and a routine of its own means the layout (decision 11).
 - An event that names a macro (`OnOpen ="mcrOrders.Open"`) uses that macro; a macro embedded in an event
   (`OnClickEmMacro = Begin`) names what a stand-alone macro names, for the layout (decision 9).
 
@@ -147,6 +150,7 @@ rule yet; `sample-projects/regression/vba/known-gaps.md` says how it deviates.
 | Access, decision 2: `DoCmd`, `Forms`, `Reports`, `AllForms`, `AllReports` | `spec-access-objects` | ok |
 | Access queries, decision 6: views, forms, VBA functions, `OpenQuery` | `spec-access-queries` | ok |
 | Access forms and reports, decisions 7 and 8: layouts, sources, subforms, expressions, event procedures | `spec-access-layouts` | ok |
+| Access forms and reports, decision 11: the code behind a layout without a module | `spec-access-code-behind` | ok |
 | Access macros, decision 9: actions, submacros, conditions, events naming a macro, embedded macros, `RunMacro` | `spec-access-macros` | ok |
 | Routines named by a string, decision 10: `Application.Run`, `OnAction`, `Eval`, not `CallByName` | `spec-string-procedures` | ok |
 | Case, decision 5: another case | `spec-case` | ok |
@@ -198,3 +202,6 @@ rule yet; `sample-projects/regression/vba/known-gaps.md` says how it deviates.
 10. A routine named by a string literal draws an edge where the application runs it by that name: `Application.Run`,
     `OnTime`, `OnKey`, `OnAction` and the calls inside an `Eval`; not `CallByName`, whose member belongs to a value
     (decided by Christian, 2026-11-06).
+11. Without its code module in the run, a layout is that module: it uses what its code behind names, and the module's
+    name means it; with the module, the layout does not read its code behind, so no edge is drawn twice (decided by
+    Christian, 2026-12-09, for an export with layouts but without class modules).

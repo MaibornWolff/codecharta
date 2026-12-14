@@ -1,0 +1,26 @@
+Version =21
+VersionRequired =20
+Begin Form
+    Caption ="Stable"
+    OnOpen ="[Event Procedure]"
+End
+CodeBehindForm
+Attribute VB_GlobalNameSpace = False
+Attribute VB_Creatable = True
+Attribute VB_PredeclaredId = True
+Attribute VB_Exposed = False
+Option Compare Database
+Option Explicit
+
+Private Sub Form_Open(Cancel As Integer)
+    Me.Caption = modStable.HerdTitle()
+    RefreshStable
+End Sub
+
+Public Sub ShowHerd()
+    DoCmd.OpenReport "rptHerd"
+End Sub
+
+Private Sub RefreshStable()
+    Me.Requery
+End Sub

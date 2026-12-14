@@ -21,6 +21,7 @@ import de.maibornwolff.treesitter.excavationsite.languages.sql.model.AccessQuery
 import de.maibornwolff.treesitter.excavationsite.languages.sql.model.SqlScript
 import de.maibornwolff.treesitter.excavationsite.languages.vba.extractors.VbaModuleReader
 import de.maibornwolff.treesitter.excavationsite.languages.vba.model.VbaModule
+import de.maibornwolff.treesitter.excavationsite.languages.vba.model.VbaModuleKind
 import de.maibornwolff.treesitter.excavationsite.languages.vba.model.VbaName
 import de.maibornwolff.treesitter.excavationsite.languages.vba.model.VbaNameKind
 import de.maibornwolff.treesitter.excavationsite.languages.vue.VueDependencyMapping
@@ -108,7 +109,8 @@ object DependenciesFacade {
 
     /**
      * What an Access form or report layout names, for the name lookup of `vba.md`: its sources, subforms, the macros
-     * its events name, what its expressions and embedded macros name; and the SQL of its sources as Access queries.
+     * its events name, what its expressions and embedded macros name; the SQL of its sources as Access queries; and
+     * its code behind, which `SaveAsText` writes without the `VERSION` line that marks a class module.
      */
     fun accessLayout(content: String): AccessLayout {
         val logic = LayoutLogicReader.read(content)
@@ -118,7 +120,8 @@ object DependenciesFacade {
             logic.macroNames.map { VbaName(listOf(it), VbaNameKind.MACRO) } +
             AccessLayoutComposer.expressionRoutineOf(logic)?.let { expressionNamesOf(it) }.orEmpty() +
             logic.macros.flatMap { macroNamesOf(it) }
-        return AccessLayout(names, logic.queries.map { accessQuery(it) }, logic.bindsEventProcedure)
+        val codeBehind = logic.codeBehind?.let { vbaModule(it, Language.VBA).copy(kind = VbaModuleKind.CLASS) }
+        return AccessLayout(names, logic.queries.map { accessQuery(it) }, logic.bindsEventProcedure, codeBehind)
     }
 
     /** What an Access macro names, for the name lookup of `vba.md`: the objects its actions name and what its expressions name. */

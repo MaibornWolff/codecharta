@@ -1,0 +1,14 @@
+Version =21
+VersionRequired =20
+Begin Report
+    Caption ="Herd"
+End
+CodeBehindReport
+Attribute VB_GlobalNameSpace = False
+Option Compare Database
+Option Explicit
+
+Private Sub Report_Open(Cancel As Integer)
+    Dim leader As New Centaur
+    Me.Caption = leader.Name
+End Sub

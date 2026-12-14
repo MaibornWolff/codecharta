@@ -1,6 +1,7 @@
 package de.maibornwolff.treesitter.excavationsite.languages.accesslayout
 
 import de.maibornwolff.treesitter.excavationsite.api.TreeSitterDependencies
+import de.maibornwolff.treesitter.excavationsite.api.VbaModuleKind
 import de.maibornwolff.treesitter.excavationsite.api.VbaName
 import de.maibornwolff.treesitter.excavationsite.api.VbaNameKind
 import org.assertj.core.api.Assertions.assertThat
@@ -108,5 +109,39 @@ class AccessLayoutDependencyTest {
             VbaName(listOf("mcrReports.Open"), VbaNameKind.MACRO),
             VbaName(listOf("frmOrders"), VbaNameKind.FORM)
         )
+    }
+
+    @Test
+    fun `should read the code behind the form as its class module`() {
+        // Arrange
+        val form = """
+            Begin Form
+                Caption ="Stable"
+            End
+            CodeBehindForm
+            Attribute VB_GlobalNameSpace = False
+            Option Compare Database
+
+            Public Sub ShowHerd()
+                DoCmd.OpenReport "rptHerd"
+            End Sub
+        """.trimIndent()
+
+        // Act
+        val codeBehind = TreeSitterDependencies.accessLayout(form).codeBehind
+
+        // Assert
+        assertThat(codeBehind?.kind).isEqualTo(VbaModuleKind.CLASS)
+        assertThat(codeBehind?.declarations?.map { it.name }).containsExactly("ShowHerd")
+        assertThat(codeBehind?.declarations?.flatMap { it.names }).containsExactly(VbaName(listOf("rptHerd"), VbaNameKind.REPORT))
+    }
+
+    @Test
+    fun `should read no code behind a layout without it`() {
+        // Act
+        val layout = TreeSitterDependencies.accessLayout("Begin Report\n    Caption =\"Herd\"\nEnd\n")
+
+        // Assert
+        assertThat(layout.codeBehind).isNull()
     }
 }

@@ -99,4 +99,22 @@ class VbaAnalyzerTest {
         // Assert
         assertThat(report.usesOf("frmMain")).containsExactly("modLog.LogClick")
     }
+
+    @Test
+    fun `should mean the layout of a form by the name of its module when the run holds no such module`(
+        @TempDir root: File
+    ) {
+        // Arrange
+        root.resolve("frmStable.form").writeText(
+            "Begin Form\nEnd\nCodeBehindForm\nPublic Sub ShowHerd()\nEnd Sub\n"
+        )
+        val module = "Attribute VB_Name = \"modStable\"\nPublic Sub ShowStableHerd()\n    Form_frmStable.ShowHerd\nEnd Sub\n"
+        root.resolve("modStable.bas").writeText(module)
+
+        // Act
+        val report = VbaAnalyzer(FileInfo(SupportedLanguage.VBA, "modStable.bas", module, root)).analyze()
+
+        // Assert
+        assertThat(report.usesOf("ShowStableHerd")).containsExactly("frmStable_form")
+    }
 }

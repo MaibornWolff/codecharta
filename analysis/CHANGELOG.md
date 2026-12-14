@@ -24,7 +24,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/)
 - **Coverage reports cannot read other files**: `coverageimporter` no longer lets a crafted XML report pull the content
   of other files on your machine, or of a web address, into the map.
 - **Code behind Access forms and reports**: `unifiedparser` measures the VBA code an exported Access form or report
-  holds after its layout, and counts every line of the file.
+  holds after its layout and counts every line of the file, and `dependencyparser` draws that code's dependencies when
+  the form's module is not exported on its own.
 
 ## [2.4.0] - 2026-11-10
 
