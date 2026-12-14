@@ -1,4 +1,4 @@
-# vba.md, Access forms and reports: a layout is a leaf named after its file; it uses its sources, subforms, the functions of its expressions (its own module's too), its module for an event procedure, and what its SQL names; the module uses its layout; a form without module is its layout; the code behind the layout is not read
+# vba.md, Access forms and reports: a layout is a leaf named after its file; it uses its sources, subforms, the functions of its expressions (its own module's too), its module for an event procedure, and what its SQL names; the module uses its layout; a form without module is its layout; the code behind a layout whose module the run holds is not read
 file forms/frmOrders.cls -> forms/frmOrders.form cyclic upward
 file forms/frmOrders.form -> forms/frmFilter.cls
 file forms/frmOrders.form -> forms/frmOrders.cls cyclic

@@ -1,0 +1,12 @@
+Version =21
+VersionRequired =20
+Begin Form
+    Caption ="Paddock"
+End
+CodeBehindForm
+Attribute VB_GlobalNameSpace = False
+Option Compare Database
+
+Private Sub Form_Load()
+    Me.Caption = modStable.CountCentaurs()
+End Sub

@@ -1,0 +1,15 @@
+# vba.md, Access forms and reports: without a module of its own, a layout is the form's module: it uses what its code behind names, and the module's name means the layout; with a module, the layout does not read its code behind
+file forms/frmPaddock.cls -> forms/frmPaddock.form
+file forms/frmPaddock.cls -> modules/modStable.bas upward
+file forms/frmStable.form -> modules/modStable.bas upward
+file forms/frmStable.form -> reports/rptHerd.report
+file modules/modStable.bas -> forms/frmStable.form
+file reports/rptHerd.report -> classes/Centaur.cls
+leaf forms/frmPaddock.cls#Form_frmPaddock -> forms/frmPaddock.form#frmPaddock_form
+leaf forms/frmPaddock.cls#Form_frmPaddock -> modules/modStable.bas#CountCentaurs
+leaf forms/frmStable.form#frmStable_form -> modules/modStable.bas#HerdTitle
+leaf forms/frmStable.form#frmStable_form -> reports/rptHerd.report#rptHerd_report
+leaf modules/modStable.bas#HerdTitle -> modules/modStable.bas#CountCentaurs
+leaf modules/modStable.bas#OpenStable -> forms/frmStable.form#frmStable_form upward
+leaf modules/modStable.bas#ShowStableHerd -> forms/frmStable.form#frmStable_form upward
+leaf reports/rptHerd.report#rptHerd_report -> classes/Centaur.cls#Centaur usage=instantiation
