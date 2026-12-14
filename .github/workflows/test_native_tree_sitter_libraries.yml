@@ -35,6 +35,9 @@ jobs:
     name: "Native tree-sitter libraries (${{ matrix.os }})"
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
+    # GitHub has too few macOS arm64 runners at the moment, so that job often never starts and fails; keep it running
+    # but optional until it gets a runner reliably again (Merge Gatekeeper ignores it as well)
+    continue-on-error: ${{ matrix.os == 'macos-15' }}
     strategy:
       fail-fast: false
       matrix:

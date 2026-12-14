@@ -29,3 +29,5 @@ jobs:
                     token: ${{ secrets.GITHUB_TOKEN }}
                     interval: 30
                     timeout: 1200
+                    # optional while GitHub has too few macOS arm64 runners, see test_native_tree_sitter_libraries.yml
+                    ignored: "Native tree-sitter libraries (macos-15)"
