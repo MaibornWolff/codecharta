@@ -25,10 +25,16 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  # a new push to a pull request cancels its older run, while every commit on main keeps its own run
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: true
+
 jobs:
  native_tree_sitter_libraries:
     name: "Native tree-sitter libraries (${{ matrix.os }})"
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -52,6 +58,7 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: 25
+          cache: 'gradle'
 
       - name: Load and parse with every grammar
         run: ./gradlew :treeSitterExcavationSite:test --tests "*.shared.infrastructure.ffm.*" -x jacocoTestReport

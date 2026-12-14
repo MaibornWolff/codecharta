@@ -23,6 +23,11 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  # a new push to a pull request cancels its older run, while every commit on main keeps its own run
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: true
+
 jobs:
   gate:
     uses: ./.github/workflows/quality_gate.yml

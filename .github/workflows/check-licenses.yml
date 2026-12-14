@@ -6,12 +6,14 @@ on:
       - main
       - renovate/major-cyclonedx
 
-permissions: read-all
+permissions:
+  contents: read
 
 jobs:
   scan_licenses_analysis:
     if: github.repository == 'MaibornWolff/codecharta'
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       -
         uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
@@ -19,7 +21,9 @@ jobs:
           distribution: 'temurin'
           java-version: 25
       - 
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
       - 
         name: Generate CycloneDX SBOM for analysis
         run: |
@@ -47,18 +51,21 @@ jobs:
   scan_licenses_visualization:
     if: github.repository == 'MaibornWolff/codecharta'
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - 
         uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: 24
       - 
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
       - 
         name: Generate SBOM for visualization
         run: |
           cd visualization
-          npm install
+          npm ci
           npm run sbom
       -
         name: Import visualization SBOM
