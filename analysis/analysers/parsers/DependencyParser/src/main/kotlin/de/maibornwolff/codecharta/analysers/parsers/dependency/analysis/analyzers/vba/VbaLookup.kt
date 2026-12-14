@@ -41,10 +41,12 @@ internal class VbaLookup(private val project: VbaProject, private val own: VbaMo
 
     private fun resolveCode(segments: List<String>): List<String>? {
         own?.declarationNamed(segments.first())?.let { return own.pathOf(it) }
-        return when (val target = nearestTarget(segments.first())) {
+        val targets = targetsNamed(segments.first())
+        if (targets.isEmpty()) return layoutOfModule(segments.first())
+        return when (val target = nearestOf(targets)) {
             is Target.Declared -> target.path
             is Target.Module -> memberOf(target.modules, segments.getOrNull(1))
-            null -> layoutOfModule(segments.first())
+            null -> null
         }
     }
 
@@ -52,15 +54,19 @@ internal class VbaLookup(private val project: VbaProject, private val own: VbaMo
     private fun layoutOfModule(moduleName: String): List<String>? =
         AccessObjectFiles.objectOfModule(moduleName)?.let { (objectName, kind) -> project.objectNamed(objectName, kind) }
 
-    private fun nearestTarget(written: String): Target? {
+    private fun targetsNamed(written: String): List<Target> {
         val moduleTarget = project.modulesNamed(written).takeIf { it.isNotEmpty() }?.let { Target.Module(it) }
         val declaredTargets = project
             .offersOf(written)
             .groupBy { offer -> offer.path.map { it.lowercase() } }
             .values
             .map { offers -> Target.Declared(offers.first().path, offers.map { it.module }) }
-        val nearness = (listOfNotNull(moduleTarget) + declaredTargets).associateWith { nearnessOf(it) }
-        val nearest = nearness.values.maxOrNull() ?: return null
+        return listOfNotNull(moduleTarget) + declaredTargets
+    }
+
+    private fun nearestOf(targets: List<Target>): Target? {
+        val nearness = targets.associateWith { nearnessOf(it) }
+        val nearest = nearness.values.max()
         return nearness.filterValues { it == nearest }.keys.singleOrNull()
     }
 
