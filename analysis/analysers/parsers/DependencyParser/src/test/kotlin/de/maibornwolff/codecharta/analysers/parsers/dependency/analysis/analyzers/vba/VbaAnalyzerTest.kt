@@ -117,4 +117,22 @@ class VbaAnalyzerTest {
         // Assert
         assertThat(report.usesOf("ShowStableHerd")).containsExactly("frmStable_form")
     }
+
+    @Test
+    fun `should mean nothing by the name of a form module that equally near public names tie on`(
+        @TempDir root: File
+    ) {
+        // Arrange
+        root.resolve("frmStable.form").writeText("Begin Form\nEnd\nCodeBehindForm\nPublic Sub ShowHerd()\nEnd Sub\n")
+        root.resolve("modBarn.bas").writeText("Attribute VB_Name = \"modBarn\"\nPublic Form_frmStable As Object\n")
+        root.resolve("modShed.bas").writeText("Attribute VB_Name = \"modShed\"\nPublic Form_frmStable As Object\n")
+        val module = "Attribute VB_Name = \"modStable\"\nPublic Sub ShowStableHerd()\n    Form_frmStable.ShowHerd\nEnd Sub\n"
+        root.resolve("modStable.bas").writeText(module)
+
+        // Act
+        val report = VbaAnalyzer(FileInfo(SupportedLanguage.VBA, "modStable.bas", module, root)).analyze()
+
+        // Assert
+        assertThat(report.usesOf("ShowStableHerd")).isEmpty()
+    }
 }
