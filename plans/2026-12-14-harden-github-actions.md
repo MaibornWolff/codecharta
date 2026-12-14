@@ -1,7 +1,7 @@
 ---
 name: Harden and speed up GitHub Actions
 state: complete
-version: 1
+version: 2
 ---
 
 ## Goal
@@ -26,6 +26,7 @@ Reduce what a compromised dependency or action can reach in CI, and cut PR wall 
 - [x] Complete Task 1: Token scope
 - [x] Complete Task 2: Pinning
 - [x] Complete Task 3: Speed
+- [x] Make the macOS arm64 native job optional (job and Merge Gatekeeper) while GitHub has too few of those runners
 
 ## Notes
 
