@@ -55,9 +55,9 @@ UserForms as `.frm`. VB6 forms (`.frm`) are read the same way.
   sources), the code behind it, which its module in `vba` holds as well, and its `number_of_controls`; a macro counts
   its actions and conditions, its submacros as functions.
 - [Dependency Parser](/docs/parser/dependency): the edges between modules, from a module to the forms, reports, queries
-  and macros it opens, from a layout to its sources, subforms, code module and the functions its expressions call, from
-  a macro to what its actions open and run, and from a query to the forms and VBA functions it names. The rules are
-  spelled out in
+  and macros it opens, from a layout to its sources, subforms, code module and the functions its expressions call (and
+  to what its code behind names when no module of the form is exported), from a macro to what its actions open and
+  run, and from a query to the forms and VBA functions it names. The rules are spelled out in
   [`vba.md`](https://github.com/MaibornWolff/codecharta/blob/main/analysis/analysers/parsers/DependencyParser/docs/name-resolution/vba.md).
 - [Domain Language Parser](/docs/parser/domain-language): the words of the names, captions, messages and comments,
   without the VBA keywords and the naming prefixes of Access (`frm`, `qry`, `txt`).

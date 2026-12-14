@@ -269,7 +269,8 @@ its file (`frmOrders_form`), which the form's module uses, and a form without a 
 query or table its record and row sources name, the forms and reports of its subform controls, the functions its
 expressions call (`=Rounded([Total])`), its own module for each event bound to `[Event Procedure]`, and what the SQL
 of a row source names, so a form with code is a cycle between module and layout. It also points at the macro an
-event names (`OnOpen ="mcrOrders.Open"`) and at what the macros embedded in its events name.
+event names (`OnOpen ="mcrOrders.Open"`) and at what the macros embedded in its events name. When the export holds no
+module of the form, the layout is that module: it also points at what the code after `CodeBehindForm` names.
 
 An Access macro (`.macro`, written by `SaveAsText`) is a leaf of its own named after its file (`mcrOrders_macro`),
 which holds its submacros. It points at the forms, reports and queries its actions name (`OpenForm`, `OpenReport`,
