@@ -16,10 +16,19 @@ on:
         - 'dev_docs/cc-json-2.0.schema.json'
 
 
+permissions:
+  contents: read
+
+concurrency:
+  # a new push to a pull request cancels its older run, while every commit on main keeps its own run
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: true
+
 jobs:
  test_and_sonar_analysis:
     name: "Code Quality Results (analysis)"
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     env:
       working-directory: ./analysis
       project-directory: .
@@ -27,6 +36,7 @@ jobs:
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Setup Node.js environment
@@ -40,6 +50,7 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: 25
+          cache: 'gradle'
 
       - name: Build
         run: |
@@ -56,10 +67,10 @@ jobs:
       - name: Docker Test Analysis
         run: |
           user_instance="docker_runner"
-          docker build ./analysis -t local-ccsh --build-arg USER_ADD=true --build-arg USER_ID=1001 --build-arg USERNAME=${user_instance} --no-cache
+          docker build ./analysis -t local-ccsh --build-arg USER_ADD=true --build-arg USER_ID=1001 --build-arg USERNAME=${user_instance}
           current_version=$(node -pe "require('./analysis/node-wrapper/package.json').version")
           docker run -w /home/${user_instance}/cc/analysis/test -v $(pwd):/home/${user_instance}/cc local-ccsh bash ./golden_test.sh ${current_version} /home/${user_instance}/tmp-files/ /usr/local/bin/ccsh
-          docker build ./analysis -t local-ccsh --no-cache
+          docker build ./analysis -t local-ccsh
         working-directory: ${{env.project-directory}}
 
       - name: SonarCloud Scan Gradle

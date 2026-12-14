@@ -24,6 +24,7 @@ env:
 jobs:
   build:
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     permissions:
       contents: read
       # to cancel the other runs of the commit when the library does not match

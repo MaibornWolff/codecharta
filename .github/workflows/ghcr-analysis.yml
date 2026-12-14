@@ -11,12 +11,17 @@ on:
           - staging
           - release
 
+permissions:
+  contents: read
+
 jobs:
   mirror-staging:
     name: Mirror staging to GHCR
     if: inputs.mode == 'staging'
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
+      contents: read
       packages: write
     steps:
       - name: Login to Docker Hub
@@ -34,7 +39,7 @@ jobs:
 
       - name: Mirror staging image to GHCR
         run: |
-          OWNER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+          OWNER=$(echo "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')
           docker pull codecharta/codecharta-analysis:staging
           docker tag codecharta/codecharta-analysis:staging ghcr.io/${OWNER}/codecharta-analysis:staging
           docker push ghcr.io/${OWNER}/codecharta-analysis:staging
@@ -43,12 +48,15 @@ jobs:
     name: Mirror release to GHCR
     if: inputs.mode == 'release'
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
+      contents: read
       packages: write
     steps:
       - name: Checkout
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Login to Docker Hub
@@ -66,7 +74,7 @@ jobs:
 
       - name: Mirror release image to GHCR
         run: |
-          OWNER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+          OWNER=$(echo "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')
           VERSION=$(git tag --sort=-creatordate | grep '^ana-' | head -1 | sed 's/^ana-//')
           echo "Mirroring version: ${VERSION}"
 

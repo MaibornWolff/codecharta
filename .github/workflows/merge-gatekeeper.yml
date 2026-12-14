@@ -6,9 +6,16 @@ on:
         branches:
             - main
 
+permissions: {}
+
+concurrency:
+    group: ${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: true
+
 jobs:
     merge-gatekeeper:
         runs-on: ubuntu-latest
+        timeout-minutes: 25
         permissions:
             checks: read
             statuses: read
@@ -20,5 +27,5 @@ jobs:
                 uses: upsidr/merge-gatekeeper@09af7a82c1666d0e64d2bd8c01797a0bcfd3bb5d # v1.2.1
                 with:
                     token: ${{ secrets.GITHUB_TOKEN }}
-                    interval: 10
+                    interval: 30
                     timeout: 1200
