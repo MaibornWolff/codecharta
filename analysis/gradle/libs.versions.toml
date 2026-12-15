@@ -30,7 +30,6 @@ tree-sitter-php = "0.24.2"
 tree-sitter-python = "0.25.0"
 tree-sitter-ruby = "0.23.1"
 tree-sitter-rust = "0.24.0"
-tree-sitter-swift = "0.5.0"
 tree-sitter-typescript = "0.23.2"
 tree-sitter-vue = "0.2.1a"
 # tree-sitter-tsx, tree-sitter-pascal, tree-sitter-vba and tree-sitter-vb6 are not on Maven Central; the module bundles them as
@@ -42,6 +41,9 @@ tree-sitter-vue = "0.2.1a"
 # tree-sitter-dart 1.0.0-0038280 is commit 0038280b774b65c1b89ba7fec50624d8baed9fe1 of
 # https://github.com/UserNobody14/tree-sitter-dart, compiled as `buildNative` does, as the build on Maven Central
 # predates Dart 3's extension types and unnamed libraries
+# tree-sitter-swift 0.7.4 is tag 0.7.4-with-generated-files (commit 82bb3a533e0801fd2bbaa11dc49676e10bf41948) of
+# https://github.com/alex-pinkus/tree-sitter-swift, its ABI 14 parser compiled as `buildNative` does, as the build on
+# Maven Central, 0.5.0, predates Swift 5.9 macros and Swift 6
 slf4j = "2.0.20"
 snakeyaml = "2.7"
 sonarqube = "7.5.0.8588"
@@ -103,7 +105,6 @@ tree-sitter-php = { group = "io.github.bonede", name = "tree-sitter-php", versio
 tree-sitter-python = { group = "io.github.bonede", name = "tree-sitter-python", version.ref = "tree-sitter-python" }
 tree-sitter-ruby = { group = "io.github.bonede", name = "tree-sitter-ruby", version.ref = "tree-sitter-ruby" }
 tree-sitter-rust = { group = "io.github.bonede", name = "tree-sitter-rust", version.ref = "tree-sitter-rust" }
-tree-sitter-swift = { group = "io.github.bonede", name = "tree-sitter-swift", version.ref = "tree-sitter-swift" }
 tree-sitter-typescript = { group = "io.github.bonede", name = "tree-sitter-typescript", version.ref = "tree-sitter-typescript" }
 tree-sitter-vue = { group = "io.github.bonede", name = "tree-sitter-vue", version.ref = "tree-sitter-vue" }
 kasechange = { group = "net.pearx.kasechange", name = "kasechange", version.ref = "kasechange" }
