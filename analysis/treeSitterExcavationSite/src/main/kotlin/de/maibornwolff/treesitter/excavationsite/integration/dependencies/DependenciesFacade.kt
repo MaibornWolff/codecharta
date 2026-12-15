@@ -19,6 +19,8 @@ import de.maibornwolff.treesitter.excavationsite.languages.sql.extractors.Access
 import de.maibornwolff.treesitter.excavationsite.languages.sql.extractors.ScriptReader
 import de.maibornwolff.treesitter.excavationsite.languages.sql.model.AccessQuery
 import de.maibornwolff.treesitter.excavationsite.languages.sql.model.SqlScript
+import de.maibornwolff.treesitter.excavationsite.languages.swift.extractors.SwiftFileReader
+import de.maibornwolff.treesitter.excavationsite.languages.swift.model.SwiftFile
 import de.maibornwolff.treesitter.excavationsite.languages.vba.extractors.VbaModuleReader
 import de.maibornwolff.treesitter.excavationsite.languages.vba.model.VbaModule
 import de.maibornwolff.treesitter.excavationsite.languages.vba.model.VbaModuleKind
@@ -85,6 +87,12 @@ object DependenciesFacade {
     fun dartFile(content: String): DartFile {
         val grammar = NativeTreeSitter.grammar(LanguageRegistry.getGrammarLibrary(Language.DART))
         return FfmSyntaxTree.parse(content, grammar).use { it.readReleasingReachedNodes(DartFileReader::read) }
+    }
+
+    /** What a Swift file imports and declares, for the name lookup of `swift.md`. */
+    fun swiftFile(content: String): SwiftFile {
+        val grammar = NativeTreeSitter.grammar(LanguageRegistry.getGrammarLibrary(Language.SWIFT))
+        return FfmSyntaxTree.parse(content, grammar).use { it.readReleasingReachedNodes(SwiftFileReader::read) }
     }
 
     /** What a Delphi source declares, for the name lookup of `delphi.md`. */
