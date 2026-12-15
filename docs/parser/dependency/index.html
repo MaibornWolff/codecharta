@@ -388,7 +388,8 @@ its file (<code dir="auto">frmOrders_form</code>), which the form’s module use
 query or table its record and row sources name, the forms and reports of its subform controls, the functions its
 expressions call (<code dir="auto">=Rounded([Total])</code>), its own module for each event bound to <code dir="auto">[Event Procedure]</code>, and what the SQL
 of a row source names, so a form with code is a cycle between module and layout. It also points at the macro an
-event names (<code dir="auto">OnOpen ="mcrOrders.Open"</code>) and at what the macros embedded in its events name.</p>
+event names (<code dir="auto">OnOpen ="mcrOrders.Open"</code>) and at what the macros embedded in its events name. When the export holds no
+module of the form, the layout is that module: it also points at what the code after <code dir="auto">CodeBehindForm</code> names.</p>
 <p><a href="/docs/analysis/access-vba">Analyse an Access or VBA application</a> shows how to export an application for these
 parsers.</p>
 <p>An Access macro (<code dir="auto">.macro</code>, written by <code dir="auto">SaveAsText</code>) is a leaf of its own named after its file (<code dir="auto">mcrOrders_macro</code>),

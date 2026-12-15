@@ -134,11 +134,12 @@ UserForms as <code dir="auto">.frm</code>. VB6 forms (<code dir="auto">.frm</cod
 <ul>
 <li><a href="/docs/parser/unified#supported-languages">Unified Parser</a>: complexity, functions, lines of code and comment lines of
 every module. A form or report layout counts the lines that hold logic (expressions, the SQL of its record and row
-sources) and its <code dir="auto">number_of_controls</code>; a macro counts its actions and conditions, its submacros as functions.</li>
+sources), the code behind it, which its module in <code dir="auto">vba</code> holds as well, and its <code dir="auto">number_of_controls</code>; a macro counts
+its actions and conditions, its submacros as functions.</li>
 <li><a href="/docs/parser/dependency">Dependency Parser</a>: the edges between modules, from a module to the forms, reports, queries
-and macros it opens, from a layout to its sources, subforms, code module and the functions its expressions call, from
-a macro to what its actions open and run, and from a query to the forms and VBA functions it names. The rules are
-spelled out in
+and macros it opens, from a layout to its sources, subforms, code module and the functions its expressions call (and
+to what its code behind names when no module of the form is exported), from a macro to what its actions open and
+run, and from a query to the forms and VBA functions it names. The rules are spelled out in
 <a href="https://github.com/MaibornWolff/codecharta/blob/main/analysis/analysers/parsers/DependencyParser/docs/name-resolution/vba.md" rel="noopener noreferrer" target="_blank"><code dir="auto">vba.md</code></a>.</li>
 <li><a href="/docs/parser/domain-language">Domain Language Parser</a>: the words of the names, captions, messages and comments,
 without the VBA keywords and the naming prefixes of Access (<code dir="auto">frm</code>, <code dir="auto">qry</code>, <code dir="auto">txt</code>).</li>

@@ -265,10 +265,10 @@ procedures count as functions; branches, every <code dir="auto">Case</code>, loo
 as such, so its umlauts stay intact; so does an Access query in a <code dir="auto">queries</code> folder.</li>
 <li><strong>Access forms and reports</strong>: a <code dir="auto">.form</code> or <code dir="auto">.report</code> file holds the layout Access writes with <code dir="auto">SaveAsText</code>. Its
 <code dir="auto">rloc</code> counts only the lines that hold logic: the expressions of controls and events (<code dir="auto">=Sum([Total])</code>,
-<code dir="auto">=OpenOrder()</code>) and the SQL of a record or row source; positions, colours and the code after <code dir="auto">CodeBehindForm</code>,
-which the exported class module holds, count for nothing. The expressions add to the complexity like VBA, the SQL
-like SQL, and <code dir="auto">number_of_controls</code> counts the controls of its sections. A macro embedded in an event counts for the
-layout as a stand-alone macro counts. A layout reads in the encoding its byte order mark names, UTF-16 as Access
+<code dir="auto">=OpenOrder()</code>) and the SQL of a record or row source; positions and colours count for nothing. The expressions add
+to the complexity like VBA, the SQL like SQL, and <code dir="auto">number_of_controls</code> counts the controls of its sections. The code
+after <code dir="auto">CodeBehindForm</code> counts as a VBA module counts, so a form whose module is also exported as <code dir="auto">Form_&#x3C;name>.cls</code>
+shows that code in both files. A macro embedded in an event counts for the layout as a stand-alone macro counts. A layout reads in the encoding its byte order mark names, UTF-16 as Access
 writes it.</li>
 <li><strong>Access macros</strong>: a <code dir="auto">.macro</code> file holds a stand-alone macro as Access writes it with <code dir="auto">SaveAsText</code>. Its actions and
 conditions count as <code dir="auto">rloc</code>, its comments as <code dir="auto">comment_lines</code>; <code dir="auto">If</code> and <code dir="auto">Else If</code>, <code dir="auto">And</code>/<code dir="auto">Or</code> and <code dir="auto">IIf</code> in its
