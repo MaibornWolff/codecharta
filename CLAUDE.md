@@ -279,7 +279,7 @@ Example: `feat(visualization): add dark mode toggle`
 ### Checks Before Committing
 
 Run the whole set before every commit and before every push, not only the tests. CI fails on each of
-the first three, and none of them covers another:
+them, and none of them covers another:
 
 ```bash
 # repo root: Biome formatting AND lint rules for the whole repo (`biome format` skips the lint rules)
@@ -292,7 +292,16 @@ npx tsc --noEmit -p tsconfig.json   # neither Jest nor the build type-checks spe
 
 # analysis/, when Kotlin changed
 ./gradlew ktlintCheck test
+
+# repo root: the quality gate for every part the commit touches (analysis, visualization or both).
+# Build ccsh from this branch first: CI gates with the ccsh of the change, not the released one.
+(cd analysis && ./gradlew installDist)
+analysis/build/install/codecharta-analysis/bin/ccsh gate analysis --quiet
+analysis/build/install/codecharta-analysis/bin/ccsh gate visualization --quiet
 ```
+
+The gate checks each part against its `.codecharta.yml` (file size, complexity, comments, dependency
+cycles). A non-zero exit fails the commit: fix the code instead of raising a limit in the config.
 
 ### Pull Requests
 
