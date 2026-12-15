@@ -17,25 +17,48 @@ marked as such.
 - Constructs Swift does not have: aliased import of a type (replaced by `typealias Entity`), per-type wildcard import, re-export inside one module (`@_exported import Logging` and a public typealias are the closest), sub-packages, `finally` (a `defer` block in `EncounterResolver.safeRoll`), `goto`, `unless` / `until`, `select`, comprehensions, generators, `do … while` under that name (`repeat … while`), preprocessor macros (`#if` conditions and `#warning` / `#function` expressions instead). The exception filter is `catch … where`, the local function is a nested `func`.
 
 ## Dependency parser
-- Commands: both README commands and a `--verbose` run. Exit code 0 each time, no exception. The parser has no Swift support and says so only indirectly: `WARN No supported source files found under …/sample-projects/swift` and `WARN No analyzable declarations were found, so the dependency lens stays empty`. It still writes a map: `dependency.cc.json` and `dependency-with-tests.cc.json` (1309 bytes each) hold a single `root` folder, no file, `lenses.dependency.edges: []`, no `leaves`, no `leafEdges`, `lenses.metrics.attributes: {}`. `--include-tests` and `--verbose` change nothing. "Swift" is named in no message.
-- Expected against found:
+
+Round 4, 2026-12-15: the dependency parser reads Swift since this day; this section is the run of that day, the other
+sections are still round 3.
+
+- `dependencyparser -nc $LANG_DIR -e output,FINDINGS.md` with and without `--include-tests`: exit 0, no warning. Default
+  run 36 files, **75 file edges**, 85 leaves, 109 leaf edges; with tests 37 files, **81 file edges**, 87 leaves, 118 leaf
+  edges. `Package.swift` declares nothing and draws no edge.
+
+### Construct table
+
+By the rules of `analysis/analysers/parsers/DependencyParser/docs/name-resolution/swift.md`: the targets of
+`Package.swift` are the modules, an import draws no edge, a use does, an extension in another file is an implementation
+part of its type.
 
 | construct | expected edge(s) | found | verdict |
 | --- | --- | --- | --- |
-| whole project without the test file | 74 file edges (50 round 1, 10 round 2, 14 round 3) | 0 | missing |
-| with `--include-tests` | 80 | 0 | missing |
-| `EncounterResolver.swift` | `-> Creature`, `-> Dice` (parameter types) | 0 | missing |
-| `EncounterEdgeCases.swift` | `-> Creature`, `SpeedType`, `CreatureType`, `Dice`, `NoSuchCreatureException`, `Speed`, `HitPoints`, `Fightable`, `CreatureId`, `Creatures`, `Centaur`, `Application/DTO/Creature` | 0 | missing |
-| `Zentaurenhöhle.swift` | none | 0 | ok (trivially) |
-| cycles | `Creature -> CreatureFacade -> CreatureService -> Creature`; `ArmorClass -> CreatureUtil -> Creature -> ArmorClass` | none reported | missing |
-| upward edges | `Creature -> CreatureFacade`, `ArmorClass -> CreatureUtil`, `CreatureMapper -> CreatureFacade` | none reported | missing |
+| whole project without the test file | 75 file edges (74 of rounds 1 to 3, corrected below) | 75, the list below | ok |
+| with `--include-tests` | 81 | 81 | ok |
+| `EncounterResolver.swift` | `-> Creature`, `-> Dice` (parameter types) | both | ok |
+| `EncounterEdgeCases.swift` | `-> Creature`, `SpeedType`, `CreatureType`, `Dice`, `NoSuchCreatureException`, `Speed`, `HitPoints`, `Fightable`, `CreatureId`, `Creatures`, `Centaur`, `Application/DTO/Creature` | all 12 | ok |
+| `Zentaurenhöhle.swift` | none | none, one leaf `Zentaurenhöhle` | ok |
+| cross-target `import` (`CreatureArchive`), `@_implementationOnly import` (`ArchiveKey`) | `-> Creatures`, `-> CreatureId` | both | ok |
+| `Centaur: Creature`, `Creature: Fightable`, `PersistedCreatures: Creatures`, `CreatureRepository: Repository<…>` | inheritance, implementation, implementation, inheritance | all four, with the right usage | ok |
+| `extension Centaur: Wanderer` (`EncounterEdgeCases.swift`), `Creature+Description.swift` | parts of `Centaur`, `Creature` with `part_of`; `Centaur` implements `Wanderer` | as expected | ok |
+| attribute only (`@NonNegative`, `@Rolled(sides:)`), `associatedtype` constraint, `where` clause, `as?`, `case let … as` | `HitPoints -> NonNegative`, `Initiative -> Rolled`, `Lair -> Creature`, `Encounter -> Fightable`, `CentaurStable -> Centaur`, `InitiativeOrder -> Centaur` | all | ok |
+| cycles | `Creature -> CreatureFacade -> CreatureService -> Creature`; `ArmorClass -> CreatureUtil -> Creature -> ArmorClass` | both, `isCyclic` on each edge | ok |
+| upward edges | `Creature -> CreatureFacade`, `ArmorClass -> CreatureUtil`, `CreatureMapper -> CreatureFacade` | the first two; `CreatureMapper -> CreatureFacade` not, `EncounterEdgeCases -> Application/DTO/Creature` instead | ok, see below |
 
-- False positives: none, there is no edge at all. Leaf kinds: no leaf exists.
-- The 60 edges of rounds 1 and 2 are the list of the 2026-09-06 report, carried over without being derived again:
+- Corrections to the list of rounds 1 to 3, checked against the code: `Centaur` names `SpeedType` only through
+  `.walking`, a member written without its type, which draws no edge (decision 3 of `swift.md`); `Fightable` declares
+  `armorClass: ArmorClass?` and `hitPoints: HitPoints?`, two edges the list left out.
+- Upward edges follow from the folder levels: `Adapter` uses `Application` and not the other way round, so
+  `CreatureMapper -> CreatureFacade` points down; `Domain/Service` is below `Application`, so `EncounterEdgeCases ->
+  Application/DTO/Creature` points up. The expectation of round 1 was a guess at the layers, not a level.
+- False positives: none. Leaf kinds: 36 class (class, struct, actor, type alias, implementation parts), 10 enum, 4
+  interface, 34 function, 1 variable; `infix operator` and `precedencegroup` declare no leaf.
+- The expected edges, rounds 1 to 3 with the two corrections:
 
 ```
+Domain/Model/Fightable -> ArmorClass, HitPoints
 Domain/Model/Creature -> Fightable, CreatureId, CreatureType, ArmorClass, HitPoints, SpeedType, Speed, Application/CreatureFacade (upward)
-Domain/Model/Centaur -> Creature, CreatureId, Speed, SpeedType
+Domain/Model/Centaur -> Creature, CreatureId, Speed
 Domain/Model/ArmorClass -> Application/CreatureUtil (upward)
 Domain/Model/HitPoints -> NonNegative (attribute only)
 Domain/Model/NoSuchCreatureException -> CreatureId
@@ -64,7 +87,7 @@ Domain/Service/EncounterEdgeCases -> Creature, SpeedType, CreatureType, Dice, No
     Fightable, CreatureId, Creatures, Centaur, Application/DTO/Creature
 ```
 
-- What the language offers natively: a module per SwiftPM target, whole-module visibility without any import, `import` only across modules. Inside a target there is no import line to hang an edge on, so CodeCharta would have to resolve every edge from bare type names across the whole target, read `Package.swift` to learn which folders form a module, attach an extension (`Creature+Description.swift`, `extension Speed` and `extension Centaur: Wanderer` in `EncounterEdgeCases.swift`) to the extended type instead of creating a leaf, and tell protocol conformance from inheritance although both are written `: Name`. Member access with an inferred type (`.flying`, `.dragon`) names no type at all.
+- What the language offers natively: a module per SwiftPM target, whole-module visibility without any import, `import` only across modules. The parser reads `Package.swift` to learn which folders form a module, resolves bare names across the whole target, attaches an extension in another file to the extended type as an implementation part, and tells protocol conformance (`implementation`) from inheritance. Member access with an inferred type (`.flying`, `.dragon`) names no type and draws no edge.
 
 ## Unified parser
 - Command: the README command, exit code 0, `unified.cc.json` with 37 files, all `.swift`. Nothing else is in the folder besides `FINDINGS.md` and `output/`, both excluded. `WARN No .gitignore found at root level, excluding common build folders as fallback...` appears although the repository has a root `.gitignore`: the parser looks for it only in the folder it is given.
@@ -239,6 +262,8 @@ Which declarations are extracted, judged by words that occur nowhere else in `En
 ## Changed since 2026-09-06
 - No longer true: the domain lens has no folder and no root node any more (then 48 nodes for 34 files, now 37 nodes for 37 files), so "words at the root node" can only be computed by summing files. `apiVersion` is 2.1 instead of 2.0 and each word carries a `tfidf` value.
 - No longer true: "dependency parser not run". It runs, exits 0 and writes an empty map with two warnings.
+- No longer true (2026-12-15): the dependency parser draws no edge for Swift. It now resolves Swift names, 75 file
+  edges without and 81 with tests; see the dependency parser section, round 4.
 - New on the old files: the unified parser was not part of the earlier report; its findings on `NonNegative.swift`, `Rolled.swift`, `Creature+Description.swift`, `Dice.swift` and `Creature.swift` are listed above.
 - Still true, checked again: `rollD20` gives `roll` + `20`; `--comment-weight 0` / `--string-weight 0` fail with a stack trace; test detection works by folder only; `Package.swift` is read as source; `entity`, `repository`, `facade`, `logger`, `dto`, `mapper` leak at MODERATE; `wrapped(9)` and `projected(3)` leak; `case let centaur as Centaur` is not extracted; only declarations count, never references; no stemming; `class` is dropped from comments; interpolation is read as string text; the weights 3 / 2 / 1; all 17 expected words; no Swift keyword leaks.
 - Not checked again: that `--verbose` yields identical word lists, and the flat-weight run.
@@ -264,10 +289,13 @@ Which declarations are extracted, judged by words that occur nowhere else in `En
 - Good: loc, rloc and comment_lines (nested comments, `///`, `/** */`, `"""` strings with comment markers, raw strings, trailing and inline comments); parameter counts for labels, `_`, defaults, variadics, `inout`, generics and function-typed parameters; `guard`, `if let`, `if case`, `for … where`, `for case let`, `for await`, `repeat … while`, labelled loops, typed `catch` and `catch … where`, `switch` with tuples, ranges and several patterns, `if` / `switch` expressions, closures with `$0`, operator functions, `init` / `deinit`, actors, result builders, `#if` conditions; message chains through optional chaining and trailing closures; `long_method`, `long_parameter_list`, `excessive_comments`.
 
 ### Dependency parser
-- Missing: Swift as a whole. 0 of 74 expected file edges (80 with tests), no leaf, no cycle, no upward edge, for every file including `EncounterResolver.swift` and `EncounterEdgeCases.swift`. **Decision: ignore (derived from Objective-C).**
-- Wrong: nothing; no edge is reported.
-- Bad: exit code 0 and a written map with only the root folder for a project of 37 source files; the warning says "No supported source files found" without naming the language or the supported ones. **Decisions derived from Objective-C: ignore — exit code 0; accept — the warning does not name what was skipped.**
-- Good: no crash, the empty result is announced by two warnings.
+- Missing: nothing of the expected edges; a member written without its type (`.walking`) or called on a value draws no
+  edge, as `swift.md` decides.
+- Wrong: nothing.
+- Bad: nothing found in this project.
+- Good (2026-12-15): all 75 file edges (81 with tests), both cycles, the upward edges the folder levels give,
+  inheritance told from protocol conformance, extensions in other files as implementation parts, cross-target imports
+  and `@_implementationOnly import`, attributes, property wrappers and macros as uses.
 
 ### Domain language parser
 - Missing:
