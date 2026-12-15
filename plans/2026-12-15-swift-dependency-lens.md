@@ -1,6 +1,6 @@
 ---
 name: Swift dependency lens
-state: progress
+state: complete
 version: 1
 ---
 
@@ -42,9 +42,9 @@ branch `feature/swift-dependency-lens`.
 - [x] Complete Task 1: Grammar 0.7.4
 - [x] Complete Task 2: Spec page
 - [x] Complete Task 3: Probes
-- [ ] Complete Task 4: Dependency lens
-- [ ] Complete Task 5: Sample project, docs and changelog
-- [ ] Run all checks
+- [x] Complete Task 4: Dependency lens
+- [x] Complete Task 5: Sample project, docs and changelog
+- [x] Run all checks
 
 ## Notes
 
@@ -57,3 +57,8 @@ branch `feature/swift-dependency-lens`.
 - no Swift compiler here: download.swift.org is refused by the proxy, so the probes follow the language reference
   without being compiled
 - 40 probes, 131 expected lines, all missing at the start
+- derived on 2026-12-15 while implementing: decision 7 (top-level code is a script leaf, as php.md and typescript.md)
+  and decision 8 (a type nested in an extension of a library type is found as a nested type, from vapor's
+  `HTTPFields.LastModified`); 42 probes, all ok
+- real-world check on Alamofire, swift-nio, TCA and vapor: exit 0, 1-2 s each, no edge from Sources into Tests; the
+  remaining leaf-level noise comes from tree-sitter-swift parse errors (listed under "Not supported")
