@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/)
 
 ### Fixed 🐞
 
+- **Current Swift code**: `unifiedparser` and `domainlanguageparser` read Swift files that use macros such as `#expect`
+  and `#Preview` or Swift 6 syntax as the code it is, where they misread parts of them before.
 - **Framework words with a relative folder**: `domainlanguageparser .` leaves out the words of React, Angular, ASP.NET
   and Entity Framework as it does for an absolute folder.
 - **Kotlin classes after annotations with arguments**: `dependencyparser` reads a class written after several

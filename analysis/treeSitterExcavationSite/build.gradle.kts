@@ -13,7 +13,6 @@ dependencies {
     runtimeOnly(libs.tree.sitter.go)
     runtimeOnly(libs.tree.sitter.php)
     runtimeOnly(libs.tree.sitter.ruby)
-    runtimeOnly(libs.tree.sitter.swift)
     runtimeOnly(libs.tree.sitter.bash)
     runtimeOnly(libs.tree.sitter.rust)
     runtimeOnly(libs.tree.sitter.csharp)
@@ -28,6 +27,7 @@ dependencies {
     runtimeOnly(files("libs/tree-sitter-vba-0.14.5.jar"))
     runtimeOnly(files("libs/tree-sitter-vb6-0.14.5.jar"))
     runtimeOnly(files("libs/tree-sitter-dart-1.0.0-0038280.jar"))
+    runtimeOnly(files("libs/tree-sitter-swift-0.7.4.jar"))
 
     testImplementation(libs.kotlin.test)
     testImplementation(libs.archunit.junit5)
