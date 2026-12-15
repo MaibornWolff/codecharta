@@ -36,6 +36,11 @@ import de.maibornwolff.treesitter.excavationsite.languages.sql.model.SqlObject
 import de.maibornwolff.treesitter.excavationsite.languages.sql.model.SqlObjectKind
 import de.maibornwolff.treesitter.excavationsite.languages.sql.model.SqlScript
 import de.maibornwolff.treesitter.excavationsite.languages.sql.model.SqlStatements
+import de.maibornwolff.treesitter.excavationsite.languages.swift.model.SwiftDeclaration
+import de.maibornwolff.treesitter.excavationsite.languages.swift.model.SwiftDeclarationKind
+import de.maibornwolff.treesitter.excavationsite.languages.swift.model.SwiftFile
+import de.maibornwolff.treesitter.excavationsite.languages.swift.model.SwiftImport
+import de.maibornwolff.treesitter.excavationsite.languages.swift.model.SwiftUse
 import de.maibornwolff.treesitter.excavationsite.languages.vba.model.VbaDeclaration
 import de.maibornwolff.treesitter.excavationsite.languages.vba.model.VbaDeclarationKind
 import de.maibornwolff.treesitter.excavationsite.languages.vba.model.VbaModule
@@ -93,6 +98,11 @@ typealias DartDirectiveKind = DartDirectiveKind
 typealias DartDeclaration = DartDeclaration
 typealias DartDeclarationKind = DartDeclarationKind
 typealias DartUse = DartUse
+typealias SwiftFile = SwiftFile
+typealias SwiftImport = SwiftImport
+typealias SwiftDeclaration = SwiftDeclaration
+typealias SwiftDeclarationKind = SwiftDeclarationKind
+typealias SwiftUse = SwiftUse
 typealias SqlScript = SqlScript
 typealias SqlObject = SqlObject
 typealias SqlObjectKind = SqlObjectKind

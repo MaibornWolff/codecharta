@@ -231,6 +231,22 @@ lookup of the dependency parser (`docs/name-resolution/dart.md`) needs from one 
   implementation), and the member names it writes after a dot. An extension also has the members it adds; an unnamed
   one is named `extension on <Type>`.
 
+### Swift file facts
+
+`TreeSitterDependencies.swiftFile(content)` returns a `SwiftFile` (types in `languages/swift/model`), what the Swift name
+lookup of the dependency parser (`docs/name-resolution/swift.md`) needs from one file; Swift has no `analyze()` mapping:
+
+- `imports`: the module of each `import`, the one name a scoped import (`import struct M.N`) lets through, and whether
+  `@_exported` passes the module on.
+- `declarations`: the top-level classes, structs, actors, enums, protocols, type aliases, functions, macros, variables
+  (one per name a `let` or `var` binds) and extensions, the branches of an `#if` alike, each with whether it is
+  `private` or `fileprivate`, the type an extension extends as written, the names of its members and enum cases, its
+  nested types as declarations of their own, and the names it uses as written (`DTO.Creature`, `Dice.roll`), the
+  inheritance clause as inheritance. A name bound where Swift scopes it (parameter, generic parameter, local, closure
+  parameter, `if let`, `guard let` for the rest of its block, `for`, `case let`, `catch`), a member after a dot on a
+  value and a member written without its type (`.flying`) are left out; attributes and macros are uses.
+- `script`: the names the top-level code of the file uses, null without such code.
+
 ### Delphi unit facts
 
 `TreeSitterDependencies.delphiUnit(content)` returns a `DelphiUnit` (types in `languages/delphi/model`), what the

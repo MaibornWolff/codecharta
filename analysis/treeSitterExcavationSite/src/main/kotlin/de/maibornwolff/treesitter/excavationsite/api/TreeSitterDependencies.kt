@@ -8,6 +8,7 @@ import de.maibornwolff.treesitter.excavationsite.languages.javascript.Javascript
 import de.maibornwolff.treesitter.excavationsite.languages.rust.model.RustModule
 import de.maibornwolff.treesitter.excavationsite.languages.sql.model.AccessQuery
 import de.maibornwolff.treesitter.excavationsite.languages.sql.model.SqlScript
+import de.maibornwolff.treesitter.excavationsite.languages.swift.model.SwiftFile
 import de.maibornwolff.treesitter.excavationsite.languages.vba.model.VbaModule
 import de.maibornwolff.treesitter.excavationsite.shared.domain.BundlerAlias
 import de.maibornwolff.treesitter.excavationsite.shared.domain.ComponentRegistration
@@ -46,6 +47,12 @@ object TreeSitterDependencies {
 
     /** What a Dart file directs and declares: its directives, and each top-level declaration with the names it uses. */
     fun dartFile(content: String): DartFile = DependenciesFacade.dartFile(content)
+
+    /**
+     * What a Swift file imports and declares: its imports, each declaration with the names it uses, its members and its
+     * nested types, and what its top-level code uses.
+     */
+    fun swiftFile(content: String): SwiftFile = DependenciesFacade.swiftFile(content)
 
     /**
      * What a Delphi unit, program or library declares: its name, the entries of its `uses` clauses, and each declaration
