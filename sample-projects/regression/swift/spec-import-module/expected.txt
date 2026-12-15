@@ -1,0 +1,3 @@
+# swift.md, imports and simple name 4: `import Cellar` makes the module's declarations visible
+file Sources/Tavern/Guest.swift -> Sources/Cellar/Speed.swift
+leaf Sources/Tavern/Guest.swift#Guest -> Sources/Cellar/Speed.swift#Speed

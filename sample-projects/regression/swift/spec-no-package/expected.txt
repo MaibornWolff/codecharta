@@ -1,0 +1,3 @@
+# swift.md, modules 2: without a Package.swift all files are one module, folders do not matter
+file Service/Creature.swift -> Model/Speed.swift
+leaf Service/Creature.swift#Creature -> Model/Speed.swift#Speed

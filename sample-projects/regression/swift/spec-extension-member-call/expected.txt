@@ -1,0 +1,5 @@
+# swift.md, extensions, decision 2: a use of the type means its declaration only, a member an extension adds draws no edge
+file Creature+Description.swift -> Creature.swift
+file Facade.swift -> Creature.swift
+leaf Creature+Description.swift#Creature -> Creature.swift#Creature usage=part_of
+leaf Facade.swift#Facade -> Creature.swift#Creature

@@ -1,0 +1,1 @@
+# swift.md, simple name 1: a generic parameter hides the top-level type of its name

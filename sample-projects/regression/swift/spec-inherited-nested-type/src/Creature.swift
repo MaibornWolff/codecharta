@@ -1,0 +1,3 @@
+class Creature {
+    struct Kind {}
+}

@@ -1,0 +1,3 @@
+# swift.md, modules 3, decision 5: Package.swift declares nothing and draws no edge
+file Sources/Cellar/Shop.swift -> Sources/Cellar/Products.swift
+leaf Sources/Cellar/Shop.swift#Shop -> Sources/Cellar/Products.swift#products

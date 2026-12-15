@@ -1,0 +1,5 @@
+# swift.md, modules 1 and 2: a target's folder from `path:` or Sources/<name>; a file sees its own module without an import
+file Lib/Tavern/Guest.swift -> Lib/Tavern/Speed.swift
+file Sources/Cellar/Creature.swift -> Sources/Cellar/Speed.swift
+leaf Lib/Tavern/Guest.swift#Guest -> Lib/Tavern/Speed.swift#Speed
+leaf Sources/Cellar/Creature.swift#Creature -> Sources/Cellar/Speed.swift#Speed

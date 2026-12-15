@@ -1,0 +1,5 @@
+# swift.md, extensions 2 and kinds of use: a conformance an extension adds is an implementation of the part
+file Centaur+Wanderer.swift -> Centaur.swift
+file Centaur+Wanderer.swift -> Wanderer.swift
+leaf Centaur+Wanderer.swift#Centaur -> Centaur.swift#Centaur usage=part_of
+leaf Centaur+Wanderer.swift#Centaur -> Wanderer.swift#Wanderer usage=implementation

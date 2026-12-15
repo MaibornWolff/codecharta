@@ -1,0 +1,19 @@
+# swift.md, kinds of use: types in generic arguments, sugar, casts, key paths, `some`, `any`, closures and typed throws are uses
+file Centaur.swift -> Creature.swift
+file Encounter.swift -> Centaur.swift
+file Encounter.swift -> Creature.swift
+file Encounter.swift -> CreatureId.swift
+file Encounter.swift -> DiceError.swift
+file Encounter.swift -> Fightable.swift
+file Encounter.swift -> Lair.swift
+file Encounter.swift -> Speed.swift
+file Encounter.swift -> Wanderer.swift
+leaf Centaur.swift#Centaur -> Creature.swift#Creature usage=inheritance
+leaf Encounter.swift#Encounter -> Centaur.swift#Centaur
+leaf Encounter.swift#Encounter -> Creature.swift#Creature
+leaf Encounter.swift#Encounter -> CreatureId.swift#CreatureId
+leaf Encounter.swift#Encounter -> DiceError.swift#DiceError
+leaf Encounter.swift#Encounter -> Fightable.swift#Fightable
+leaf Encounter.swift#Encounter -> Lair.swift#Lair
+leaf Encounter.swift#Encounter -> Speed.swift#Speed
+leaf Encounter.swift#Encounter -> Wanderer.swift#Wanderer

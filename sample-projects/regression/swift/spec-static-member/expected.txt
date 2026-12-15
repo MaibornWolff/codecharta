@@ -1,0 +1,9 @@
+# swift.md, qualified name: a static member, an enum case, `.self` and `.Type` are uses of the type
+file Encounter.swift -> Centaur.swift
+file Encounter.swift -> Creature.swift
+file Encounter.swift -> CreatureType.swift
+file Encounter.swift -> HitPoints.swift
+leaf Encounter.swift#Encounter -> Centaur.swift#Centaur
+leaf Encounter.swift#Encounter -> Creature.swift#Creature
+leaf Encounter.swift#Encounter -> CreatureType.swift#CreatureType
+leaf Encounter.swift#Encounter -> HitPoints.swift#HitPoints

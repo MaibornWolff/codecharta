@@ -1,0 +1,4 @@
+# swift.md, declarations and decision 4: a call of a top-level function and the read of a top-level variable are uses
+file Encounter.swift -> Dice.swift
+leaf Encounter.swift#Encounter -> Dice.swift#rollD20
+leaf Encounter.swift#Encounter -> Dice.swift#sides

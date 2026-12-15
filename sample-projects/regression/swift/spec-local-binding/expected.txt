@@ -1,0 +1,1 @@
+# swift.md, simple name 1, decision 3: a parameter, a local and a closure parameter draw no edge

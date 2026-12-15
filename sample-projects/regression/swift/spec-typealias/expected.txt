@@ -1,0 +1,5 @@
+# swift.md, declarations: a type alias is a declaration that uses the type it names
+file Herd.swift -> Centaur.swift
+file Stable.swift -> Herd.swift
+leaf Herd.swift#Herd -> Centaur.swift#Centaur
+leaf Stable.swift#Stable -> Herd.swift#Herd

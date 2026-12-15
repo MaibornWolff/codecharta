@@ -1,0 +1,4 @@
+# swift.md, qualified name, decision 3: a member written without its type and a member of a value draw no edge
+file Encounter.swift -> SpeedType.swift
+leaf Encounter.swift#Encounter -> Encounter.swift#Monster
+leaf Encounter.swift#Encounter -> SpeedType.swift#SpeedType

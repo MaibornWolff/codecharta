@@ -1,0 +1,2 @@
+# swift.md, simple name 1: the variables of `for`, `case let` and `catch` bind in their branch
+leaf Hoard.swift#Hoard -> Hoard.swift#Loot

@@ -1,0 +1,7 @@
+# swift.md, declarations and extensions 2: a type nested in an extension in another file is a leaf of that file, the extension is a part of its type
+file DTO+Creature.swift -> DTO.swift
+file DTO+Creature.swift -> Speed.swift
+file Facade.swift -> DTO+Creature.swift
+leaf DTO+Creature.swift#Creature -> Speed.swift#Speed
+leaf DTO+Creature.swift#DTO -> DTO.swift#DTO usage=part_of
+leaf Facade.swift#Facade -> DTO+Creature.swift#Creature

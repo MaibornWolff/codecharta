@@ -1,0 +1,1 @@
+struct CreatureId: Hashable {}

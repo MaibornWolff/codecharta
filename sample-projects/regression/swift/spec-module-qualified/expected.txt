@@ -1,0 +1,3 @@
+# swift.md, qualified name: `Cellar.Speed` means exactly the declaration of module Cellar
+file Sources/Tavern/Guest.swift -> Sources/Cellar/Speed.swift
+leaf Sources/Tavern/Guest.swift#Guest -> Sources/Cellar/Speed.swift#Speed

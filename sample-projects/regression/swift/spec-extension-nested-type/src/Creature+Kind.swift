@@ -1,0 +1,3 @@
+extension Creature {
+    struct Kind {}
+}

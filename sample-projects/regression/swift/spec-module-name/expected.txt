@@ -1,0 +1,3 @@
+# swift.md, modules 1: the module name is the target name with `-` written `_`
+file Sources/Tavern/Guest.swift -> Sources/cellar-core/Speed.swift
+leaf Sources/Tavern/Guest.swift#Guest -> Sources/cellar-core/Speed.swift#Speed

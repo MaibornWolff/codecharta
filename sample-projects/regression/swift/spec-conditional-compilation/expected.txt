@@ -1,0 +1,5 @@
+# swift.md, declarations: every branch of an #if is read, the declarations of one path in its branches are one
+file Platform.swift -> Screen.swift
+file Platform.swift -> Terminal.swift
+leaf Platform.swift#Platform -> Screen.swift#Screen
+leaf Platform.swift#Platform -> Terminal.swift#Terminal

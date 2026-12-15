@@ -1,0 +1,4 @@
+# swift.md, simple name 2: a nested type of a project superclass, by its simple name
+file Centaur.swift -> Creature.swift
+leaf Centaur.swift#Centaur -> Creature.swift#Creature usage=inheritance
+leaf Centaur.swift#Centaur -> Creature.swift#Kind

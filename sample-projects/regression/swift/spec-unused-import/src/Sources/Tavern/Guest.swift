@@ -1,0 +1,3 @@
+import Cellar
+
+struct Guest {}

@@ -1,0 +1,5 @@
+# swift.md, extensions 2, decision 2: an extension in another file is an implementation part that uses its type
+file Creature+Description.swift -> Centaur.swift
+file Creature+Description.swift -> Creature.swift
+leaf Creature+Description.swift#Creature -> Centaur.swift#Centaur
+leaf Creature+Description.swift#Creature -> Creature.swift#Creature usage=part_of

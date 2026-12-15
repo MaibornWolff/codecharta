@@ -1,0 +1,3 @@
+# swift.md, imports, decision 6: `@_exported import Cellar` passes Cellar's names on to the importers of the module
+file Sources/Tavern/Guest.swift -> Sources/Cellar/Speed.swift
+leaf Sources/Tavern/Guest.swift#Guest -> Sources/Cellar/Speed.swift#Speed
