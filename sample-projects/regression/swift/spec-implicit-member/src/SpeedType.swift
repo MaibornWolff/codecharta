@@ -1,0 +1,3 @@
+enum SpeedType {
+    case flying
+}

@@ -1,0 +1,11 @@
+# swift.md, kinds of use: a superclass is inheritance, a protocol implementation, a protocol of a protocol inheritance
+file Centaur.swift -> Creature.swift
+file Centaur.swift -> Wanderer.swift
+file Den.swift -> Fightable.swift
+file Mood.swift -> Fightable.swift
+file Wanderer.swift -> Fightable.swift
+leaf Centaur.swift#Centaur -> Creature.swift#Creature usage=inheritance
+leaf Centaur.swift#Centaur -> Wanderer.swift#Wanderer usage=implementation
+leaf Den.swift#Den -> Fightable.swift#Fightable usage=implementation
+leaf Mood.swift#Mood -> Fightable.swift#Fightable usage=implementation
+leaf Wanderer.swift#Wanderer -> Fightable.swift#Fightable usage=inheritance

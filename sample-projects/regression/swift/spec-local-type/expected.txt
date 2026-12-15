@@ -1,0 +1,1 @@
+# swift.md, declarations: a type declared in a function body is no target and hides the top-level type of its name

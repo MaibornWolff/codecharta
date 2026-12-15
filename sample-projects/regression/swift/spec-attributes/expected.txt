@@ -1,0 +1,10 @@
+# swift.md, kinds of use, decision 4: a property wrapper, a result builder, a global actor and a macro are uses
+file Creature.swift -> CellarActor.swift
+file Creature.swift -> Macros.swift
+file Creature.swift -> NonNegative.swift
+file Creature.swift -> RuleBuilder.swift
+leaf Creature.swift#Creature -> CellarActor.swift#CellarActor
+leaf Creature.swift#Creature -> Macros.swift#Tracked
+leaf Creature.swift#Creature -> Macros.swift#roll
+leaf Creature.swift#Creature -> NonNegative.swift#NonNegative
+leaf Creature.swift#Creature -> RuleBuilder.swift#RuleBuilder

@@ -1,0 +1,3 @@
+# swift.md, simple name 3 and 4: the own module before an imported one
+file Sources/Tavern/Guest.swift -> Sources/Tavern/Speed.swift
+leaf Sources/Tavern/Guest.swift#Guest -> Sources/Tavern/Speed.swift#Speed

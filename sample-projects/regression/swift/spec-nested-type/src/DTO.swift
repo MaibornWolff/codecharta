@@ -1,0 +1,3 @@
+enum DTO {
+    struct Creature {}
+}

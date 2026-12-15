@@ -1,0 +1,5 @@
+# swift.md, simple name 4: a name two imported modules declare means each of them
+file Sources/Tavern/Guest.swift -> Sources/Attic/Speed.swift
+file Sources/Tavern/Guest.swift -> Sources/Cellar/Speed.swift
+leaf Sources/Tavern/Guest.swift#Guest -> Sources/Attic/Speed.swift#Speed
+leaf Sources/Tavern/Guest.swift#Guest -> Sources/Cellar/Speed.swift#Speed

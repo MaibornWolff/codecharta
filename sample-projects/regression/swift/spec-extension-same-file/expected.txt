@@ -1,0 +1,3 @@
+# swift.md, extensions 1: an extension in the type's own file belongs to the type
+file Creature.swift -> Speed.swift
+leaf Creature.swift#Creature -> Speed.swift#Speed

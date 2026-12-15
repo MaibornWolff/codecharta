@@ -1,0 +1,3 @@
+# swift.md, qualified name: a type named like a module hides the module, `Cellar.Speed` is a member of the type
+file Sources/Tavern/Guest.swift -> Sources/Tavern/Cellar.swift
+leaf Sources/Tavern/Guest.swift#Guest -> Sources/Tavern/Cellar.swift#Cellar

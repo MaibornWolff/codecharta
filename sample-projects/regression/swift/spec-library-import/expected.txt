@@ -1,0 +1,3 @@
+# swift.md, imports and simple name 5: a library module makes nothing visible, the own module comes first
+file Calendar.swift -> Date.swift
+leaf Calendar.swift#Calendar -> Date.swift#Date

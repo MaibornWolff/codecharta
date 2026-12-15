@@ -1,0 +1,3 @@
+# swift.md, declarations and qualified name: a nested type is a leaf of its own, `DTO.Creature` means it and not the top-level Creature
+file Facade.swift -> DTO.swift
+leaf Facade.swift#Facade -> DTO.swift#Creature

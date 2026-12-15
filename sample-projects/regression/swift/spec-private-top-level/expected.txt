@@ -1,0 +1,5 @@
+# swift.md, declarations and simple name 3: a private or fileprivate top-level declaration counts only in its own file, and there before another file's
+file Cave.swift -> Helper.swift
+leaf Cave.swift#Cave -> Helper.swift#Helper
+leaf Den.swift#Den -> Den.swift#Helper
+leaf Lair.swift#Lair -> Lair.swift#Helper

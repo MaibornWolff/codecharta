@@ -1,0 +1,3 @@
+enum CreatureType {
+    case dragon
+}

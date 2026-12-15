@@ -1,0 +1,3 @@
+# swift.md, modules 1 and tests: a test target in Tests/<name> is a module of its own that imports the tested one
+file Tests/CellarTests/CreatureTests.swift -> Sources/Cellar/Creature.swift
+leaf Tests/CellarTests/CreatureTests.swift#CreatureTests -> Sources/Cellar/Creature.swift#Creature

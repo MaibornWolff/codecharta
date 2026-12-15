@@ -1,0 +1,2 @@
+# swift.md, simple name 2: a member or nested type of the enclosing type comes before a top-level declaration
+leaf Creature.swift#Creature -> Creature.swift#Kind

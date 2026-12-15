@@ -1,0 +1,4 @@
+# swift.md, simple name 1, decision 3: a local binds in its block, `if let` in its branch, `guard let` in the rest of its block
+file Encounter.swift -> Globals.swift
+leaf Encounter.swift#Encounter -> Globals.swift#armor
+leaf Encounter.swift#Encounter -> Globals.swift#bonus

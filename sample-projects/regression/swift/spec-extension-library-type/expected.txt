@@ -1,0 +1,5 @@
+# swift.md, extensions 3: an extension of a library type is a declaration named after the type as written
+file Array+Fightable.swift -> Creature.swift
+file String+Creature.swift -> Creature.swift
+leaf Array+Fightable.swift#Array -> Creature.swift#Creature
+leaf String+Creature.swift#String -> Creature.swift#Creature
