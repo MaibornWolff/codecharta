@@ -39,25 +39,16 @@ object TreeSitterDependencies {
     fun vueComponentRegistrations(content: String, language: Language): List<ComponentRegistration> =
         DependenciesFacade.componentRegistrations(content, language)
 
-    /**
-     * What a Rust source declares and writes at module level: `mod` lines, items with the paths they write, `use`
-     * declarations, `impl` blocks and `extern crate`, each at the inline modules around it.
-     */
+    /** What a Rust source declares and writes at module level, each at the inline modules around it, see [RustModule]. */
     fun rustModule(content: String): RustModule = DependenciesFacade.rustModule(content)
 
     /** What a Dart file directs and declares: its directives, and each top-level declaration with the names it uses. */
     fun dartFile(content: String): DartFile = DependenciesFacade.dartFile(content)
 
-    /**
-     * What a Swift file imports and declares: its imports, each declaration with the names it uses, its members and its
-     * nested types, and what its top-level code uses.
-     */
+    /** What a Swift file imports and declares, and what its top-level code uses, see [SwiftFile]. */
     fun swiftFile(content: String): SwiftFile = DependenciesFacade.swiftFile(content)
 
-    /**
-     * What a Delphi unit, program or library declares: its name, the entries of its `uses` clauses, and each declaration
-     * with its section, the types around it, its members and its base types.
-     */
+    /** What a Delphi unit, program or library declares and the units its `uses` clauses name, see [DelphiUnit]. */
     fun delphiUnit(content: String): DelphiUnit = DependenciesFacade.delphiUnit(content)
 
     /**

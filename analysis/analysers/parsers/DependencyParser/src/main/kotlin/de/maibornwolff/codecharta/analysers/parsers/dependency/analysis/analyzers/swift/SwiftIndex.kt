@@ -6,32 +6,6 @@ import de.maibornwolff.treesitter.excavationsite.api.SwiftFile
 import de.maibornwolff.treesitter.excavationsite.api.SwiftUse
 import de.maibornwolff.treesitter.excavationsite.shared.domain.TypeUsage
 
-/**
- * A declaration a name can mean: its file, its logical path (module plus names) and its kind. A library type the module
- * extends has the kind extension: a name walks through it to the types its extensions nest, but never means it.
- */
-internal data class SwiftLeaf(
-    val file: List<String>,
-    val path: List<String>,
-    val kind: SwiftDeclarationKind,
-    val isFilePrivate: Boolean = false
-) {
-    val isType: Boolean get() = kind.isType()
-    val isLibraryType: Boolean get() = kind == SwiftDeclarationKind.EXTENSION
-    val canNest: Boolean get() = isType || isLibraryType
-}
-
-private val TYPE_KINDS = setOf(
-    SwiftDeclarationKind.CLASS,
-    SwiftDeclarationKind.STRUCT,
-    SwiftDeclarationKind.ACTOR,
-    SwiftDeclarationKind.ENUM,
-    SwiftDeclarationKind.PROTOCOL,
-    SwiftDeclarationKind.TYPE_ALIAS
-)
-
-internal fun SwiftDeclarationKind.isType(): Boolean = this in TYPE_KINDS
-
 /** Where a name is written: its file and module, and the logical paths of the types around it, the innermost first. */
 internal data class SwiftScope(val file: List<String>, val module: String, val enclosingTypes: List<List<String>> = emptyList())
 
@@ -42,7 +16,7 @@ internal data class SwiftScope(val file: List<String>, val module: String, val e
 internal class SwiftIndex(files: List<List<String>>, private val modules: SwiftModules, factsOf: (List<String>) -> SwiftFile) {
     private val facts = files.associateWith(factsOf)
     private val topLevel = HashMap<String, MutableMap<String, MutableList<SwiftLeaf>>>()
-    private val types = HashMap<List<String>, SwiftTypeInfo>()
+    private val types = SwiftTypes()
     private val extendedTypes = HashMap<Pair<List<String>, SwiftDeclaration>, SwiftLeaf?>()
     private val reexports = HashMap<String, MutableSet<String>>()
     private val libraryTypes = HashMap<String, MutableMap<String, SwiftLeaf>>()
@@ -50,7 +24,7 @@ internal class SwiftIndex(files: List<List<String>>, private val modules: SwiftM
     init {
         files.forEach { file -> indexDeclarations(file) }
         files.forEach { file -> indexExtensions(file) }
-        types.keys.sortedBy { it.size }.forEach { path -> resolveSupertypes(path) }
+        types.resolveSupertypes { path, file, use -> meaningsOf(use, SwiftScope(file, modules.moduleOf(file), outerTypesOf(path))) }
     }
 
     /** The type an extension in [file] extends, null for a type the project does not declare. */
@@ -80,8 +54,8 @@ internal class SwiftIndex(files: List<List<String>>, private val modules: SwiftM
 
     private fun headOf(name: String, scope: SwiftScope): SwiftHead {
         scope.enclosingTypes.forEach { type ->
-            nestedOf(type, name, HashSet())?.let { return SwiftHead.Leaves(listOf(it)) }
-            if (isMemberOf(type, name, HashSet())) return SwiftHead.Member
+            types.nestedOf(type, name)?.let { return SwiftHead.Leaves(listOf(it)) }
+            if (types.isMemberOf(type, name)) return SwiftHead.Member
         }
         ownModuleLeaves(name, scope).takeIf { it.isNotEmpty() }?.let { return SwiftHead.Leaves(it) }
         importedLeaves(name, scope.file).takeIf { it.isNotEmpty() }?.let { return SwiftHead.Leaves(it) }
@@ -115,13 +89,7 @@ internal class SwiftIndex(files: List<List<String>>, private val modules: SwiftM
         .orEmpty()
         .filter { it.module in modules.names }
         .flatMap { import ->
-            if (import.declaration !=
-                null
-            ) {
-                listOf(import.module to import.declaration)
-            } else {
-                reexportClosureOf(import.module).map { it to null }
-            }
+            import.declaration?.let { listOf(import.module to it) } ?: reexportClosureOf(import.module).map { it to null }
         }
 
     private fun reexportClosureOf(module: String): List<String> {
@@ -133,20 +101,8 @@ internal class SwiftIndex(files: List<List<String>>, private val modules: SwiftM
 
     private fun walk(leaf: SwiftLeaf, rest: List<String>): SwiftLeaf {
         var current = leaf
-        for (name in rest) current = (if (current.canNest) nestedOf(current.path, name, HashSet()) else null) ?: break
+        for (name in rest) current = (if (current.canNest) types.nestedOf(current.path, name) else null) ?: break
         return current
-    }
-
-    private fun nestedOf(type: List<String>, name: String, visited: MutableSet<List<String>>): SwiftLeaf? {
-        if (!visited.add(type)) return null
-        val info = types[type] ?: return null
-        return info.nested[name] ?: info.supertypes.firstNotNullOfOrNull { nestedOf(it, name, visited) }
-    }
-
-    private fun isMemberOf(type: List<String>, name: String, visited: MutableSet<List<String>>): Boolean {
-        if (!visited.add(type)) return false
-        val info = types[type] ?: return false
-        return name in info.members || info.supertypes.any { isMemberOf(it, name, visited) }
     }
 
     private fun indexDeclarations(file: List<String>) {
@@ -155,20 +111,9 @@ internal class SwiftIndex(files: List<List<String>>, private val modules: SwiftM
         declarations.filter { it.kind != SwiftDeclarationKind.EXTENSION }.forEach { declaration ->
             val leaf = SwiftLeaf(file, listOf(module, declaration.name), declaration.kind, declaration.isFilePrivate)
             topLevel.getOrPut(module) { HashMap() }.getOrPut(declaration.name) { mutableListOf() }.add(leaf)
-            indexType(leaf, declaration)
+            types.index(leaf, declaration)
         }
         facts.getValue(file).imports.filter { it.isExported }.forEach { reexports.getOrPut(module) { HashSet() }.add(it.module) }
-    }
-
-    private fun indexType(leaf: SwiftLeaf, declaration: SwiftDeclaration) {
-        if (!leaf.canNest) return
-        val info = types.getOrPut(leaf.path) { SwiftTypeInfo() }
-        info.add(leaf, declaration)
-        declaration.nestedTypes.forEach { nested ->
-            val nestedLeaf = SwiftLeaf(leaf.file, leaf.path + nested.name, nested.kind, leaf.isFilePrivate || nested.isFilePrivate)
-            info.nested.putIfAbsent(nested.name, nestedLeaf)
-            indexType(nestedLeaf, nested)
-        }
     }
 
     private fun indexExtensions(file: List<String>) {
@@ -176,7 +121,7 @@ internal class SwiftIndex(files: List<List<String>>, private val modules: SwiftM
         facts.getValue(file).declarations.filter { it.kind == SwiftDeclarationKind.EXTENSION }.forEach { extension ->
             val extended = meaningsOf(SwiftUse(extension.extendedType), scope).firstOrNull { it.isType }
             extendedTypes[file to extension] = extended
-            if (extended != null) indexType(SwiftLeaf(file, extended.path, extended.kind, extended.isFilePrivate), extension)
+            if (extended != null) types.index(SwiftLeaf(file, extended.path, extended.kind, extended.isFilePrivate), extension)
             if (extended == null && extension.extendedType.size == 1) indexLibraryType(file, scope.module, extension)
         }
     }
@@ -187,16 +132,7 @@ internal class SwiftIndex(files: List<List<String>>, private val modules: SwiftM
             .getOrPut(module) {
                 HashMap()
             }.getOrPut(name) { SwiftLeaf(file, listOf(module, name), SwiftDeclarationKind.EXTENSION) }
-        indexType(leaf.copy(file = file), extension)
-    }
-
-    // Inheritance clauses are read where their type stands, so a nested type sees the supertypes of those around it
-    private fun resolveSupertypes(path: List<String>) {
-        val info = types.getValue(path)
-        info.inheritanceClauses.forEach { (file, use) ->
-            val scope = SwiftScope(file, modules.moduleOf(file), outerTypesOf(path))
-            meaningsOf(use, scope).filter { it.isType && it.path != path }.forEach { info.supertypes.add(it.path) }
-        }
+        types.index(leaf.copy(file = file), extension)
     }
 }
 
@@ -208,19 +144,6 @@ private sealed interface SwiftHead {
     data object Member : SwiftHead
 
     data object None : SwiftHead
-}
-
-/** What the declaration and the extensions of one type declare in it, and the supertypes its inheritance clauses name. */
-private class SwiftTypeInfo {
-    val nested = LinkedHashMap<String, SwiftLeaf>()
-    val members = HashSet<String>()
-    val inheritanceClauses = mutableListOf<Pair<List<String>, SwiftUse>>()
-    val supertypes = LinkedHashSet<List<String>>()
-
-    fun add(leaf: SwiftLeaf, declaration: SwiftDeclaration) {
-        members.addAll(declaration.members)
-        declaration.uses.filter { it.usage == TypeUsage.INHERITANCE }.forEach { inheritanceClauses.add(leaf.file to it) }
-    }
 }
 
 /** The paths of the types around the type of [path], the innermost first; a path is its module plus its names. */
