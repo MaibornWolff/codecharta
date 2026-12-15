@@ -17,6 +17,8 @@ import de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.analyzer
 import de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.analyzers.rust.rustCopyRules
 import de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.analyzers.sql.SqlCopyRules
 import de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.analyzers.sql.SqlNameRules
+import de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.analyzers.swift.SwiftNameRules
+import de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.analyzers.swift.swiftCopyRules
 import de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.analyzers.typescript.TypescriptNameRules
 import de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.analyzers.vba.VbaNameRules
 import de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.model.CopyRules
@@ -38,6 +40,7 @@ internal object LanguageRules {
         SupportedLanguage.PYTHON -> PythonNameRules
         SupportedLanguage.RUST -> RustNameRules
         SupportedLanguage.DART -> DartNameRules
+        SupportedLanguage.SWIFT -> SwiftNameRules
         SupportedLanguage.SQL -> SqlNameRules
         SupportedLanguage.VBA, SupportedLanguage.ACCESS_LAYOUT, SupportedLanguage.ACCESS_MACRO -> VbaNameRules
         SupportedLanguage.TYPESCRIPT, SupportedLanguage.JAVASCRIPT, SupportedLanguage.VUE -> TypescriptNameRules
@@ -50,6 +53,7 @@ internal object LanguageRules {
         SupportedLanguage.GO -> goCopyRules
         SupportedLanguage.CPP -> CppCopyRules(analysisRoot?.let { CppIncludes.of(it) })
         SupportedLanguage.RUST -> rustCopyRules
+        SupportedLanguage.SWIFT -> swiftCopyRules
         else -> nearestCopy
     }
 }

@@ -1,0 +1,11 @@
+# swift.md, extensions 3, decision 8: a type nested in an extension of a library type, by its qualified name and inside
+# the extensions of that type; the library type itself draws no edge
+file Banner.swift -> String+Style.swift
+file String+Shout.swift -> String+Style.swift
+file String+Shout.swift -> Weight.swift
+file String+Style.swift -> Weight.swift
+leaf Banner.swift#Banner -> String+Style.swift#Style
+leaf String+Shout.swift#String -> String+Style.swift#Style
+leaf String+Shout.swift#String -> Weight.swift#Weight
+leaf String+Style.swift#String -> String+Style.swift#Style
+leaf String+Style.swift#Style -> Weight.swift#Weight

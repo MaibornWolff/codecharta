@@ -1,0 +1,6 @@
+# swift.md, declarations, decision 7: top-level code is a script leaf <file>_script, and a top-level let in it a variable
+file main.swift -> Dice.swift
+file main.swift -> Tavern.swift
+leaf main.swift#main_script -> Dice.swift#Dice
+leaf main.swift#main_script -> main.swift#tavern
+leaf main.swift#tavern -> Tavern.swift#Tavern

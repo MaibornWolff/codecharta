@@ -108,7 +108,7 @@ declarations:
 - `usage` names how the source uses the target: `usage`, `inheritance`, `implementation`,
   `instantiation`, `argument`, `return_value`, `constant_access`, `friend` for the class a C++ `friend` declaration
   names, and `part_of` from a part that implements a
-  declaration in another file (C++, Rust, SQL) to that declaration. A pair carries one kind, the first the
+  declaration in another file (C++, Rust, Swift, SQL) to that declaration. A pair carries one kind, the first the
   extractor found, as in DependaCharta. PHP reports every kind; Java, Kotlin and C# report `inheritance`
   and `implementation`, C++ `inheritance`; see [known issues](#known-issues).
 - A name declared in several files — a C# partial class, a Go function name reused within a package, two projects
@@ -133,7 +133,8 @@ gzipped; output is gzipped by default.
 
 ## Supported languages
 
-Java, Kotlin, C#, C/C++, Go, Python, PHP, TypeScript, JavaScript, Vue, Delphi, Rust, Dart, Angular templates, SQL and VBA, with
+Java, Kotlin, C#, C/C++, Go, Python, PHP, TypeScript, JavaScript, Vue, Delphi, Rust, Dart, Swift, Angular templates, SQL and
+VBA, with
 the same file extensions as the [Unified Parser](/docs/parser/unified#supported-languages). C files (`.c`, `.h`) are
 read as C++.
 
@@ -222,6 +223,18 @@ place binds inside a class, is a use of every extension in scope that adds a mem
 value is not inferred. Generated files such as `*.g.dart`, `*.freezed.dart` or the localizations are usually not
 checked in: run `dart run build_runner build` and `flutter gen-l10n` before the analysis, so the code that uses them
 draws its edges.
+
+Swift resolves a name as the compiler does, through the modules of the analysed folder. A module is a target of a
+`Package.swift`, in the folder its `path:` names or in `Sources/<name>` (`Tests/<name>` for a test target); without a
+`Package.swift`, all files form one module. A name means a local, a parameter or a generic parameter first, then a
+member or nested type of the type it is written in, of the types around it, of their extensions and of their project
+superclasses and protocols, then a top-level declaration of the own module, a `private` one only in its own file, then
+one of each imported module; `Module.Name` means the declaration of that module. A nested type is a leaf of its own,
+`DTO.Creature`. An extension in another file than its type is a leaf of that file that depends on the type, and an
+extension of a library type such as `String` is a leaf of its own; a member an extension adds, or any member called on
+a value, draws no edge, as the type of the value is not inferred. A conformance to a protocol is an `implementation`,
+attributes, property wrappers and macros count as uses, and top-level code, as in `main.swift`, is a leaf of its own.
+Xcode projects are not read.
 
 Delphi resolves a name as the compiler does, through the units of the analysed folder by their unit name, wherever the
 file lies. A name means a local declaration, a parameter or `Result` first, then a member of its class, of the class's

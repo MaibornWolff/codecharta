@@ -35,6 +35,7 @@ not the target depends on it, as a Rust crate name does (rust.md decision 9).
   enum, function and macro function, `let` and `var` variable.
 - Two declarations of one path in one file, as in the branches of an `#if`, are one declaration; every branch of an
   `#if` is read (go.md decision 3).
+- Top-level code that declares nothing, as in `main.swift`, is the script leaf `<file>_script` of its file (decision 7).
 
 ## Extensions
 
@@ -46,7 +47,9 @@ An extension adds members, nested types and conformances to the type it names (d
    (rust.md decision 3).
 3. The extension of a type the project does not declare (`extension String`, `extension Array where Element == Creature`)
    is a declaration of its own, of the kind class, named after the type as written, as a Dart extension on a library type
-   (dart.md); extensions of one such type in one module are copies of one path.
+   (dart.md); extensions of one such type in one module are copies of one path. A type it nests, `String.Style`, is
+   found by its qualified name and by its simple name inside the extensions of that type, in the own module and in an
+   imported one; a use of the library type itself draws no edge (decision 8).
 
 A use of a type means its declaration, never its implementation parts. A member that an extension adds is called on a
 value whose type the parser does not infer, so the call draws no edge (rust.md decision 10).
@@ -112,46 +115,48 @@ Each rule is tested by a probe under `sample-projects/regression/swift/`.
 
 | Rule | Probe | Today |
 | --- | --- | --- |
-| Modules 1 and 2: a target's folder from `path:` or `Sources/<name>`, its module without an import | `spec-package-targets` | gap |
-| Modules 1: the module name is the target name with `-` written `_` | `spec-module-name` | gap |
-| Modules 1, tests: a test target in `Tests/<name>` imports the tested module | `spec-test-target` | gap |
-| Modules 2: without a `Package.swift` all files are one module | `spec-no-package` | gap |
-| Modules 2: another module's declaration is not visible without an import | `spec-module-boundary` | gap |
-| Modules 3, decision 5: `Package.swift` declares nothing and draws no edge | `spec-manifest` | gap |
-| Declarations, decision 4: a top-level function and variable | `spec-top-level-function` | gap |
-| Declarations: a `private` or `fileprivate` top-level declaration | `spec-private-top-level` | gap |
-| Declarations: a nested type, `DTO.Creature` | `spec-nested-type` | gap |
-| Declarations: a type nested in an extension in another file | `spec-nested-in-extension` | gap |
-| Declarations: a type declared in a function body | `spec-local-type` | gap |
-| Declarations: a type alias | `spec-typealias` | gap |
-| Declarations: the branches of an `#if` | `spec-conditional-compilation` | gap |
-| Extensions 1: an extension in the type's own file | `spec-extension-same-file` | gap |
-| Extensions 2, decision 2: an implementation part | `spec-extension-part` | gap |
-| Extensions 2: a conformance an extension adds | `spec-extension-conformance` | gap |
-| Extensions 3: an extension of a library type | `spec-extension-library-type` | gap |
-| Extensions, decision 2: a member an extension adds, called on a value | `spec-extension-member-call` | gap |
-| Imports: `import M` | `spec-import-module` | gap |
-| Imports: an import counts for its own file | `spec-import-per-file` | gap |
-| Imports: `import struct M.N` | `spec-scoped-import` | gap |
-| Imports, decision 6: `@_exported import M` | `spec-exported-import` | gap |
-| Imports: an import alone draws no edge | `spec-unused-import` | gap |
-| Simple name 1, decision 3: a parameter, local or closure parameter | `spec-local-binding` | gap |
-| Simple name 1, decision 3: a local in its block, `if let` in its branch, `guard let` after it | `spec-block-scope` | gap |
-| Simple name 1: the variables of `for`, `case let` and `catch` | `spec-pattern-variable` | gap |
-| Simple name 1: a generic parameter | `spec-generic-parameter` | gap |
-| Simple name 2: a member or nested type before a top-level declaration | `spec-member-over-module` | gap |
-| Simple name 2: a nested type of a project superclass | `spec-inherited-nested-type` | gap |
-| Simple name 2: a nested type an extension in another file adds | `spec-extension-nested-type` | gap |
-| Simple name 3 and 4: the own module before an imported one | `spec-own-over-import` | gap |
-| Simple name 4: a name two imported modules declare | `spec-import-ambiguous` | gap |
-| Simple name 5: a library module, the own module first | `spec-library-import` | gap |
-| Qualified name: a module-qualified name | `spec-module-qualified` | gap |
-| Qualified name: a type named like a module hides it | `spec-type-shadows-module` | gap |
-| Qualified name: a static member, an enum case, `.self`, `.Type` | `spec-static-member` | gap |
-| Qualified name, decision 3: a member without its type, a member of a value | `spec-implicit-member` | gap |
-| Kinds of use: superclass, protocol, protocol of a protocol | `spec-inheritance` | gap |
-| Kinds of use, decision 4: property wrapper, result builder, global actor, macros | `spec-attributes` | gap |
-| Kinds of use: generic arguments, sugar, casts, key paths, `some`, `any`, typed throws | `spec-type-positions` | gap |
+| Modules 1 and 2: a target's folder from `path:` or `Sources/<name>`, its module without an import | `spec-package-targets` | ok |
+| Modules 1: the module name is the target name with `-` written `_` | `spec-module-name` | ok |
+| Modules 1, tests: a test target in `Tests/<name>` imports the tested module | `spec-test-target` | ok |
+| Modules 2: without a `Package.swift` all files are one module | `spec-no-package` | ok |
+| Modules 2: another module's declaration is not visible without an import | `spec-module-boundary` | ok |
+| Modules 3, decision 5: `Package.swift` declares nothing and draws no edge | `spec-manifest` | ok |
+| Declarations, decision 4: a top-level function and variable | `spec-top-level-function` | ok |
+| Declarations: a `private` or `fileprivate` top-level declaration | `spec-private-top-level` | ok |
+| Declarations: a nested type, `DTO.Creature` | `spec-nested-type` | ok |
+| Declarations: a type nested in an extension in another file | `spec-nested-in-extension` | ok |
+| Declarations: a type declared in a function body | `spec-local-type` | ok |
+| Declarations: a type alias | `spec-typealias` | ok |
+| Declarations: the branches of an `#if` | `spec-conditional-compilation` | ok |
+| Declarations, decision 7: top-level code | `spec-top-level-code` | ok |
+| Extensions 1: an extension in the type's own file | `spec-extension-same-file` | ok |
+| Extensions 2, decision 2: an implementation part | `spec-extension-part` | ok |
+| Extensions 2: a conformance an extension adds | `spec-extension-conformance` | ok |
+| Extensions 3: an extension of a library type | `spec-extension-library-type` | ok |
+| Extensions 3, decision 8: a type nested in an extension of a library type | `spec-library-extension-nested-type` | ok |
+| Extensions, decision 2: a member an extension adds, called on a value | `spec-extension-member-call` | ok |
+| Imports: `import M` | `spec-import-module` | ok |
+| Imports: an import counts for its own file | `spec-import-per-file` | ok |
+| Imports: `import struct M.N` | `spec-scoped-import` | ok |
+| Imports, decision 6: `@_exported import M` | `spec-exported-import` | ok |
+| Imports: an import alone draws no edge | `spec-unused-import` | ok |
+| Simple name 1, decision 3: a parameter, local or closure parameter | `spec-local-binding` | ok |
+| Simple name 1, decision 3: a local in its block, `if let` in its branch, `guard let` after it | `spec-block-scope` | ok |
+| Simple name 1: the variables of `for`, `case let` and `catch` | `spec-pattern-variable` | ok |
+| Simple name 1: a generic parameter | `spec-generic-parameter` | ok |
+| Simple name 2: a member or nested type before a top-level declaration | `spec-member-over-module` | ok |
+| Simple name 2: a nested type of a project superclass | `spec-inherited-nested-type` | ok |
+| Simple name 2: a nested type an extension in another file adds | `spec-extension-nested-type` | ok |
+| Simple name 3 and 4: the own module before an imported one | `spec-own-over-import` | ok |
+| Simple name 4: a name two imported modules declare | `spec-import-ambiguous` | ok |
+| Simple name 5: a library module, the own module first | `spec-library-import` | ok |
+| Qualified name: a module-qualified name | `spec-module-qualified` | ok |
+| Qualified name: a type named like a module hides it | `spec-type-shadows-module` | ok |
+| Qualified name: a static member, an enum case, `.self`, `.Type` | `spec-static-member` | ok |
+| Qualified name, decision 3: a member without its type, a member of a value | `spec-implicit-member` | ok |
+| Kinds of use: superclass, protocol, protocol of a protocol | `spec-inheritance` | ok |
+| Kinds of use, decision 4: property wrapper, result builder, global actor, macros | `spec-attributes` | ok |
+| Kinds of use: generic arguments, sugar, casts, key paths, `some`, `any`, typed throws | `spec-type-positions` | ok |
 
 ## Not supported
 
@@ -164,6 +169,9 @@ Each rule is tested by a probe under `sample-projects/regression/swift/`.
 - Overloads of one function name in several files of a module: each file declares a copy, and the copy rule picks one.
 - Objective-C seen from Swift and the other way round (bridging headers, `@objc` names) is not resolved.
 - Code a macro or a build plugin generates is not analysed.
+- Where tree-sitter-swift cannot parse a type, as a freestanding macro with a trailing closure in a type body, the
+  members after the error are read as top-level declarations and code of the file: their uses stay in the file, on the
+  wrong leaf.
 
 ## Decisions
 
@@ -181,3 +189,8 @@ Each rule is tested by a probe under `sample-projects/regression/swift/`.
    module of the project can name what it declares (derived 2026-12-15).
 6. `@_exported import M` declares nothing and passes `M`'s names on, as a Rust re-export of a module (rust.md
    decision 7); a whole module is re-exported, never single names (derived 2026-12-15).
+7. Top-level code is a script leaf `<file>_script`, also in a file with declarations, as php.md decision 8 and
+   typescript.md decision 3 (derived 2026-12-15).
+8. A type nested in an extension of a library type is found as a nested type of a project type is, while the library
+   type itself, which the project does not declare, draws no edge: the nested type is the project's, and server and
+   UI code nest their own types in library types such as `HTTPFields` or `EnvironmentValues` (derived 2026-12-15).
