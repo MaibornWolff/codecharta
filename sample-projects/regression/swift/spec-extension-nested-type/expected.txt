@@ -1,5 +1,6 @@
 # swift.md, simple name 2: a nested type an extension in another file adds, by its simple name inside the type
-file Creature+Kind.swift -> Creature.swift
+# the type's file uses Kind from the extension's file, which the folder levels put below it, so the part_of file edge points up
+file Creature+Kind.swift -> Creature.swift upward
 file Creature.swift -> Creature+Kind.swift
 leaf Creature+Kind.swift#Creature -> Creature.swift#Creature usage=part_of
 leaf Creature.swift#Creature -> Creature+Kind.swift#Kind

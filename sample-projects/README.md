@@ -45,7 +45,7 @@ Language folders: `angular`, `bash`, `c`, `cpp`, `csharp`, `dart`, `delphi`, `go
 | Parser | Languages |
 | --- | --- |
 | `unifiedparser` | every language (extensions: `.js .cjs .mjs`, `.ts .cts .mts`, `.tsx`, `.java`, `.kt`, `.cs`, `.cpp .cc .cxx .c++ .hh .hpp .hxx`, `.c .h`, `.m`, `.py`, `.go`, `.php`, `.rb`, `.swift`, `.sh`, `.vue`, `.pas .dpr`, `.rs`, `.dart`, `.html`, `.sql .pks .pkb .pls`, `.bas .cls`, `.frm`, `.form .report`, `.macro`) |
-| `dependencyparser` | php, csharp, typescript (+tsx), javascript, java, go, python, c and cpp (one C++ grammar), kotlin, vue, delphi, rust, dart, angular (templates), sql, vba (with VB6 and Access) |
+| `dependencyparser` | php, csharp, typescript (+tsx), javascript, java, go, python, c and cpp (one C++ grammar), kotlin, vue, delphi, rust, dart, swift, angular (templates), sql, vba (with VB6 and Access) |
 | `domainlanguageparser` | kotlin, typescript, javascript, java, python, csharp, go, c, cpp, php, ruby, swift, bash, objectivec, vue, rust, dart, angular (templates), sql, vba (with VB6 and Access) |
 
 ## The shared domain model

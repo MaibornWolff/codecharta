@@ -1,0 +1,3 @@
+struct Tavern {
+    func open() {}
+}

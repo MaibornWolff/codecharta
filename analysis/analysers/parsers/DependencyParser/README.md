@@ -73,12 +73,13 @@ works in. `leaves` are the individual declarations, `namespaces` the packages co
 - **`namespaces`** lists the packages with their level and their `parent`, the package containing them.
   The hierarchy comes from `parent`, never from the dots of a key.
 - **`language`** is the language the declaration is written in, lower case: `java`, `kotlin`, `csharp`,
-  `cpp`, `go`, `php`, `python`, `typescript`, `javascript`, `vue`, `delphi`, `rust`, `dart`, `angular`, `sql` or `vba`.
+  `cpp`, `go`, `php`, `python`, `typescript`, `javascript`, `vue`, `delphi`, `rust`, `dart`, `swift`, `angular`, `sql` or
+  `vba`.
 - **`usage`** names how the source declaration uses the target: `usage`, `inheritance`,
   `implementation`, `instantiation`, `argument`, `return_value`, `constant_access`, `friend` for the class a C++
   `friend` declaration names, and `part_of` from an
-  implementation part (C++ member definitions in another file, a Rust `impl` in another file, an SQL body or
-  `ALTER`) to the declaration of its own path. A pair carries one
+  implementation part (C++ member definitions in another file, a Rust `impl` or a Swift `extension` in another
+  file, an SQL body or `ALTER`) to the declaration of its own path. A pair carries one
   kind, the first the extractor found, because a used type is identified by its name alone — the same
   rule DependaCharta applies, and why a pair weighs 1 at declaration level unless the source is declared
   more than once in its file, when each declaration that references the target counts once. **Only PHP reports
@@ -97,8 +98,9 @@ works in. `leaves` are the individual declarations, `namespaces` the packages co
   implementation part, then at the latest migration, and
   for C# at every file of the nearest project (the folder of a `.csproj`) that declares it, the parts of a
   partial class; for Go at every file of the package that declares it, its build-tag variants; for C and C++ at the
-  copy the include closure of the using file holds, else the nearest. A Kotlin `private` top-level copy, a C# `file`
-  type, a C++ implementation part (the member functions a source file defines for a class of a header), a SQL
+  copy the include closure of the using file holds, else the nearest; for Swift at the declaration before an
+  implementation part, the using file's own `private` one first. A Kotlin or Swift `private` top-level copy, a C# `file`
+  type, a Swift implementation part, a C++ implementation part (the member functions a source file defines for a class of a header), a SQL
   implementation part (a package or object type body, a change of another file's table) and a routine only an Oracle
   package body declares count only for the file they are written in, which an implementation part's own dependency on
   its declaration leaves for the declaring file.
@@ -163,6 +165,10 @@ edges on common project layouts; every item below is a bug in DependaCharta that
   `pubspec.yaml`, of several of one name the one `package_config.json`, `pubspec_overrides.yaml` or a `path` dependency
   names; a name an `export` passes on is a leaf of its own, and a member after a dot is a use of each
   extension in scope that adds it.
+- A Swift name is resolved as the compiler does, through the modules of the run: the targets of each `Package.swift`,
+  else one module named after the analysed folder; the members and nested types of the enclosing types, the own module,
+  then the imported modules. An extension in another file than its type is an implementation part of the type, and
+  top-level code a script leaf.
 - A Delphi name is resolved as the compiler does, through the units of the run by their unit name: the members of its
   class and the class's project ancestors, the own unit, then the units of the `uses` clauses, the last listed first;
   free routines, constants, variables and the main code are leaves of their own.
@@ -185,6 +191,7 @@ edges on common project layouts; every item below is a bug in DependaCharta that
    aliases, bundler aliases (webpack, vite, vue.config), Module Federation remotes, workspace packages and
    `package.json` entry files, Go's `go.mod` files and `vendor/` folders, the folders above Python's top-level
    packages, Rust's `Cargo.toml` files and `mod` declarations, the package names of Dart's `pubspec.yaml` files, the
+   targets of Swift's `Package.swift` files, the
    unit names of Delphi's files, and the schemas,
    packages and changed objects of SQL files, and the module names of VBA files. TypeScript,
    JavaScript and Vue write every name as the full path of what its binding names, so the resolve step only looks that
@@ -208,8 +215,8 @@ differ from the namespace levels in the logical layer — which are DependaChart
 
 ## Supported languages
 
-Java, Kotlin, C#, C/C++, Go, Python, PHP, TypeScript, JavaScript, Vue, Delphi, Rust, Dart, Angular templates, SQL and
-VBA (with VB6 forms, Access form and report layouts and Access macros).
+Java, Kotlin, C#, C/C++, Go, Python, PHP, TypeScript, JavaScript, Vue, Delphi, Rust, Dart, Swift, Angular templates,
+SQL and VBA (with VB6 forms, Access form and report layouts and Access macros).
 
 An Angular template (`.html`) depends on each component and directive whose selector matches one of its elements, as
 the Angular compiler matches them by tag, attribute and value, property, two-way and event binding, class and, for a

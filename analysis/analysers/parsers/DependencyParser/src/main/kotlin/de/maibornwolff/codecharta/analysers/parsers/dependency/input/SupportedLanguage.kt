@@ -25,6 +25,7 @@ enum class SupportedLanguage(val displayName: String, private val fileExtensions
     DELPHI("Delphi", listOf(FileExtension.DELPHI)),
     RUST("Rust", listOf(FileExtension.RUST)),
     DART("Dart", listOf(FileExtension.DART)),
+    SWIFT("Swift", listOf(FileExtension.SWIFT)),
     ANGULAR("Angular template", listOf(FileExtension.HTML)),
     SQL("SQL", listOf(FileExtension.SQL)),
     VBA("VBA", listOf(FileExtension.VBA, FileExtension.VB6)),
