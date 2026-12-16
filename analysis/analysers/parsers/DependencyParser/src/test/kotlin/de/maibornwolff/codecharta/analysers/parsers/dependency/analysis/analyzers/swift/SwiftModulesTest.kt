@@ -49,6 +49,34 @@ class SwiftModulesTest {
     }
 
     @Test
+    fun `should give a file below a Tests folder no target holds a test module that sees the module of the analysis root`() {
+        // Arrange
+        val modules = SwiftModules.of(emptyMap(), emptySet(), "cellar")
+
+        // Act
+        val appModule = modules.moduleOf(segments("Sources/Tavern.swift"))
+        val testModule = modules.moduleOf(segments("Tests/Unit/TavernTests.swift"))
+
+        // Assert
+        assertThat(testModule).isEqualTo("cellarTests")
+        assertThat(modules.implicitImportOf(testModule)).isEqualTo("cellar")
+        assertThat(modules.implicitImportOf(appModule)).isNull()
+    }
+
+    @Test
+    fun `should keep a file below a Tests folder in the target whose folder holds it`() {
+        // Arrange
+        val modules = SwiftModules.of(mapOf(emptyList<String>() to """.target(name: "Cellar", path: "Sources")"""), emptySet(), "app")
+
+        // Act
+        val module = modules.moduleOf(segments("Sources/Tests/Fixture.swift"))
+
+        // Assert
+        assertThat(module).isEqualTo("Cellar")
+        assertThat(modules.implicitImportOf(module)).isNull()
+    }
+
+    @Test
     fun `should write a target name as an identifier the code can import`() {
         // Arrange
         val targetNames = listOf("swift-log", "Cellar.Core", "2D", "Cellar")

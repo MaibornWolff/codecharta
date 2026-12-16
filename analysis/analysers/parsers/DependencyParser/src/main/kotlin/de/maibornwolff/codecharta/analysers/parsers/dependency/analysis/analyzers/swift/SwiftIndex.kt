@@ -84,13 +84,14 @@ internal class SwiftIndex(files: List<List<String>>, private val modules: SwiftM
         topLevel[module]?.get(name).orEmpty().filter { !it.isFilePrivate || it.file == file }
 
     // The modules a file imports, each with the one name a scoped import lets through, and the modules they pass on
-    private fun importsOf(file: List<String>): List<Pair<String, String?>> = facts[file]
-        ?.imports
-        .orEmpty()
-        .filter { it.module in modules.names }
-        .flatMap { import ->
-            import.declaration?.let { listOf(import.module to it) } ?: reexportClosureOf(import.module).map { it to null }
-        }
+    private fun importsOf(file: List<String>): List<Pair<String, String?>> {
+        val implicitImport = listOfNotNull(modules.implicitImportOf(modules.moduleOf(file)))
+        val explicitImports = facts[file]?.imports.orEmpty().filter { it.module in modules.names }
+        return implicitImport.flatMap { reexportClosureOf(it).map { module -> module to null } } +
+            explicitImports.flatMap { import ->
+                import.declaration?.let { listOf(import.module to it) } ?: reexportClosureOf(import.module).map { it to null }
+            }
+    }
 
     private fun reexportClosureOf(module: String): List<String> {
         val closure = linkedSetOf(module)

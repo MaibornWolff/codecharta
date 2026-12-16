@@ -1,0 +1,3 @@
+# swift.md, modules 2: without a target, test code is a module of its own that sees the app module, never seen by it
+file Tests/TavernTests.swift -> Sources/Tavern.swift
+leaf Tests/TavernTests.swift#testOpening -> Sources/Tavern.swift#Tavern
