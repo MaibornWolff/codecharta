@@ -52,8 +52,15 @@ An extension adds members, nested types and conformances to the type it names (d
    found by its qualified name and by its simple name inside the extensions of that type, in the own module and in an
    imported one; a use of the library type itself draws no edge (decision 8).
 
-A use of a type means its declaration, never its implementation parts. A member that an extension adds is called on a
-value whose type the parser does not infer, so the call draws no edge (rust.md decision 10).
+A use of a type means its declaration, never its implementation parts. A member that an extension of a project type
+adds is called on a value whose type the parser does not infer, so the call draws no edge (decision 2).
+
+A member that an extension of a library type adds is found by its name (decision 9): a name written after a dot or in
+a key path, `title.shouted()`, `.d20` or `\.glow`, is a use of every extension of a library type that adds a member of
+that name, in the own module and in each module the file imports whole, a `private` or `fileprivate` extension only from
+its own file. The use points at the file of each such extension, also from another extension of the same library type.
+`self.glow` in a project type that declares `glow` itself, in an extension or in a project supertype means that member,
+as rule 2 of a simple name, and draws no edge.
 
 ## Imports
 
@@ -95,6 +102,7 @@ Looked up in this order; the first place that binds `N` wins:
 - Otherwise `A` is a value, a library type or a library module: no edge (decision 3).
 - The qualifying type is no dependency of its own: `DTO.Creature` depends on `DTO.Creature` only.
 - A member written without a type (`.flying`, `.init(…)`) has its type inferred by the compiler: no edge.
+- Whatever a name after a dot is written on, it is also a member use of the extensions of library types (decision 9).
 
 ## Kinds of use
 
@@ -137,6 +145,8 @@ Each rule is tested by a probe under `sample-projects/regression/swift/`.
 | Extensions 3: an extension of a library type | `spec-extension-library-type` | ok |
 | Extensions 3, decision 8: a type nested in an extension of a library type | `spec-library-extension-nested-type` | ok |
 | Extensions, decision 2: a member an extension adds, called on a value | `spec-extension-member-call` | ok |
+| Extensions, decision 9: a member an extension of a library type adds, after a dot or in a key path | `spec-library-extension-member` | ok |
+| Extensions, decision 9: such a member of another module, through its import | `spec-library-extension-member-import` | ok |
 | Imports: `import M` | `spec-import-module` | ok |
 | Imports: an import counts for its own file | `spec-import-per-file` | ok |
 | Imports: `import struct M.N` | `spec-scoped-import` | ok |
@@ -162,8 +172,12 @@ Each rule is tested by a probe under `sample-projects/regression/swift/`.
 
 ## Not supported
 
-- The type of an expression is not inferred: a method or property called on a value, and a member an extension adds,
-  draws no edge, and a member written without a type (`.flying`) neither.
+- The type of an expression is not inferred: a method or property called on a value, and a member an extension of a
+  project type adds, draws no edge, and a member written without a type (`.flying`) neither. A member an extension of a
+  library type adds is matched by its name alone, so a name the receiver's own type declares too points at the
+  extension as well (decision 9).
+- A member of an extension of a library type called without a dot inside another extension of that type (`shouted()`
+  for `self.shouted()`) draws no edge.
 - A member that a library supertype declares (`NSObject.description`) is not known, so the same name of a project
   top-level declaration means that declaration (rule 2 of a simple name finds no member).
 - Xcode projects are not read: without a `Package.swift`, all files of the analysis root form one module, the files
@@ -199,3 +213,8 @@ Each rule is tested by a probe under `sample-projects/regression/swift/`.
 8. A type nested in an extension of a library type is found as a nested type of a project type is, while the library
    type itself, which the project does not declare, draws no edge: the nested type is the project's, and server and
    UI code nest their own types in library types such as `HTTPFields` or `EnvironmentValues` (derived 2026-12-15).
+9. A name written after a dot or in a key path is a use of every extension of a library type in scope that adds a member
+   of that name, as dart.md decision 4, while decision 2 stays for extensions of project types: SwiftUI code reaches its
+   modifiers, styles and environment values only through such extensions (`.cardStyle()`, `.toggleStyle(.tavern)`,
+   `\.glow`), and a member name the project adds to a library type is rarely one the library declares too
+   (Christian, 2026-12-16).

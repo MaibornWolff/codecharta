@@ -19,7 +19,7 @@ internal class SwiftIndex(files: List<List<String>>, private val modules: SwiftM
     private val types = SwiftTypes()
     private val extendedTypes = HashMap<Pair<List<String>, SwiftDeclaration>, SwiftLeaf?>()
     private val reexports = HashMap<String, MutableSet<String>>()
-    private val libraryTypes = HashMap<String, MutableMap<String, SwiftLeaf>>()
+    private val libraryExtensions = SwiftLibraryExtensions()
 
     init {
         files.forEach { file -> indexDeclarations(file) }
@@ -39,6 +39,19 @@ internal class SwiftIndex(files: List<List<String>>, private val modules: SwiftM
             else -> emptyList()
         }
         return meanings.filterNot { it.isLibraryType }.distinct()
+    }
+
+    /** The extensions of library types that add the member [use] names and that [scope] sees (decision 9). */
+    fun extensionsAdding(use: SwiftUse, scope: SwiftScope): List<SwiftLeaf> {
+        if (isOwnMemberOfSelf(use, scope)) return emptyList()
+        return modulesSeenWhole(scope).flatMap { module -> libraryExtensions.addingMember(module, use.segments.last(), scope.file) }
+    }
+
+    // `self.name` means the member of the project type around it when that type declares the name
+    private fun isOwnMemberOfSelf(use: SwiftUse, scope: SwiftScope): Boolean {
+        val type = scope.enclosingTypes.firstOrNull() ?: return false
+        val isOnSelf = use.segments.size == SELF_MEMBER_SEGMENTS
+        return isOnSelf && !libraryExtensions.isLibraryType(type) && types.isMemberOf(type, use.segments.last())
     }
 
     private fun inModule(module: String, names: List<String>, file: List<String>): List<SwiftLeaf> {
@@ -76,9 +89,10 @@ internal class SwiftIndex(files: List<List<String>>, private val modules: SwiftM
 
     // A library type extended in the own module or in an imported one (decision 8)
     private fun libraryTypesNamed(name: String, scope: SwiftScope): List<SwiftLeaf> =
-        (listOf(scope.module) + importsOf(scope.file).filter { (_, onlyName) -> onlyName == null }.map { it.first })
-            .distinct()
-            .mapNotNull { module -> libraryTypes[module]?.get(name) }
+        modulesSeenWhole(scope).mapNotNull { module -> libraryExtensions.typeNamed(module, name) }
+
+    private fun modulesSeenWhole(scope: SwiftScope): List<String> =
+        (listOf(scope.module) + importsOf(scope.file).filter { (_, onlyName) -> onlyName == null }.map { it.first }).distinct()
 
     private fun visibleIn(module: String, name: String, file: List<String>): List<SwiftLeaf> =
         topLevel[module]?.get(name).orEmpty().filter { !it.isFilePrivate || it.file == file }
@@ -123,19 +137,13 @@ internal class SwiftIndex(files: List<List<String>>, private val modules: SwiftM
             val extended = meaningsOf(SwiftUse(extension.extendedType), scope).firstOrNull { it.isType }
             extendedTypes[file to extension] = extended
             if (extended != null) types.index(SwiftLeaf(file, extended.path, extended.kind, extended.isFilePrivate), extension)
-            if (extended == null && extension.extendedType.size == 1) indexLibraryType(file, scope.module, extension)
+            val extendsLibraryType = extended == null && extension.extendedType.size == 1
+            if (extendsLibraryType) types.index(libraryExtensions.add(file, scope.module, extension), extension)
         }
     }
-
-    private fun indexLibraryType(file: List<String>, module: String, extension: SwiftDeclaration) {
-        val name = extension.extendedType.single()
-        val leaf = libraryTypes
-            .getOrPut(module) {
-                HashMap()
-            }.getOrPut(name) { SwiftLeaf(file, listOf(module, name), SwiftDeclarationKind.EXTENSION) }
-        types.index(leaf.copy(file = file), extension)
-    }
 }
+
+private const val SELF_MEMBER_SEGMENTS = 2
 
 private sealed interface SwiftHead {
     data class Leaves(val leaves: List<SwiftLeaf>) : SwiftHead

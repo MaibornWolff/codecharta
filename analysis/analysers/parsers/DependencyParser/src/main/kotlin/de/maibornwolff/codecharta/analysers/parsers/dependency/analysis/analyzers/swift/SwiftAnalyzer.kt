@@ -3,12 +3,14 @@ package de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.analyze
 import de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.analyzers.LanguageAnalyzer
 import de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.analyzers.toTypeOfUsage
 import de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.model.FileInfo
+import de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.model.FilePath
 import de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.model.FileReport
 import de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.model.Node
 import de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.model.NodeType
 import de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.model.Path
 import de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.model.Type
 import de.maibornwolff.treesitter.excavationsite.api.SwiftDeclarationKind
+import de.maibornwolff.treesitter.excavationsite.api.SwiftUse
 
 /**
  * The declarations of a Swift file at their logical paths, module plus names (`docs/name-resolution/swift.md`), each use
@@ -45,10 +47,19 @@ class SwiftAnalyzer(private val fileInfo: FileInfo) : LanguageAnalyzer {
     }
 
     private fun usesOf(piece: SwiftPiece): List<Type> = piece.uses.flatMap { use ->
-        project.index.meaningsOf(use, piece.scope).map { leaf ->
-            Type.simple(leaf.path.joinToString(SEPARATOR), project.index.usageOf(use, leaf, piece.declaringKind).toTypeOfUsage())
-        }
+        if (use.isMember) memberUsesOf(use, piece) else namedUsesOf(use, piece)
     }
+
+    private fun namedUsesOf(use: SwiftUse, piece: SwiftPiece): List<Type> = project.index.meaningsOf(use, piece.scope).map { leaf ->
+        Type.simple(leaf.path.joinToString(SEPARATOR), project.index.usageOf(use, leaf, piece.declaringKind).toTypeOfUsage())
+    }
+
+    // Extensions of one library type in several files are copies of one path, so the use names the files that add it
+    private fun memberUsesOf(use: SwiftUse, piece: SwiftPiece): List<Type> = project.index
+        .extensionsAdding(use, piece.scope)
+        .filterNot { it.path == piece.path && it.file == file }
+        .groupBy({ it.path.joinToString(SEPARATOR) }, { FilePath(it.file) })
+        .map { (path, files) -> Type.simple(path).copy(files = files.toSet()) }
 
     private fun nodeTypeOf(kind: SwiftDeclarationKind): NodeType = when (kind) {
         SwiftDeclarationKind.CLASS,

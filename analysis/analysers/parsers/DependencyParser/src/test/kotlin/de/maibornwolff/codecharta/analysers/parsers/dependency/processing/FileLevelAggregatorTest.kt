@@ -337,6 +337,61 @@ class FileLevelAggregatorTest {
     }
 
     @Test
+    fun `should point a dependency that names its files at each of these copies, not the one the copy rules pick`() {
+        // Arrange
+        val nodes = listOf("app/A.swift", "app/near/B.swift", "app/near/C.swift").map {
+            declaration("Cellar.String", it, language = SupportedLanguage.SWIFT)
+        }
+        val named = setOf(FilePath(listOf("app", "A.swift")), FilePath(listOf("app", "near", "C.swift")))
+        val dependency = Dependency(Path.fromStringWithDots("Cellar.String"), files = named)
+
+        // Act
+        val filePaths = DeclaringFiles.of(nodes).filesFor(dependency, FilePath(listOf("app", "near", "Use.swift")), SupportedLanguage.SWIFT)
+
+        // Assert
+        assertThat(filePaths).containsExactly(FilePath(listOf("app", "A.swift")), FilePath(listOf("app", "near", "C.swift")))
+    }
+
+    @Test
+    fun `should point a dependency at the copies the copy rules pick when it names no file it can see`() {
+        // Arrange
+        val nodes = listOf(
+            declaration("Cellar.String", "app/A.swift", language = SupportedLanguage.SWIFT),
+            declaration("Cellar.String", "app/B.swift", language = SupportedLanguage.SWIFT, isFileScoped = true)
+        )
+        val dependency = Dependency(Path.fromStringWithDots("Cellar.String"), files = setOf(FilePath(listOf("app", "B.swift"))))
+
+        // Act
+        val filePaths = DeclaringFiles.of(nodes).filesFor(dependency, FilePath(listOf("app", "Use.swift")), SupportedLanguage.SWIFT)
+
+        // Assert
+        assertThat(filePaths).containsExactly(FilePath(listOf("app", "A.swift")))
+    }
+
+    @Test
+    fun `should draw a file edge to each file a dependency names`() {
+        // Arrange
+        val named = setOf(FilePath(listOf("app", "A.swift")), FilePath(listOf("app", "B.swift")))
+        val user = declaration("Cellar.Tavern", "app/near/Tavern.swift", language = SupportedLanguage.SWIFT).let {
+            it.copy(
+                resolvedNodeDependencies = NodeDependencies(
+                    internalDependencies = setOf(Dependency(Path.fromStringWithDots("Cellar.String"), files = named)),
+                    externalDependencies = emptySet()
+                )
+            )
+        }
+        val nodes = listOf("app/A.swift", "app/B.swift", "app/near/C.swift").map {
+            declaration("Cellar.String", it, language = SupportedLanguage.SWIFT)
+        } + user
+
+        // Act
+        val edges = FileLevelAggregator.aggregate(nodes)
+
+        // Assert
+        assertThat(edges.map { it.to }).containsExactlyInAnyOrderElementsOf(named)
+    }
+
+    @Test
     fun `should point a SQL dependency from an implementation part's own file at the declaration, not at the later part`() {
         // Arrange
         val nodes =

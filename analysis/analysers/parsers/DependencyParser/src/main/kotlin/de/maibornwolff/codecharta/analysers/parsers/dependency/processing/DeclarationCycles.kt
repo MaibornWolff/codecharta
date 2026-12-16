@@ -72,10 +72,10 @@ internal class DeclarationCycles private constructor(
             .flatMap { node ->
                 val source = DeclarationKey.of(node)
                 node.resolvedNodeDependencies.internalDependencies
-                    .filter { it.withDots() != source.logicalPath }
+                    .filter { it.withDots() != source.logicalPath || it.files.isNotEmpty() }
                     .flatMap { dependency ->
                         declaringFiles
-                            .filesFor(dependency.withDots(), source.file, node.language, dependency.kinds)
+                            .filesFor(dependency, source.file, node.language)
                             .map { targetFile -> source to DeclarationKey(targetFile, dependency.withDots()) }
                     }
             }.distinct()

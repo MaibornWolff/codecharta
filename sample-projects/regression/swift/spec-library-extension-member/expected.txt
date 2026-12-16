@@ -1,0 +1,14 @@
+# swift.md, decision 9: a member after a dot or in a key path uses every extension of a library type in scope that adds it, private ones from their own file only, self.name of a type that declares it none
+file Dice.swift -> Int+Dice.swift
+file Herald.swift -> String+Shout.swift
+file Herald.swift -> Substring+Shout.swift
+leaf Dice.swift#Dice -> Int+Dice.swift#Int
+leaf Herald.swift#Herald -> String+Shout.swift#String
+leaf Herald.swift#Herald -> Substring+Shout.swift#Substring
+leaf Secret.swift#Secret -> Secret.swift#String
+file String+Herald.swift -> String+Shout.swift
+file String+Herald.swift -> Substring+Shout.swift
+leaf String+Herald.swift#String -> String+Shout.swift#String
+leaf String+Herald.swift#String -> Substring+Shout.swift#Substring
+file Torch.swift -> Int+Glow.swift
+leaf Torch.swift#Torch -> Int+Glow.swift#Int

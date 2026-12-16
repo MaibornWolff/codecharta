@@ -86,16 +86,18 @@ internal class LogicalProjection(
     private fun edgesBetween(node: Node, dependency: Dependency): List<DeclarationEdge> {
         val sourcePath = node.pathWithName.withDots()
         val targetPath = dependency.withDots()
-        if (targetPath == sourcePath && !node.isImplementationPart) return emptyList()
+        val isOwnPath = targetPath == sourcePath
+        if (isOwnPath && !node.isImplementationPart && dependency.files.isEmpty()) return emptyList()
+        val usage = if (isOwnPath && node.isImplementationPart) TypeOfUsage.PART_OF else dependency.type
         val sourceFile = FilePath.ofPhysicalPath(node.physicalPath)
-        val targetFiles = declaringFiles.filesFor(targetPath, sourceFile, node.language, dependency.kinds)
-        return targetFiles.filterNot { targetPath == sourcePath && it == sourceFile }.map { targetFile ->
+        val targetFiles = declaringFiles.filesFor(dependency, sourceFile, node.language)
+        return targetFiles.filterNot { isOwnPath && it == sourceFile }.map { targetFile ->
             val isCyclic = cycles.isCyclic(DeclarationKey(sourceFile, sourcePath), DeclarationKey(targetFile, targetPath))
             DeclarationEdge(
                 from = addressOf(sourceFile, sourcePath),
                 to = addressOf(targetFile, targetPath),
                 weight = 1,
-                usage = listOf(if (targetPath == sourcePath) TypeOfUsage.PART_OF.rawValue else dependency.type.rawValue),
+                usage = listOf(usage.rawValue),
                 isCyclic = isCyclic,
                 isPointingUpwards = pointsUpwards(sourcePath, targetPath, isCyclic)
             )
