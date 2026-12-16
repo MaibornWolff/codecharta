@@ -5,6 +5,8 @@ package de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.model
  * @property fallbacks what the use means, in order, when its own name names nothing, as a Python name a wildcard import
  *   may or may not bind
  * @property kinds the kinds of declaration the use can mean (`Node.kind`); empty for any
+ * @property files the files whose declaration of the path the use means, as the Swift extensions that add a member it
+ *   calls; empty for those the copy rules pick
  */
 data class Type(
     val name: String,
@@ -13,7 +15,8 @@ data class Type(
     val resolvedPath: Path? = null,
     val alternativeName: String? = null,
     val fallbacks: List<Type> = emptyList(),
-    val kinds: Set<String> = emptySet()
+    val kinds: Set<String> = emptySet(),
+    val files: Set<FilePath> = emptySet()
 ) {
     companion object {
         fun generic(name: String, genericTypes: List<Type>) = Type(name.trim(), TypeOfUsage.USAGE, genericTypes)
@@ -43,6 +46,7 @@ data class Type(
         if (alternativeName != other.alternativeName) return false
         if (fallbacks != other.fallbacks) return false
         if (kinds != other.kinds) return false
+        if (files != other.files) return false
 
         return true
     }
@@ -54,6 +58,7 @@ data class Type(
         result = 31 * result + (alternativeName?.hashCode() ?: 0)
         result = 31 * result + fallbacks.hashCode()
         result = 31 * result + kinds.hashCode()
+        result = 31 * result + files.hashCode()
         return result
     }
 

@@ -14,7 +14,11 @@ class SwiftFileTest {
 
     private fun declarationOf(code: String, name: String): SwiftDeclaration = fileOf(code).declarations.single { it.name == name }
 
-    private fun namesUsedBy(code: String, name: String): List<List<String>> = declarationOf(code, name).uses.map { it.segments }
+    private fun namesUsedBy(code: String, name: String): List<List<String>> = declarationOf(code, name)
+        .uses
+        .filterNot {
+            it.isMember
+        }.map { it.segments }
 
     @Test
     fun `should read plain, scoped and exported imports`() {
@@ -208,6 +212,56 @@ class SwiftFileTest {
     }
 
     @Test
+    fun `should read each name written after a dot as a member use, whatever its receiver`() {
+        // Arrange
+        val code = """
+            func dress(_ title: String, roll: (Int) -> Void) {
+                _ = title.shouted().whispered
+                _ = Color.tavern.dimmed
+                roll(.d20)
+                _ = make()?.speed
+            }
+        """
+
+        // Act
+        val uses = declarationOf(code, "dress").uses
+        val members = uses.filter { it.isMember }.map { it.segments.single() }
+
+        // Assert
+        assertThat(members).containsExactlyInAnyOrder("shouted", "whispered", "tavern", "dimmed", "d20", "speed")
+        assertThat(uses.filterNot { it.isMember }.map { it.segments }).containsExactly(
+            listOf("String"),
+            listOf("Int"),
+            listOf("Void"),
+            listOf("Color", "tavern", "dimmed"),
+            listOf("make")
+        )
+    }
+
+    @Test
+    fun `should read the members of a key path and keep self as the receiver of a member of self`() {
+        // Arrange
+        val code = """
+            struct Banner {
+                @Lantern(\.glow) var glow
+                let points = \Creature.hitPoints
+                func shine() -> String { self.glow.flicker }
+            }
+        """
+
+        // Act
+        val members = declarationOf(code, "Banner").uses.filter { it.isMember }.map { it.segments }
+
+        // Assert
+        assertThat(members).containsExactlyInAnyOrder(
+            listOf("glow"),
+            listOf("hitPoints"),
+            listOf("self", "glow"),
+            listOf("flicker")
+        )
+    }
+
+    @Test
     fun `should leave out parameters, generic parameters, locals and closure parameters`() {
         // Arrange
         val code = """
@@ -326,7 +380,10 @@ class SwiftFileTest {
 
         // Assert
         assertThat(file.declarations.map { it.name }).containsExactly("app")
-        assertThat(file.script?.map { it.segments }).containsExactly(listOf("app", "open"), listOf("Dice", "d20"))
+        assertThat(
+            file.script?.filterNot { it.isMember }?.map { it.segments }
+        ).containsExactly(listOf("app", "open"), listOf("Dice", "d20"))
+        assertThat(file.script?.filter { it.isMember }?.map { it.segments.single() }).containsExactly("open", "d20")
     }
 
     @Test

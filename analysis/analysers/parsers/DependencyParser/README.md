@@ -168,7 +168,8 @@ edges on common project layouts; every item below is a bug in DependaCharta that
 - A Swift name is resolved as the compiler does, through the modules of the run: the targets of each `Package.swift`,
   else one module named after the analysed folder and a test module for its `Tests` folders; the members and nested
   types of the enclosing types, the own module, then the imported modules. An extension in another file than its type
-  is an implementation part of the type, and top-level code a script leaf.
+  is an implementation part of the type, a member after a dot a use of each extension of a library type in scope that
+  adds it, and top-level code a script leaf.
 - A Delphi name is resolved as the compiler does, through the units of the run by their unit name: the members of its
   class and the class's project ancestors, the own unit, then the units of the `uses` clauses, the last listed first;
   free routines, constants, variables and the main code are leaves of their own.

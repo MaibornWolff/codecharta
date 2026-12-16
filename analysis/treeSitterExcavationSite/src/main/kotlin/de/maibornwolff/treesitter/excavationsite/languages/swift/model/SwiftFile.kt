@@ -41,6 +41,8 @@ data class SwiftDeclaration(
 
 /**
  * A name as written, `Creature` or the chain `DTO.Creature`, `Cellar.Speed`, `HitPoints.full`: its first segment is
- * looked up, the others are nested types or members. [usage] is inheritance for an entry of an inheritance clause.
+ * looked up, the others are nested types or members. [usage] is inheritance for an entry of an inheritance clause. A
+ * member use [isMember] is the one name written after a dot, `title.shouted()` or `.d20`, whose receiver is not looked up,
+ * written `self.glow` when the receiver is `self`.
  */
-data class SwiftUse(val segments: List<String>, val usage: TypeUsage = TypeUsage.USAGE)
+data class SwiftUse(val segments: List<String>, val usage: TypeUsage = TypeUsage.USAGE, val isMember: Boolean = false)

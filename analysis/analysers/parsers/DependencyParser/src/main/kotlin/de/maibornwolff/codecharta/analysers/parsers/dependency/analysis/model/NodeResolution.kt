@@ -23,8 +23,8 @@ fun Node.resolveTypes(project: ProjectNames, nameRules: NameRules = DefaultNameR
         .asSequence()
         .filter { it.resolvedPath != null }
         .filter { !languageDictionary.containsValue(it.resolvedPath) }
-        .filter { it.resolvedPath != pathWithName || isImplementationPart }
-        .map { Dependency(path = it.resolvedPath!!, type = it.usageSource, kinds = it.kinds) }
+        .filter { it.resolvedPath != pathWithName || isImplementationPart || it.files.isNotEmpty() }
+        .map { Dependency(path = it.resolvedPath!!, type = it.usageSource, kinds = it.kinds, files = it.files) }
         .toSet()
 
     val nodeDependencies = NodeDependencies(

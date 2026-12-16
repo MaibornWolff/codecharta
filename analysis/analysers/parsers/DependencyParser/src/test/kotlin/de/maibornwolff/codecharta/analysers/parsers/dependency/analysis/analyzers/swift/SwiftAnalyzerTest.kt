@@ -1,6 +1,7 @@
 package de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.analyzers.swift
 
 import de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.model.FileInfo
+import de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.model.FilePath
 import de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.model.NodeType
 import de.maibornwolff.codecharta.analysers.parsers.dependency.analysis.model.TypeOfUsage
 import de.maibornwolff.codecharta.analysers.parsers.dependency.input.SupportedLanguage
@@ -78,6 +79,45 @@ class SwiftAnalyzerTest {
         val creature = report.nodes.single { it.pathWithName.withDots() == "Cellar.Creature" }
         assertThat(creature.usedTypes.map { it.name }).containsExactlyInAnyOrder("Cellar.Speed", "Cellar.Lair")
         assertThat(creature.isImplementationPart).isFalse()
+    }
+
+    @Test
+    fun `should make a member an extension of a library type adds a use of that extension in its file`() {
+        // Arrange
+        val code = """
+            extension String { func shouted() -> String { uppercased() } }
+            struct Herald { let call = "centaur".shouted() }
+        """
+
+        // Act
+        val report = analyze("Cellar/Herald.swift", code)
+
+        // Assert
+        val herald = report.nodes.single { it.pathWithName.withDots() == "Cellar.Herald" }
+        assertThat(herald.usedTypes.map { it.name to it.files }).containsExactly(
+            "Cellar.String" to setOf(FilePath(listOf("Cellar", "Herald.swift")))
+        )
+    }
+
+    @Test
+    fun `should make a member of self that the project type around it declares no use of an extension of a library type`() {
+        // Arrange
+        val code = """
+            extension String { var glow: String { self } }
+            struct Lamp {
+                let glow = "amber"
+                func shine() -> String { self.glow }
+            }
+            struct Torch { func shine() -> String { "ember".glow } }
+        """
+
+        // Act
+        val report = analyze("Cellar/Lamp.swift", code)
+
+        // Assert
+        val usedTypes = report.nodes.associate { node -> node.pathWithName.withDots() to node.usedTypes.map { it.name } }
+        assertThat(usedTypes["Cellar.Lamp"]).isEmpty()
+        assertThat(usedTypes["Cellar.Torch"]).containsExactly("Cellar.String")
     }
 
     @Test

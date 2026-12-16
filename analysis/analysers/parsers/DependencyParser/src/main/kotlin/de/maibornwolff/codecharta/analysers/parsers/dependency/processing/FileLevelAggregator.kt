@@ -37,7 +37,7 @@ object FileLevelAggregator {
                 val targetId = dependency.withDots()
                 // A dependency whose declaration no analyzer produced (e.g. a node dropped as a Rust
                 // re-export carrier) has no file to point at, so there is no edge to draw.
-                val targetFiles = declaringFiles.filesFor(targetId, sourceFile, node.language, dependency.kinds)
+                val targetFiles = declaringFiles.filesFor(dependency, sourceFile, node.language)
                 targetFiles.filter { it != sourceFile }.forEach { targetFile ->
                     val endpoints = sourceFile to targetFile
                     weightByEndpoints.merge(endpoints, 1, Int::plus)

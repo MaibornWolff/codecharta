@@ -232,7 +232,8 @@ of the types around it, of their extensions and of their project superclasses an
 declaration of the own module, a `private` one only in its own file, then one of each imported module; `Module.Name`
 means the declaration of that module. A nested type is a leaf of its own, `DTO.Creature`. An extension in another file
 than its type is a leaf of that file that depends on the type, and an extension of a library type such as `String` is a
-leaf of its own; a member an extension adds, or any member called on a value, draws no edge, as the type of the value is
+leaf of its own. A member written after a dot is a use of every extension of a library type in scope that adds a member
+of that name, as SwiftUI modifiers are; any other member called on a value draws no edge, as the type of the value is
 not inferred. A conformance to a protocol is an `implementation`, attributes, property wrappers and macros count as
 uses, and top-level code, as in `main.swift`, is a leaf of its own. Xcode projects are not read.
 

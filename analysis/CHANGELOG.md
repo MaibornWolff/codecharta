@@ -15,7 +15,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/)
   own words in a Flutter app, and `dependencyparser` draws the dependencies between Dart files and packages, through
   imports, exports, parts and extensions.
 - **Swift dependencies**: `dependencyparser` draws the dependencies between Swift files, across the modules of each
-  `Package.swift`, with extensions in other files tied to the type they extend.
+  `Package.swift`, with extensions in other files tied to the type they extend and SwiftUI modifiers to the file that
+  adds them.
 
 ### Fixed 🐞
 

@@ -1,0 +1,3 @@
+# swift.md, decision 9: a member added in another module needs its import
+file Sources/Cellar/Scroll.swift -> Sources/Lore/String+Runes.swift
+leaf Sources/Cellar/Scroll.swift#Scroll -> Sources/Lore/String+Runes.swift#String

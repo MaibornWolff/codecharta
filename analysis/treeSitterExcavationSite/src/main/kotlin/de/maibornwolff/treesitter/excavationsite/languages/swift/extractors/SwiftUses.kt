@@ -7,8 +7,8 @@ import de.maibornwolff.treesitter.excavationsite.shared.domain.TypeUsage
 /**
  * Reads the names a declaration uses, each as the chain it is written as (`DTO.Creature`, `HitPoints.full`). A name
  * bound inside means that binding, so it is no use: a generic parameter, a parameter, a local of its block, a variable
- * of an `if let` up to its `else`, of a loop, a case or a catch in its branch. A member after a dot, also one written
- * without its type (`.flying`), is no use either.
+ * of an `if let` up to its `else`, of a loop, a case or a catch in its branch. A name after a dot, also one written
+ * without its type (`.flying`), is a member use of its own besides the chain it ends.
  */
 internal class SwiftUses private constructor(private var bound: Set<String>) {
     private val uses = LinkedHashSet<SwiftUse>()
@@ -28,7 +28,7 @@ internal class SwiftUses private constructor(private var bound: Set<String>) {
             }
             NAVIGATION_EXPRESSION -> collectNavigation(node)
             KEY_PATH_EXPRESSION -> addChain(listOfNotNull(node.children().firstOrNull { it.type == TYPE_IDENTIFIER }?.text))
-            PREFIX_EXPRESSION -> if (node.children().firstOrNull()?.type != DOT) collectChildren(node)
+            PREFIX_EXPRESSION -> if (node.children().firstOrNull()?.type == DOT) addImplicitMember(node) else collectChildren(node)
             MACRO_INVOCATION -> collectChildren(node)
             in PATTERNS -> node.children().forEach { if (it.type != SIMPLE_IDENTIFIER) collect(it) }
             in SCOPES -> collectInScope(node, SwiftBindings.ownScopeOf(node), node.children().toList())
@@ -72,7 +72,22 @@ internal class SwiftUses private constructor(private var bound: Set<String>) {
 
     private fun collectNavigation(node: SyntaxNode) {
         val chain = chainOf(node)
-        if (chain != null) addChain(chain) else node.children().firstOrNull()?.let { collect(it) }
+        if (chain != null) {
+            chain.drop(1).forEach { addMember(listOf(it)) }
+            addChain(chain)
+        } else {
+            val receiver = node.children().firstOrNull()
+            suffixNameOf(node)?.let { addMember(if (receiver?.type == SELF_EXPRESSION) listOf(SELF, it) else listOf(it)) }
+            receiver?.let { collect(it) }
+        }
+    }
+
+    private fun addImplicitMember(prefix: SyntaxNode) {
+        prefix.children().firstOrNull { it.type == SIMPLE_IDENTIFIER }?.let { addMember(listOf(it.text)) }
+    }
+
+    private fun addMember(segments: List<String>) {
+        uses.add(SwiftUse(segments, isMember = true))
     }
 
     private fun addType(userType: SyntaxNode, usage: TypeUsage) {
@@ -100,7 +115,9 @@ internal class SwiftUses private constructor(private var bound: Set<String>) {
         private const val ELSE_KEYWORD = "else"
         private const val DOT = "."
         private const val COLON = ":"
-        private val SELF_NAMES = setOf("self", "Self", "super", "_")
+        private const val SELF = "self"
+        private const val SELF_EXPRESSION = "self_expression"
+        private val SELF_NAMES = setOf(SELF, "Self", "super", "_")
         private val NO_USES = setOf(
             "comment",
             "multiline_comment",
@@ -110,7 +127,7 @@ internal class SwiftUses private constructor(private var bound: Set<String>) {
             "value_argument_label",
             "value_binding_pattern",
             "identifier",
-            "self_expression",
+            SELF_EXPRESSION,
             "super_expression",
             "external_macro_definition",
             "import_declaration"
@@ -132,14 +149,18 @@ internal class SwiftUses private constructor(private var bound: Set<String>) {
             SIMPLE_IDENTIFIER -> listOf(node.text)
             KEY_PATH_EXPRESSION -> node.children().firstOrNull { it.type == TYPE_IDENTIFIER }?.let { listOf(it.text) }
             NAVIGATION_EXPRESSION -> {
-                val suffix = node.children().firstOrNull { it.type == NAVIGATION_SUFFIX }?.children()?.lastOrNull {
-                    it.type ==
-                        SIMPLE_IDENTIFIER
-                }
+                val suffix = suffixNameOf(node)
                 val target = node.children().firstOrNull()
-                if (suffix == null || target == null) null else chainOf(target)?.plus(suffix.text)
+                if (suffix == null || target == null) null else chainOf(target)?.plus(suffix)
             }
             else -> null
         }
+
+        private fun suffixNameOf(navigation: SyntaxNode): String? = navigation
+            .children()
+            .firstOrNull { it.type == NAVIGATION_SUFFIX }
+            ?.children()
+            ?.lastOrNull { it.type == SIMPLE_IDENTIFIER }
+            ?.text
     }
 }
