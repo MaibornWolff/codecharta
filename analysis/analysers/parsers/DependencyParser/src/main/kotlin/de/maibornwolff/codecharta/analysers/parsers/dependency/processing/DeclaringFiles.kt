@@ -46,7 +46,11 @@ internal class DeclaringFiles private constructor(
             val filesByLogicalPath = LinkedHashMap<String, MutableList<DeclaringFile>>()
             resolvedNodes.forEach { node ->
                 val files = filesByLogicalPath.getOrPut(node.pathWithName.withDots()) { mutableListOf() }
-                val declaringFile = DeclaringFile(DeclaringCopy(FilePath.of(node), node.isFileScoped, node.kind), node.language.nameScope)
+                val declaringFile =
+                    DeclaringFile(
+                        DeclaringCopy(FilePath.ofPhysicalPath(node.physicalPath), node.isFileScoped, node.kind),
+                        node.language.nameScope
+                    )
                 if (declaringFile !in files) files.add(declaringFile)
             }
             return DeclaringFiles(filesByLogicalPath, analysisRoot)

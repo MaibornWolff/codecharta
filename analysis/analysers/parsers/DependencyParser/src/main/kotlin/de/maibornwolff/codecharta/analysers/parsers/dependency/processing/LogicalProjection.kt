@@ -31,7 +31,7 @@ internal class LogicalProjection(
     // A name is the key unless two declarations of one file share it. Those fall back to their logical
     // path, which no name can equal: a name has its dots escaped.
     private fun uniqueKeysPerFile(): Map<Pair<FilePath, String>, String> = resolvedNodes
-        .groupBy { FilePath.of(it) }
+        .groupBy { FilePath.ofPhysicalPath(it.physicalPath) }
         .flatMap { (filePath, nodesOfFile) ->
             nodesOfFile
                 .groupBy({ it.name() }, { it.pathWithName.withDots() })
@@ -48,7 +48,7 @@ internal class LogicalProjection(
         .map { node ->
             val logicalPath = node.pathWithName.withDots()
             Declaration(
-                address = addressOf(FilePath.of(node), logicalPath),
+                address = addressOf(FilePath.ofPhysicalPath(node.physicalPath), logicalPath),
                 name = node.name(),
                 kind = node.nodeType.name.lowercase(),
                 language = node.language.lensName,
@@ -59,7 +59,7 @@ internal class LogicalProjection(
 
     private fun namespaceOf(node: Node): String? {
         if (namespaceTree == null || !node.language.declaresPackages) return null
-        val filePath = FilePath.of(node)
+        val filePath = FilePath.ofPhysicalPath(node.physicalPath)
         val packageParts =
             node.pathWithName.withoutName().dropTrailingWhile { enclosingDeclaration -> isDeclaredIn(filePath, enclosingDeclaration) }
         if (packageParts == filePath.escapedPath.parts) return null
@@ -87,7 +87,7 @@ internal class LogicalProjection(
         val sourcePath = node.pathWithName.withDots()
         val targetPath = dependency.withDots()
         if (targetPath == sourcePath && !node.isImplementationPart) return emptyList()
-        val sourceFile = FilePath.of(node)
+        val sourceFile = FilePath.ofPhysicalPath(node.physicalPath)
         val targetFiles = declaringFiles.filesFor(targetPath, sourceFile, node.language, dependency.kinds)
         return targetFiles.filterNot { targetPath == sourcePath && it == sourceFile }.map { targetFile ->
             val isCyclic = cycles.isCyclic(DeclarationKey(sourceFile, sourcePath), DeclarationKey(targetFile, targetPath))

@@ -40,7 +40,7 @@ object ProcessingPipeline {
             return LogicalProjection(resolvedNodes, cycles, namespaceTree = null, declaringFiles).addTo(physical)
         }
 
-        val filePaths = resolvedNodes.map { FilePath.of(it) }.distinct()
+        val filePaths = resolvedNodes.map { FilePath.ofPhysicalPath(it.physicalPath) }.distinct()
         val physical = levelizeFileTree(aggregatedEdges, filePaths)
         return LogicalProjection(
             resolvedNodes,

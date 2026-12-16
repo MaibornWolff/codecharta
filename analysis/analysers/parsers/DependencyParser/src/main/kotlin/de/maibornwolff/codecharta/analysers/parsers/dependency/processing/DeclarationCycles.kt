@@ -10,7 +10,7 @@ import de.maibornwolff.codecharta.util.Logger
 /** A declaration as the cycle search tells it apart: the file that declares it and its logical path. */
 internal data class DeclarationKey(val file: FilePath, val logicalPath: String) {
     companion object {
-        fun of(node: Node) = DeclarationKey(FilePath.of(node), node.pathWithName.withDots())
+        fun of(node: Node) = DeclarationKey(FilePath.ofPhysicalPath(node.physicalPath), node.pathWithName.withDots())
     }
 }
 
