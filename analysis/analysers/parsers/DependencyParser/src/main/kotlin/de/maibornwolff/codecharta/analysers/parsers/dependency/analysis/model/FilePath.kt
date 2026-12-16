@@ -13,6 +13,6 @@ data class FilePath(val segments: List<String>) {
     companion object {
         private const val CURRENT_DIRECTORY = "."
 
-        fun of(node: Node): FilePath = FilePath(splitNameToParts(node.physicalPath).filter { it != CURRENT_DIRECTORY })
+        fun ofPhysicalPath(physicalPath: String): FilePath = FilePath(splitNameToParts(physicalPath).filter { it != CURRENT_DIRECTORY })
     }
 }
