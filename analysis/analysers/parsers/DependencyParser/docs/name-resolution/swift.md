@@ -15,7 +15,8 @@ reaches into another module. The module therefore decides what a name means (dec
    `Plugins/<name>` for a plugin. Its module name is the target name with each character that cannot stand in an
    identifier written `_`, as SwiftPM does.
 2. A file belongs to the target whose folder holds it, of the package nearest above it. A file no target holds belongs
-   to the module named after the analysis root folder.
+   to the module named after the analysis root folder, or below a `Tests` folder to its test module `<root>Tests`, which
+   sees the root module as if it imported it and which no module sees (decision 1).
 3. `Package.swift` itself is a manifest compiled on its own: it declares nothing and draws no edge (decision 5).
 
 Swift names are not checked against the `dependencies:` of a target: `import M` means the project module `M` whether or
@@ -119,6 +120,7 @@ Each rule is tested by a probe under `sample-projects/regression/swift/`.
 | Modules 1: the module name is the target name with `-` written `_` | `spec-module-name` | ok |
 | Modules 1, tests: a test target in `Tests/<name>` imports the tested module | `spec-test-target` | ok |
 | Modules 2: without a `Package.swift` all files are one module | `spec-no-package` | ok |
+| Modules 2, decision 1: without a target, test code is a module that sees the root module and that it does not see | `spec-tests-without-package` | ok |
 | Modules 2: another module's declaration is not visible without an import | `spec-module-boundary` | ok |
 | Modules 3, decision 5: `Package.swift` declares nothing and draws no edge | `spec-manifest` | ok |
 | Declarations, decision 4: a top-level function and variable | `spec-top-level-function` | ok |
@@ -164,7 +166,8 @@ Each rule is tested by a probe under `sample-projects/regression/swift/`.
   draws no edge, and a member written without a type (`.flying`) neither.
 - A member that a library supertype declares (`NSObject.description`) is not known, so the same name of a project
   top-level declaration means that declaration (rule 2 of a simple name finds no member).
-- Xcode projects are not read: without a `Package.swift`, all files of the analysis root form one module.
+- Xcode projects are not read: without a `Package.swift`, all files of the analysis root form one module, the files
+  below a `Tests` folder its test module.
 - `sources:` and `exclude:` of a target are not read; a file below a target's folder belongs to it.
 - Overloads of one function name in several files of a module: each file declares a copy, and the copy rule picks one.
 - Objective-C seen from Swift and the other way round (bridging headers, `@objc` names) is not resolved.
@@ -176,7 +179,9 @@ Each rule is tested by a probe under `sample-projects/regression/swift/`.
 ## Decisions
 
 1. A module is a target of a `Package.swift`; a file no target holds belongs to one module named after the analysis
-   root. Xcode projects are not read (Christian, 2026-12-15).
+   root. Xcode projects are not read (Christian, 2026-12-15). Test code no target holds is a module of its own that
+   sees that module and that no module sees, as an Xcode test target is: a stub a test declares in place of a library
+   type never stands for that type in the tested code (Christian, 2026-12-16).
 2. An extension in another file than its type is an implementation part, as a Rust `impl` (rust.md decision 3): it uses
    the type, a use of the type means the declaration only, and a member an extension adds draws no edge when called
    (Christian, 2026-12-15, over a use of the type meaning every part as a C# partial class, and over matching extension

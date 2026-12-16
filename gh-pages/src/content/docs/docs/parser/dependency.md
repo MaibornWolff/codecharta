@@ -226,15 +226,15 @@ draws its edges.
 
 Swift resolves a name as the compiler does, through the modules of the analysed folder. A module is a target of a
 `Package.swift`, in the folder its `path:` names or in `Sources/<name>` (`Tests/<name>` for a test target); without a
-`Package.swift`, all files form one module. A name means a local, a parameter or a generic parameter first, then a
-member or nested type of the type it is written in, of the types around it, of their extensions and of their project
-superclasses and protocols, then a top-level declaration of the own module, a `private` one only in its own file, then
-one of each imported module; `Module.Name` means the declaration of that module. A nested type is a leaf of its own,
-`DTO.Creature`. An extension in another file than its type is a leaf of that file that depends on the type, and an
-extension of a library type such as `String` is a leaf of its own; a member an extension adds, or any member called on
-a value, draws no edge, as the type of the value is not inferred. A conformance to a protocol is an `implementation`,
-attributes, property wrappers and macros count as uses, and top-level code, as in `main.swift`, is a leaf of its own.
-Xcode projects are not read.
+`Package.swift`, all files form one module, and the files below a `Tests` folder a test module the others do not see. A
+name means a local, a parameter or a generic parameter first, then a member or nested type of the type it is written in,
+of the types around it, of their extensions and of their project superclasses and protocols, then a top-level
+declaration of the own module, a `private` one only in its own file, then one of each imported module; `Module.Name`
+means the declaration of that module. A nested type is a leaf of its own, `DTO.Creature`. An extension in another file
+than its type is a leaf of that file that depends on the type, and an extension of a library type such as `String` is a
+leaf of its own; a member an extension adds, or any member called on a value, draws no edge, as the type of the value is
+not inferred. A conformance to a protocol is an `implementation`, attributes, property wrappers and macros count as
+uses, and top-level code, as in `main.swift`, is a leaf of its own. Xcode projects are not read.
 
 Delphi resolves a name as the compiler does, through the units of the analysed folder by their unit name, wherever the
 file lies. A name means a local declaration, a parameter or `Result` first, then a member of its class, of the class's
