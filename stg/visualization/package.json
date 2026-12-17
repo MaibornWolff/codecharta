@@ -109,7 +109,7 @@
     "@angular/cli": "^22.2.5",
     "@angular/compiler": "^22.2.3",
     "@angular/compiler-cli": "^22.2.3",
-    "@cyclonedx/cyclonedx-npm": "^6.0.1",
+    "@cyclonedx/cyclonedx-npm": "^7.0.1",
     "@electron/get": "^5.1.0",
     "@electron/packager": "^20.3.0",
     "@playwright/test": "^1.59.1",
