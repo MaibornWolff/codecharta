@@ -1,6 +1,6 @@
 import Ajv, { ErrorObject } from "ajv"
 import packageJson from "../../../../../../../package.json"
-import { CcJson2, FileNode } from "../../../../../model/ccjson2.model"
+import { CcJson2, FileNode, PLUGIN_LENS_PREFIX, PluginLensWire } from "../../../../../model/ccjson2.model"
 import { ExportCCFile } from "../../../../../model/codeCharta.api.model"
 import { CodeMapNode } from "../../../../../model/codeCharta.model"
 import ccJson2Schema from "../../../../../util/ccJson2Schema.json"
@@ -65,7 +65,11 @@ function collectUnresolvedNodeIdWarnings(file: CcJson2): string[] {
     }
     const nodeIds = new Set<string>()
     collectFileNodeIds(root, nodeIds)
-    return [...collectUnresolvedEdgeWarnings(file, nodeIds), ...collectUnresolvedDomainWordsWarnings(file, nodeIds)]
+    return [
+        ...collectUnresolvedEdgeWarnings(file, nodeIds),
+        ...collectUnresolvedDomainWordsWarnings(file, nodeIds),
+        ...collectUnresolvedPluginLensWarnings(file, nodeIds)
+    ]
 }
 
 function collectUnresolvedEdgeWarnings(file: CcJson2, nodeIds: Set<string>): string[] {
@@ -83,6 +87,21 @@ function collectUnresolvedDomainWordsWarnings(file: CcJson2, nodeIds: Set<string
     for (const nodeId of Object.keys(file.lenses.domain?.nodes ?? {})) {
         if (!nodeIds.has(nodeId)) {
             warnings.push(`${ERROR_MESSAGES.unresolvedDomainWordsNodeId} ${nodeId}`)
+        }
+    }
+    return warnings
+}
+
+function collectUnresolvedPluginLensWarnings(file: CcJson2, nodeIds: Set<string>): string[] {
+    const warnings: string[] = []
+    for (const [lensName, lens] of Object.entries(file.lenses)) {
+        if (!lensName.startsWith(PLUGIN_LENS_PREFIX)) {
+            continue
+        }
+        for (const nodeId of Object.keys((lens as PluginLensWire).nodes ?? {})) {
+            if (!nodeIds.has(nodeId)) {
+                warnings.push(`${ERROR_MESSAGES.unresolvedPluginLensNodeId} ${lensName}: ${nodeId}`)
+            }
         }
     }
     return warnings

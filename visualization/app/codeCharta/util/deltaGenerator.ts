@@ -154,7 +154,8 @@ export class DeltaGenerator {
                     domainWords: {},
                     dependencyLevels: {},
                     dependencyDeclarations: {},
-                    clusterings: {}
+                    clusterings: {},
+                    pluginLenses: {}
                 }
             }
         }

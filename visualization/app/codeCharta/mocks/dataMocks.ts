@@ -86,7 +86,8 @@ export const DEFAULT_SETTINGS = {
         domainWords: {},
         dependencyLevels: {},
         dependencyDeclarations: {},
-        clusterings: {}
+        clusterings: {},
+        pluginLenses: {}
     }
 }
 export const DEFAULT_CC_FILE_MOCK: CCFile = {
@@ -1085,7 +1086,8 @@ export const FIXED_FOLDERS_NESTED_MIXED_WITH_DYNAMIC_ONES_MAP_FILE: CCFile = {
             domainWords: {},
             dependencyLevels: {},
             dependencyDeclarations: {},
-            clusterings: {}
+            clusterings: {},
+            pluginLenses: {}
         }
     }
 }
@@ -1191,7 +1193,8 @@ export const FIXED_FOLDERS_NESTED_MIXED_WITH_A_FILE_MAP_FILE: CCFile = {
             domainWords: {},
             dependencyLevels: {},
             dependencyDeclarations: {},
-            clusterings: {}
+            clusterings: {},
+            pluginLenses: {}
         }
     }
 }

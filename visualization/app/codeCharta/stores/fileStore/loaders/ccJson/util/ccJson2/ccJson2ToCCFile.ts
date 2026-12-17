@@ -22,6 +22,7 @@ import {
     Edge,
     KeyValuePair
 } from "../../../../../../model/codeCharta.model"
+import { mapPluginLenses } from "./pluginLenses"
 
 export function mapCcJson2ToCCFile(file: CcJson2WithCarryover, nameDataPair: NameDataPair): CCFile {
     const attributesByNodeId = file.lenses.metrics?.attributes ?? {}
@@ -46,6 +47,7 @@ export function mapCcJson2ToCCFile(file: CcJson2WithCarryover, nameDataPair: Nam
                 dependencyLevels: mapDependencyLevels(file, idToPath),
                 dependencyDeclarations: mapDependencyDeclarations(file, idToPath),
                 clusterings: mapClusterings(file, idToPath),
+                pluginLenses: mapPluginLenses(file, idToPath),
                 // 2.0 files carry neither; both are populated only when a 1.x file is normalized.
                 blacklist: file.blacklist ?? [],
                 markedPackages: file.markedPackages ?? []

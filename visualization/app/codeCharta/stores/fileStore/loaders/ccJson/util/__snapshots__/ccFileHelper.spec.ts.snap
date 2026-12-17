@@ -66,6 +66,7 @@ exports[`ccFileHelper getCCFile should build a CCFile 1`] = `
       "domainWords": {},
       "edges": [],
       "markedPackages": [],
+      "pluginLenses": {},
     },
   },
 }
