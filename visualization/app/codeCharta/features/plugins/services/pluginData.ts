@@ -84,7 +84,13 @@ function toPluginNode(node: CodeMapNode, pathOf: PathOf): PluginNode {
 }
 
 function toPluginEdge(edge: Edge, pathOf: PathOf): PluginEdge {
-    return { fromPath: pathOf(edge.fromNodeName), toPath: pathOf(edge.toNodeName), attributes: { ...edge.attributes } }
+    return {
+        fromPath: pathOf(edge.fromNodeName),
+        toPath: pathOf(edge.toNodeName),
+        attributes: { ...edge.attributes },
+        isCyclic: edge.isCyclic ?? false,
+        isPointingUpwards: edge.isPointingUpwards ?? false
+    }
 }
 
 function toPluginClustering(clustering: ClusteringData, pathOf: PathOf): PluginClustering {

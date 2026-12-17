@@ -90,6 +90,9 @@ export interface PluginEdge {
     fromPath: string
     toPath: string
     attributes: Record<string, number>
+    /** As the producer of the map wrote them: the edge lies on a dependency cycle, or points from a deeper to a higher layer. */
+    isCyclic: boolean
+    isPointingUpwards: boolean
 }
 
 export interface PluginAttributeDescriptor {
