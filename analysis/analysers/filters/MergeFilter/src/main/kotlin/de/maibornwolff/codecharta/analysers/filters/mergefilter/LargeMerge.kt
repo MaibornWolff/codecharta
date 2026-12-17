@@ -42,7 +42,8 @@ class LargeMerge {
                     .underNamespace(prefix)
                     .rekeyed(project.rootNode, movedRoot, remapping),
                 domain = lenses.domain?.rekeyed(project.rootNode, movedRoot, remapping),
-                clusters = lenses.clusters.rekeyed(project.rootNode, movedRoot, remapping)
+                clusters = lenses.clusters.rekeyed(project.rootNode, movedRoot, remapping),
+                pluginLenses = lenses.pluginLenses.mapValues { (_, lens) -> lens.rekeyed(project.rootNode, movedRoot, remapping) }
             )
         }
 

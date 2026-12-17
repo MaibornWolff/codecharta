@@ -18,6 +18,7 @@ import de.maibornwolff.codecharta.model.LensSet
 import de.maibornwolff.codecharta.model.Node
 import de.maibornwolff.codecharta.model.NodeId
 import de.maibornwolff.codecharta.model.NodeType
+import de.maibornwolff.codecharta.model.PluginLens
 import de.maibornwolff.codecharta.model.Project
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -176,6 +177,22 @@ class LargeMergeTest {
             .members
             .single()
         assertEquals(ClusterMember(NodeId.fromSegments(listOf("alpha", "file.kt")), 0.5), member)
+    }
+
+    @Test
+    fun `should re-key the plugin lens entries onto the wrapped file and keep its data`() {
+        // Arrange
+        val entry = JsonParser.parseString("""{"isTest":true}""")
+        val data = JsonParser.parseString("""{"commits":[]}""")
+        val fileId = NodeId.fromSegments(listOf("file.kt"), NodeType.File)
+        val project = rootProject(lenses = LensSet(pluginLenses = mapOf("report" to PluginLens(1, mapOf(fileId to entry), data))))
+
+        // Act
+        val wrapped = LargeMerge.wrapProjectInFolder(project, "alpha")
+
+        // Assert
+        val wrappedFileId = NodeId.fromSegments(listOf("alpha", "file.kt"), NodeType.File)
+        assertEquals(PluginLens(1, mapOf(wrappedFileId to entry), data), wrapped.lenses.pluginLenses["report"])
     }
 
     @Test
