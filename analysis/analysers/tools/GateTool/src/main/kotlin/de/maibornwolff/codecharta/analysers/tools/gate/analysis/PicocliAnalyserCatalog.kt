@@ -3,6 +3,7 @@ package de.maibornwolff.codecharta.analysers.tools.gate.analysis
 import de.maibornwolff.codecharta.analysers.analyserinterface.AnalyserInterface
 import de.maibornwolff.codecharta.analysers.tools.gate.config.AnalyserCatalog
 import picocli.CommandLine
+import java.util.regex.Pattern
 import java.util.regex.PatternSyntaxException
 
 class PicocliAnalyserCatalog(private val createAnalysers: () -> List<AnalyserInterface>) : AnalyserCatalog {
@@ -36,7 +37,7 @@ class PicocliAnalyserCatalog(private val createAnalysers: () -> List<AnalyserInt
         .firstNotNullOfOrNull { argument ->
             val (option, value) = argument.split("=", limit = 2)
             try {
-                Regex(value)
+                Pattern.compile(value)
                 null
             } catch (exception: PatternSyntaxException) {
                 "$option takes regular expressions, and '$value' is none: ${exception.description}"

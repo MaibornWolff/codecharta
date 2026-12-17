@@ -83,10 +83,7 @@ class CcshTest {
             throw IllegalArgumentException("There must be the same amount of args as analysers!")
         }
 
-        val analysersAndArgs = mutableMapOf<String, List<String>>()
-        selectedAnalysers.zip(analyserArgs) { currentAnalyserName, currentAnalyserArgs ->
-            analysersAndArgs.put(currentAnalyserName, currentAnalyserArgs)
-        }
+        val analysersAndArgs = selectedAnalysers.zip(analyserArgs).toMap()
 
         mockkObject(InteractiveAnalyserSuggestion)
         every {
