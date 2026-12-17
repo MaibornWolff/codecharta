@@ -19,6 +19,7 @@ import de.maibornwolff.codecharta.model.LensSet
 import de.maibornwolff.codecharta.model.Node
 import de.maibornwolff.codecharta.model.NodeId
 import de.maibornwolff.codecharta.model.NodeType
+import de.maibornwolff.codecharta.model.PluginLens
 import de.maibornwolff.codecharta.model.Project
 import de.maibornwolff.codecharta.serialization.ProjectDeserializer
 import de.maibornwolff.codecharta.serialization.ProjectSerializer
@@ -465,6 +466,80 @@ class ProjectMergerTest {
 
         // Assert
         assertEquals(domain, merged.lenses.domain)
+    }
+
+    @Test
+    fun `should unite the plugin lenses of inputs that describe different files`() {
+        // Arrange
+        val tree = listOf(Node("root", NodeType.Folder, children = setOf(Node("a.kt", NodeType.File), Node("b.kt", NodeType.File))))
+        val idOfA = NodeId.fromSegments(listOf("a.kt"))
+        val idOfB = NodeId.fromSegments(listOf("b.kt"))
+        val entry = JsonParser.parseString("""{"isTest":true}""")
+        val data = JsonParser.parseString("""{"commits":[]}""")
+        val projectA = Project("a", tree, "2.0", LensSet(pluginLenses = mapOf("report" to PluginLens(1, mapOf(idOfA to entry), data))))
+        val projectB = Project("b", tree, "2.0", LensSet(pluginLenses = mapOf("report" to PluginLens(1, mapOf(idOfB to entry)))))
+
+        // Act
+        val merged = ProjectMerger(listOf(projectA, projectB), nodeMergerStrategy).merge()
+
+        // Assert
+        assertEquals(PluginLens(1, mapOf(idOfA to entry, idOfB to entry), data), merged.lenses.pluginLenses["report"])
+    }
+
+    @Test
+    fun `should refuse to merge plugin lenses that describe one file differently and name the plugin and the file`() {
+        // Arrange
+        val tree = listOf(Node("root", NodeType.Folder, children = setOf(Node("a.kt", NodeType.File))))
+        val idOfA = NodeId.fromSegments(listOf("a.kt"))
+        val projectA = Project(
+            "a",
+            tree,
+            "2.0",
+            LensSet(
+                pluginLenses = mapOf(
+                    "report" to PluginLens(1, mapOf(idOfA to JsonParser.parseString("1")))
+                )
+            )
+        )
+        val projectB = Project(
+            "b",
+            tree,
+            "2.0",
+            LensSet(
+                pluginLenses = mapOf(
+                    "report" to PluginLens(1, mapOf(idOfA to JsonParser.parseString("2")))
+                )
+            )
+        )
+
+        // Act
+        val thrown = assertFailsWith(MergeException::class) { ProjectMerger(listOf(projectA, projectB), nodeMergerStrategy).merge() }
+
+        // Assert
+        assertTrue(thrown.message!!.contains("plugin:report"))
+        assertTrue(thrown.message!!.contains(idOfA))
+    }
+
+    @Test
+    fun `should drop the plugin lens entries whose file left the merged tree`() {
+        // Arrange: the leaf strategy keeps only the files of the first input.
+        val idOfKept = NodeId.fromSegments(listOf("kept.kt"))
+        val idOfGone = NodeId.fromSegments(listOf("gone.kt"))
+        val entry = JsonParser.parseString("{}")
+        val reference = Project("a", listOf(Node("root", NodeType.Folder, children = setOf(Node("kept.kt", NodeType.File)))), "2.0")
+        val other =
+            Project(
+                "b",
+                listOf(Node("root", NodeType.Folder, children = setOf(Node("kept.kt", NodeType.File), Node("gone.kt", NodeType.File)))),
+                "2.0",
+                LensSet(pluginLenses = mapOf("report" to PluginLens(1, mapOf(idOfKept to entry, idOfGone to entry))))
+            )
+
+        // Act
+        val merged = ProjectMerger(listOf(reference, other), MergeResolverStrategy.leaf(false)).merge()
+
+        // Assert
+        assertEquals(mapOf(idOfKept to entry), merged.lenses.pluginLenses["report"]!!.nodes)
     }
 
     private fun compareProjectStrings(project: Project, equalProject: Project, except: List<String> = listOf()): Boolean {

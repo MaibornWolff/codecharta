@@ -4,12 +4,15 @@ import com.google.gson.JsonElement
 import de.maibornwolff.codecharta.model.BlacklistItem
 import de.maibornwolff.codecharta.model.ClustersLens
 import de.maibornwolff.codecharta.model.DomainLens
+import de.maibornwolff.codecharta.model.LensMergeException
 import de.maibornwolff.codecharta.model.LensSet
 import de.maibornwolff.codecharta.model.MutableNode
+import de.maibornwolff.codecharta.model.PluginLens
 import de.maibornwolff.codecharta.model.Project
 import de.maibornwolff.codecharta.model.ProjectBuilder
 import de.maibornwolff.codecharta.model.carriesData
 import de.maibornwolff.codecharta.model.nodeIdsOf
+import de.maibornwolff.codecharta.util.Logger
 
 class ProjectMerger(private val projects: List<Project>, private val nodeMerger: NodeMergerStrategy) {
     fun merge(): Project = when {
@@ -31,9 +34,35 @@ class ProjectMerger(private val projects: List<Project>, private val nodeMerger:
                 dependency = mergedDependencyLens,
                 domain = mergedDomainLens,
                 clusters = resolvedClustersLens,
-                opaqueLenses = mergedOpaqueLenses
+                opaqueLenses = mergedOpaqueLenses,
+                pluginLenses = resolvedPluginLenses
             )
         )
+
+    private val resolvedPluginLenses: Map<String, PluginLens>
+        get() = mergedPluginLenses.mapValues { (pluginId, lens) ->
+            if (lens.nodes.isEmpty()) return@mapValues lens
+            val resolved = lens.keepingNodesOf(mergedNodeIds)
+            val droppedCount = lens.nodes.size - resolved.nodes.size
+            if (droppedCount > 0) {
+                Logger.warn { "Dropping $droppedCount '${PluginLens.keyOf(pluginId)}' entries whose node is not in the merged map." }
+            }
+            resolved
+        }
+
+    private val mergedPluginLenses: Map<String, PluginLens> by lazy {
+        val merged = LinkedHashMap<String, PluginLens>()
+        projects.flatMap { it.lenses.pluginLenses.entries }.forEach { (pluginId, lens) ->
+            merged[pluginId] = merged[pluginId]?.let { mergePluginLens(it, lens, pluginId) } ?: lens
+        }
+        merged
+    }
+
+    private fun mergePluginLens(existing: PluginLens, incoming: PluginLens, pluginId: String): PluginLens = try {
+        existing.merge(incoming, pluginId)
+    } catch (e: LensMergeException) {
+        throw MergeException(e.message.orEmpty())
+    }
 
     private val resolvedClustersLens: ClustersLens
         get() = if (mergedClustersLens.carriesData) mergedClustersLens.droppingUnresolvedMembers(mergedNodeIds) else mergedClustersLens
