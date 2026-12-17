@@ -1,6 +1,6 @@
 import { Injectable } from "@angular/core"
 import { combineLatest, distinctUntilChanged, map, Observable, of, switchMap, timer } from "rxjs"
-import { ViewId } from "../../../routing/routePaths"
+import { BuiltInViewId, isPluginViewId, ViewId } from "../../../routing/routePaths"
 import { ViewReadinessStore } from "../../../routing/viewReadiness.store"
 import { ViewSwitchProgressStore } from "../../../routing/viewSwitchProgress.store"
 import { FileStoreReadWindow } from "../../../stores/fileStore/fileStore.facade"
@@ -9,7 +9,7 @@ import { isPendingSave$ } from "../../../util/busy/isPendingSave"
 import { loadPhase$ } from "../../../util/busy/loadPhase"
 import { isPendingHeavyDispatch$ } from "../../../util/dispatchAfterPaint"
 
-const DRAWING_PHASE_OF_VIEW: Record<ViewId, string> = {
+const DRAWING_PHASE_OF_VIEW: Record<BuiltInViewId, string> = {
     metrics: "Drawing the map",
     domain: "Drawing the word cloud",
     dependencies: "Drawing the dependency graph"
@@ -73,7 +73,7 @@ export class LoadingFileProgressSpinnerService {
         if (isSavePending) {
             return SAVING_SESSION_PHASE
         }
-        return drawnView === null ? null : DRAWING_PHASE_OF_VIEW[drawnView]
+        return drawnView === null || isPluginViewId(drawnView) ? null : DRAWING_PHASE_OF_VIEW[drawnView]
     }
 }
 

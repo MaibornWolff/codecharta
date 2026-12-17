@@ -1,0 +1,12 @@
+@if (problem(); as problem) {
+    <div role="alert" class="alert alert-error m-4" data-testid="plugin-view-problem">{{ problem }}</div>
+}
+@if (runningView()) {
+    <div #mountPoint class="min-h-full" data-testid="plugin-view-mount"></div>
+} @else if (isLoaded()) {
+    <div class="m-8 text-base-content/70" data-testid="plugin-view-missing">
+        This view belongs to the plugin {{ pluginId }}, which is not installed or is turned off. Open Plugins in the nav bar to add it.
+    </div>
+} @else {
+    <div class="m-8 text-base-content/70" data-testid="plugin-view-loading">Starting plugins…</div>
+}

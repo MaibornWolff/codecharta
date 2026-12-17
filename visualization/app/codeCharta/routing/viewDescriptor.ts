@@ -1,3 +1,4 @@
+import { Signal } from "@angular/core"
 import { ViewId } from "./routePaths"
 
 interface ViewJumpTarget {
@@ -11,7 +12,10 @@ export interface ViewDescriptor {
     tabLabel: string
     tabTitle: string
     modeGroupLabel: string
-    jumpTarget: ViewJumpTarget
+    /** Offered in the node context menu when present. */
+    jumpTarget?: ViewJumpTarget
+    /** A built-in view's availability is answered by the components that know its data. */
+    isAvailable?: Signal<boolean>
 }
 
 export const BUILT_IN_VIEWS: readonly ViewDescriptor[] = [

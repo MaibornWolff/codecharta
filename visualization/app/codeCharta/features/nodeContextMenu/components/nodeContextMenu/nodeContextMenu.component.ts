@@ -3,6 +3,7 @@ import { toSignal } from "@angular/core/rxjs-interop"
 import { CodeMapNode, NodeType } from "../../../../model/codeCharta.model"
 import { ActiveViewStore } from "../../../../routing/activeView.store"
 import { ViewId } from "../../../../routing/routePaths"
+import { ViewDescriptor } from "../../../../routing/viewDescriptor"
 import { ViewRegistryStore } from "../../../../routing/viewRegistry.store"
 import { SharedViewReadWindow } from "../../../../stores/sharedView/sharedView.read.facade"
 import { CopyToClipboardService } from "../../../../util/copyToClipboard.service"
@@ -72,7 +73,7 @@ export class NodeContextMenuComponent {
             ? []
             : this.viewRegistryStore
                   .views()
-                  .filter(view => view.id !== this.activeView() && this.canShowMenuNodeIn(view.id))
+                  .filter(view => view.jumpTarget && view.id !== this.activeView() && this.canShowMenuNodeIn(view))
                   .map(view => ({ view: view.id, ...view.jumpTarget }))
     })
 
@@ -230,8 +231,11 @@ export class NodeContextMenuComponent {
         this.writeStore.closeMenu()
     }
 
-    private canShowMenuNodeIn(view: ViewId): boolean {
-        switch (view) {
+    private canShowMenuNodeIn(view: ViewDescriptor): boolean {
+        if (view.isAvailable) {
+            return view.isAvailable()
+        }
+        switch (view.id) {
             case "domain":
                 return this.isMenuNodeInDomainLens()
             case "dependencies":

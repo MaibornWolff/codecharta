@@ -12,7 +12,9 @@ import { flattenPredicateSelector } from "../../../../renderer/renderModel/rende
 import { rightClickedCodeMapNodeSelector } from "../../../../renderer/renderModel/rightClickedCodeMapNode.selector"
 import { ActiveViewStore } from "../../../../routing/activeView.store"
 import { routeLinks, ViewId } from "../../../../routing/routePaths"
+import { ViewDescriptor } from "../../../../routing/viewDescriptor"
 import { ViewHandoffStore } from "../../../../routing/viewHandoff.store"
+import { ViewRegistryStore } from "../../../../routing/viewRegistry.store"
 import { isDeltaStateSelector } from "../../../../stores/fileStore/fileStore.facade"
 import { isRadialLayoutSelector } from "../../../../stores/mapState/mapState.read.facade"
 import { currentFocusedNodePathSelector, keptHighlightPathsSelector } from "../../../../stores/sharedView/sharedView.read.facade"
@@ -313,6 +315,35 @@ describe("nodeContextMenu component", () => {
         expect(offeredJumps).toEqual(["Show in Domain", "Show in Dependencies"])
         expect(TestBed.inject(ViewHandoffStore).takeNodeFor("dependencies")).toBe("/root/src/RatingBean.java")
         expect(navigateByUrl).toHaveBeenCalledWith(routeLinks.dependencies)
+    })
+
+    it("should offer the jump to a plugin view only while it is available and asks for one", async () => {
+        // Arrange
+        const { detectChanges } = await renderMenu()
+        const pluginView = (viewId: string, isAvailable: boolean, label?: string): ViewDescriptor => ({
+            id: `plugin/report/${viewId}`,
+            tabLabel: viewId,
+            tabTitle: viewId,
+            modeGroupLabel: viewId,
+            jumpTarget: label && { label, icon: "fa-solid fa-file", hoverHint: label },
+            isAvailable: signal(isAvailable)
+        })
+        TestBed.inject(ViewRegistryStore).register([
+            pluginView("overview", true, "Show in Report"),
+            pluginView("hidden", false, "Show in Hidden"),
+            pluginView("plain", true)
+        ])
+        detectChanges()
+        const navigateByUrl = jest.spyOn(TestBed.inject(Router), "navigateByUrl").mockResolvedValue(true)
+        const offeredJumps = screen.getAllByText(/^\s*Show in (Domain|Report|Hidden|plain)\s*$/).map(item => item.textContent.trim())
+
+        // Act
+        fireEvent.click(screen.getByText("Show in Report"))
+
+        // Assert
+        expect(offeredJumps).toEqual(["Show in Domain", "Show in Report"])
+        expect(TestBed.inject(ViewHandoffStore).takeNodeFor("plugin/report/overview")).toBe("/root/src/RatingBean.java")
+        expect(navigateByUrl).toHaveBeenCalledWith("/plugin/report/overview")
     })
 
     it("should offer the jumps to every other view, whichever view the menu is in", async () => {

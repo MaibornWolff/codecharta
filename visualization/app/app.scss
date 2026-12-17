@@ -207,3 +207,31 @@ cc-metrics-bar > cc-link-color-height-button {
     }
 }
 
+
+// A plugin view's print button prints that view alone, over as many pages as it needs.
+@media print {
+    html:has(body.cc-printing-plugin),
+    body.cc-printing-plugin {
+        height: auto;
+        overflow: visible;
+    }
+
+    body.cc-printing-plugin * {
+        visibility: hidden;
+    }
+
+    body.cc-printing-plugin cc-plugin-view-host {
+        position: static;
+        overflow: visible;
+    }
+
+    body.cc-printing-plugin .cc-plugin-print-target,
+    body.cc-printing-plugin .cc-plugin-print-target * {
+        visibility: visible;
+    }
+
+    body.cc-printing-plugin .cc-plugin-print-target {
+        position: absolute;
+        inset: 0 0 auto 0;
+    }
+}

@@ -2,7 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, i
 import { toSignal } from "@angular/core/rxjs-interop"
 import { RouterLink, RouterLinkActive } from "@angular/router"
 import { ActiveViewStore } from "../../../../routing/activeView.store"
-import { linkOfView, ViewId } from "../../../../routing/routePaths"
+import { BuiltInViewId, linkOfView, ViewId } from "../../../../routing/routePaths"
+import { ViewDescriptor } from "../../../../routing/viewDescriptor"
 import { ViewRegistryStore } from "../../../../routing/viewRegistry.store"
 import { ViewSwitcherReadStore } from "../../stores/viewSwitcher.read.store"
 import { ViewModeBarComponent } from "../viewModeBar/viewModeBar.component"
@@ -35,7 +36,7 @@ export class ViewSwitcherComponent {
     private readonly viewRegistryStore = inject(ViewRegistryStore)
     private readonly hostElement = inject<ElementRef<HTMLElement>>(ElementRef)
 
-    private readonly isViewAvailable: Record<ViewId, Signal<boolean>> = {
+    private readonly isBuiltInViewAvailable: Record<BuiltInViewId, Signal<boolean>> = {
         metrics: signal(true),
         domain: this.readStore.isDomainViewAvailable,
         dependencies: this.readStore.isDependencyViewAvailable
@@ -43,7 +44,7 @@ export class ViewSwitcherComponent {
     readonly availableTabs = computed<ViewTab[]>(() =>
         this.viewRegistryStore
             .views()
-            .filter(view => this.isViewAvailable[view.id]())
+            .filter(view => this.isAvailable(view))
             .map(view => {
                 const link = linkOfView(view.id)
                 return { view: view.id, label: view.tabLabel, title: view.tabTitle, link, matchesExactly: link === DEFAULT_VIEW_LINK }
@@ -57,6 +58,11 @@ export class ViewSwitcherComponent {
 
     constructor() {
         inject(DestroyRef).onDestroy(() => this.cancelPendingClose())
+    }
+
+    private isAvailable(view: ViewDescriptor): boolean {
+        const isAvailable = view.isAvailable ?? this.isBuiltInViewAvailable[view.id as BuiltInViewId]
+        return isAvailable()
     }
 
     openModeBar(view: ViewId) {

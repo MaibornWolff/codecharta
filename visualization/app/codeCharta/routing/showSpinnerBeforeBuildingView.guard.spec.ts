@@ -8,7 +8,11 @@ describe("showSpinnerBeforeBuildingView", () => {
     let announceSwitchTo: jest.Mock<boolean, [ViewId]>
 
     function runGuardFor(routePath: string) {
-        const route = { routeConfig: { path: routePath } } as unknown as ActivatedRouteSnapshot
+        const url = routePath
+            .split("/")
+            .filter(Boolean)
+            .map(path => ({ path }))
+        const route = { url } as unknown as ActivatedRouteSnapshot
         return TestBed.runInInjectionContext(() => showSpinnerBeforeBuildingView(route, {} as RouterStateSnapshot))
     }
 
@@ -30,6 +34,17 @@ describe("showSpinnerBeforeBuildingView", () => {
 
         // Assert
         expect(announceSwitchTo).toHaveBeenCalledWith("dependencies")
+    })
+
+    it("should announce the switch to the plugin view the URL names", () => {
+        // Arrange
+        setup({ hasToBuildView: false })
+
+        // Act
+        runGuardFor("plugin/report/overview")
+
+        // Assert
+        expect(announceSwitchTo).toHaveBeenCalledWith("plugin/report/overview")
     })
 
     it("should let a switch to an already built view through at once", () => {

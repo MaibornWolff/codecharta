@@ -1,4 +1,5 @@
 import { MOCK_PLATFORM_LOCATION_CONFIG } from "@angular/common/testing"
+import { signal } from "@angular/core"
 import { TestBed } from "@angular/core/testing"
 import { provideRouter, Router } from "@angular/router"
 import { State } from "@ngrx/store"
@@ -8,6 +9,8 @@ import { locationStrategyProvider } from "../../../../../app.config"
 import { hasDependencyDataSelector } from "../../../../lenses/dependency/dependencyLens.facade"
 import { hasDomainDataSelector } from "../../../../lenses/domain/domainLens.facade"
 import { routeLinks, routePaths } from "../../../../routing/routePaths"
+import { ViewDescriptor } from "../../../../routing/viewDescriptor"
+import { ViewRegistryStore } from "../../../../routing/viewRegistry.store"
 import { isDeltaStateSelector } from "../../../../stores/fileStore/fileStore.facade"
 import { defaultState } from "../../../../stores/rootStore/state.manager"
 import { FileSelectionModeService } from "../../services/fileSelectionMode.service"
@@ -66,6 +69,29 @@ describe("ViewSwitcherComponent", () => {
 
         // Assert
         expect(screen.getByTestId("view-switcher-dependencies").getAttribute("href")).toBe(hrefOf(routeLinks.dependencies))
+    })
+
+    it("should add a tab for each available plugin view, linked to its own route", async () => {
+        // Arrange
+        const { detectChanges } = await setup(false)
+        const pluginView = (viewId: string, isAvailable: boolean): ViewDescriptor => ({
+            id: `plugin/report/${viewId}`,
+            tabLabel: `Tab ${viewId}`,
+            tabTitle: `Title ${viewId}`,
+            modeGroupLabel: viewId,
+            isAvailable: signal(isAvailable)
+        })
+
+        // Act
+        TestBed.inject(ViewRegistryStore).register([pluginView("overview", true), pluginView("hidden", false)])
+        detectChanges()
+
+        // Assert
+        const tab = screen.getByTestId("view-switcher-plugin/report/overview")
+        expect(tab.textContent.trim()).toBe("Tab overview")
+        expect(tab.getAttribute("title")).toBe("Title overview")
+        expect(tab.getAttribute("href")).toBe(hrefOf("/plugin/report/overview"))
+        expect(screen.queryByTestId("view-switcher-plugin/report/hidden")).toBeNull()
     })
 
     it("should keep the domain tab in compare mode", async () => {
