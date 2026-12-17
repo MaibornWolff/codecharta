@@ -54,8 +54,11 @@ backend and a frontend built separately, or a coverage report rooted by package)
   [the dependency graph](#the-dependency-graph-in-the-dependency-lens)); `domain` carries a `nodes` map from node id to that node's entry, each
   entry holding a `words` bank (each word carrying `text`, `frequency` and an optional `tfidf`) — the
   envelope keeps room for lens-wide data beside `nodes` and per-node data beside `words`, and an unused
-  lens slot stays `{}`; `security` is reserved. **Unknown top-level lenses
-  are preserved verbatim** on round-trip, so a newer tool's lens survives an older tool.
+  lens slot stays `{}`; `security` is reserved. The `plugin:` prefix is reserved for the lens a plugin
+  brings, `plugin:<id>`: the schema checks only its envelope (`dataVersion`, `nodes` by node id, `data`),
+  and the plugin's manifest its content — see [plugins and their lenses](cc-json-2.0-plugin-lenses.md).
+  **Other unknown top-level lenses are preserved verbatim** on round-trip, so a newer tool's lens survives
+  an older tool.
 - **`metrics.attributes`** maps file or folder node IDs, not paths, to metric values.
   `metrics.attributeTypes` describes aggregation: `absolute` values such as line counts are additive,
   while `relative` values are not.

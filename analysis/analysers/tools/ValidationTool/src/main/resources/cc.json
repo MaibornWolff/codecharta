@@ -829,6 +829,36 @@
           "type": "object"
         }
       },
+      "patternProperties": {
+        "^plugin:[a-z][a-z0-9-]{0,63}$": {
+          "$ref": "#/definitions/PluginLens"
+        }
+      },
+      "propertyNames": {
+        "if": {
+          "pattern": "^plugin:"
+        },
+        "then": {
+          "pattern": "^plugin:[a-z][a-z0-9-]{0,63}$"
+        }
+      },
+      "type": "object"
+    },
+    "PluginLens": {
+      "additionalProperties": false,
+      "properties": {
+        "data": {},
+        "dataVersion": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "nodes": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "dataVersion"
+      ],
       "type": "object"
     },
     "ExportCCFile2": {

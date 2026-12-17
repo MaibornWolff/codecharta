@@ -628,6 +628,64 @@ class EveritValidatorTest {
     }
 
     @Test
+    fun `should accept a plugin lens whose envelope holds a data version, node entries and data`() {
+        // Arrange
+        val document = documentWithLenses(""""plugin:report":{"dataVersion":1,"nodes":{"app-id":{"isTest":true}},"data":[1,2]}""")
+
+        // Act + Assert
+        validator.validate(document.byteInputStream())
+    }
+
+    @Test
+    fun `should reject a plugin lens without a data version`() {
+        // Arrange
+        val document = documentWithLenses(""""plugin:report":{"nodes":{}}""")
+
+        // Act + Assert
+        assertFailsWith(ValidationException::class) { validator.validate(document.byteInputStream()) }
+    }
+
+    @Test
+    fun `should reject a plugin lens whose data version is below one`() {
+        // Arrange
+        val document = documentWithLenses(""""plugin:report":{"dataVersion":0}""")
+
+        // Act + Assert
+        assertFailsWith(ValidationException::class) { validator.validate(document.byteInputStream()) }
+    }
+
+    @Test
+    fun `should reject a plugin lens with a key outside its envelope`() {
+        // Arrange
+        val document = documentWithLenses(""""plugin:report":{"dataVersion":1,"extra":{}}""")
+
+        // Act + Assert
+        assertFailsWith(ValidationException::class) { validator.validate(document.byteInputStream()) }
+    }
+
+    @Test
+    fun `should reject a lens with the plugin prefix whose id is not a valid plugin id`() {
+        // Arrange
+        val document = documentWithLenses(""""plugin:Report_1":{"dataVersion":1}""")
+
+        // Act + Assert
+        assertFailsWith(ValidationException::class) { validator.validate(document.byteInputStream()) }
+    }
+
+    @Test
+    fun `should accept an unknown lens without the plugin prefix as it is`() {
+        // Arrange
+        val document = documentWithLenses(""""experimental":{"anything":[1]}""")
+
+        // Act + Assert
+        validator.validate(document.byteInputStream())
+    }
+
+    private fun documentWithLenses(lenses: String): String = """{"meta":{"projectName":"p","apiVersion":"2.1","checksum":"x"},""" +
+        """"files":[{"id":"root-id","name":"root","type":"Folder","children":[{"id":"app-id","name":"App.kt","type":"File"}]}],""" +
+        """"lenses":{$lenses}}"""
+
+    @Test
     fun `should reject a file with a cluster member whose node id it does not declare`() {
         // Arrange
         val document = documentWithClusters(ClusterMember("unknownNodeId", 0.5))
