@@ -97,4 +97,5 @@ format of the package and the lens in
 
 To start, copy the example plugin in
 [`plugins/example`](https://github.com/MaibornWolff/codecharta/tree/main/plugins/example): a view written in TypeScript
-without a framework, a lens with its producer, tests, and a build that packs the `.ccplugin` file.
+without a framework, a lens with its producer, tests, and a build that packs the `.ccplugin` file. Its README also explains
+what a bundle must look like to load: a single file, no code split off, styles and assets inlined.

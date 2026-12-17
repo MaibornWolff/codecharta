@@ -57,6 +57,30 @@ The API types come from [`visualization/plugin-api`](../../visualization/plugin-
 `@codecharta/plugin-api` in [`tsconfig.json`](tsconfig.json). Only types are imported, so nothing of CodeCharta ends
 up in the bundle.
 
+### Bundling and packing
+
+The Web Studio reads `index.js` out of the package and imports it from a blob URL. A module loaded that way has no
+folder around it, so `index.js` must stand on its own:
+
+- **One file, no imports left.** Neither `./util.js` nor `react` can be loaded: bundle every dependency in. Its
+  default export is the plugin.
+- **No chunks.** A dynamic `import()` makes a bundler split code into extra files the plugin cannot load.
+  [`vite.config.ts`](vite.config.ts) turns that off with `codeSplitting: false`.
+- **Styles and assets inside the JavaScript.** A separate `.css`, image or font file cannot be fetched. With Vite,
+  import CSS as a string with `?inline` and put it into a `<style>` element in `mount`; library mode already inlines
+  imported images and fonts as data URLs.
+- **The rest of the package stays in the package.** Other files in the zip, like the producer, travel with the plugin,
+  but the view cannot read them.
+
+`npm run build` runs Vite in library mode (entry `src/index.ts`, ES module, `dist/index.js`), then
+[`scripts/pack.mjs`](scripts/pack.mjs) zips `plugin.json` and `index.js` at the root of `dist/todos.ccplugin`, with the
+producer next to them. Any bundler that writes one ES module works, and the package is a plain zip:
+
+```bash
+npx esbuild src/index.ts --bundle --format=esm --outfile=dist/index.js
+zip -j dist/todos.ccplugin plugin.json dist/index.js
+```
+
 ### The lens and its producer
 
 CodeCharta runs no plugin code while analysing, so a plugin that needs data of its own brings a producer. It writes a
