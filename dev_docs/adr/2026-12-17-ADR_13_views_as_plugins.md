@@ -42,3 +42,5 @@ See [plugins and their lenses](../cc-json-2.0-plugin-lenses.md) for the format.
 - Built-in views register through the same view registry a plugin view does.
 - The plugin API is a public contract: a breaking change is a new `apiVersion` major.
 - A plugin cannot change the 3D map or add analysers.
+- The content security policy allows `blob:` scripts, since a plugin's module is imported from a blob URL.
+  Nothing but an imported plugin creates one.

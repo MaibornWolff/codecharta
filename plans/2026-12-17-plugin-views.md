@@ -105,11 +105,11 @@ needs, and both `ccsh check` and the visualization validate that data against th
 
 - [x] Complete Task 1: Plugin package and lens format
 - [x] Complete Task 2: Analysis plugin lenses (rekey, merge, `ccsh check --plugin`)
-- [ ] Complete Task 3: View registry (structural commit first)
-- [ ] Complete Task 4: Plugin lenses on load
-- [ ] Complete Task 5: Plugin API v1
-- [ ] Complete Task 6: Plugin manager
-- [ ] Complete Task 7: Tests, docs, changelogs
+- [x] Complete Task 3: View registry (structural commit first)
+- [x] Complete Task 4: Plugin lenses on load
+- [x] Complete Task 5: Plugin API v1
+- [x] Complete Task 6: Plugin manager
+- [x] Complete Task 7: Tests, docs, changelogs
 - [ ] Complete Task 8: Report plugin proves the API (separate repo)
 
 ## Notes
@@ -119,5 +119,9 @@ needs, and both `ccsh check` and the visualization validate that data against th
 - Nothing a plugin needs comes from a 1.x file: plugin lenses exist only in cc.json 2.x.
 - The view handoff, keep-alive routes and spinner guard already exist in `routing/`. The plugin host reuses
   them instead of adding its own.
+- Built differently from the outline: the plugin route is `plugin/:pluginId/:viewId`; a view offers itself in
+  the context menu through `jumpTarget` instead of a separate `contextMenuEntries`; showing a node on the map
+  is `navigate.toView("metrics", { path })`. Not built yet, to settle with Task 8: `api.theme` and
+  exclusions in `api.data`.
 - Out of scope for v1: sandboxed (iframe) plugins, plugins that change the 3D map, analysis-side plugin code,
   a plugin catalogue.
