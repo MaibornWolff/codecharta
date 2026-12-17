@@ -1,0 +1,23 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": ["node"],
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
+    "allowImportingTsExtensions": true,
+    "allowJs": true,
+    "checkJs": true,
+    "resolveJsonModule": true,
+    "paths": {
+      "@codecharta/plugin-api": ["../../visualization/plugin-api/index.d.ts"]
+    }
+  },
+  "include": ["src/**/*.ts", "producer/**/*.ts", "producer/**/*.mjs", "scripts/**/*.mjs", "vite.config.ts"]
+}

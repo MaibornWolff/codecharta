@@ -94,3 +94,7 @@ itself. The TypeScript types of the API are in
 [`visualization/plugin-api`](https://github.com/MaibornWolff/codecharta/tree/main/visualization/plugin-api), and the
 format of the package and the lens in
 [`dev_docs/cc-json-2.0-plugin-lenses.md`](https://github.com/MaibornWolff/codecharta/blob/main/dev_docs/cc-json-2.0-plugin-lenses.md).
+
+To start, copy the example plugin in
+[`plugins/example`](https://github.com/MaibornWolff/codecharta/tree/main/plugins/example): a view written in TypeScript
+without a framework, a lens with its producer, tests, and a build that packs the `.ccplugin` file.

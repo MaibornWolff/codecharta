@@ -3,6 +3,7 @@
 A plugin adds a view to the visualization without changing CodeCharta. It brings the data it shows in a
 lens of its own, `lenses["plugin:<id>"]`, and declares that lens's shape in its manifest, so `ccsh check`
 and the visualization can validate it. See [ADR 13](adr/2026-12-17-ADR_13_views_as_plugins.md).
+[`plugins/example`](../plugins/example) is a complete plugin to start from.
 
 ## The plugin package
 
