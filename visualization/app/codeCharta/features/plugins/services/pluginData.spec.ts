@@ -1,6 +1,6 @@
 import { CCFile, NodeType } from "../../../model/codeCharta.model"
 import { FileSelectionState, FileState } from "../../../model/files/files"
-import { pluginDataOf, shownFilesOf } from "./pluginData"
+import { excludedPathsOf, pluginDataOf, shownFilesOf } from "./pluginData"
 
 function ccFile(fileName: string): CCFile {
     return {
@@ -107,12 +107,40 @@ describe("pluginData", () => {
         const lensOf = jest.fn((pluginLenses, fileName: string) => ({ ...pluginLenses.report, data: fileName }))
 
         // Act
-        const data = pluginDataOf(shownFiles, lensOf, { focusedPath: "/root", selectedPath: "/root/a.ts" })
+        const data = pluginDataOf(shownFiles, lensOf, { focusedPath: "/root", selectedPath: "/root/a.ts", excludedPaths: ["/root/b.ts"] })
 
         // Assert
         expect(data.files[0].lens).toEqual({ dataVersion: 1, nodes: { "/root/a.ts": { isTest: true } }, data: "one" })
         expect(data.focusedPath).toBe("/root")
         expect(data.selectedPath).toBe("/root/a.ts")
+        expect(data.excludedPaths).toEqual(["/root/b.ts"])
         expect(data.mode).toBe("single")
+    })
+
+    it("should name the leaves the exclude rules took off the map, and none before the map is decorated", () => {
+        // Arrange
+        const decoratedMap = {
+            name: "root",
+            path: "/root",
+            type: NodeType.FOLDER,
+            attributes: {},
+            isExcluded: false,
+            children: [
+                { name: "a.ts", path: "/root/a.ts", type: NodeType.FILE, attributes: {}, isExcluded: true },
+                {
+                    name: "src",
+                    path: "/root/src",
+                    type: NodeType.FOLDER,
+                    attributes: {},
+                    children: [{ name: "b.ts", path: "/root/src/b.ts", type: NodeType.FILE, attributes: {}, isExcluded: false }]
+                }
+            ]
+        }
+
+        // Act
+        const excludedPaths = [excludedPathsOf(decoratedMap), excludedPathsOf(undefined)]
+
+        // Assert
+        expect(excludedPaths).toEqual([["/root/a.ts"], []])
     })
 })

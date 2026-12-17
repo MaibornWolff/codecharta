@@ -37,7 +37,7 @@ export interface PluginApi {
 
 export interface PluginDataApi {
     current(): PluginData
-    /** Called with the new data whenever the shown maps, the focus or the selection change. Returns the unsubscribe. */
+    /** Called with the new data whenever the shown maps, the focus, the selection or the excluded files change. Returns the unsubscribe. */
     onChange(listener: (data: PluginData) => void): () => void
 }
 
@@ -61,6 +61,8 @@ export interface PluginData {
     files: PluginFile[]
     focusedPath: string | null
     selectedPath: string | null
+    /** The files the reader's exclude rules take off the map, by path. */
+    excludedPaths: string[]
 }
 
 export interface PluginFile {

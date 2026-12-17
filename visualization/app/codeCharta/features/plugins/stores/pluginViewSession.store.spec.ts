@@ -7,7 +7,13 @@ import { RunningView } from "./pluginRuntime.store"
 import { PluginSettingsStore } from "./pluginSettings.store"
 import { PluginViewSessionStore } from "./pluginViewSession.store"
 
-const dataOf = (focusedPath: string | null): PluginData => ({ mode: "single", files: [], focusedPath, selectedPath: null })
+const dataOf = (focusedPath: string | null): PluginData => ({
+    mode: "single",
+    files: [],
+    focusedPath,
+    selectedPath: null,
+    excludedPaths: []
+})
 
 describe("PluginViewSessionStore", () => {
     const data = signal(dataOf(null))

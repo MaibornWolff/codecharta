@@ -11,7 +11,7 @@ import { PluginSettingsStore } from "./pluginSettings.store"
 jest.mock("../services/pluginModule", () => ({ loadPluginModule: jest.fn() }))
 
 const manifest: PluginManifest = { id: "report", name: "Report", version: "1.0.0", apiVersion: 1 }
-const emptyData: PluginData = { mode: "single", files: [], focusedPath: null, selectedPath: null }
+const emptyData: PluginData = { mode: "single", files: [], focusedPath: null, selectedPath: null, excludedPaths: [] }
 
 describe("PluginRuntimeStore", () => {
     let runtime: PluginRuntimeStore

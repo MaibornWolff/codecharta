@@ -1,7 +1,8 @@
 import { TestBed } from "@angular/core/testing"
 import { MockStore, provideMockStore } from "@ngrx/store/testing"
-import { CCFile, NodeType } from "../../../model/codeCharta.model"
+import { CCFile, CodeMapNode, NodeType } from "../../../model/codeCharta.model"
 import { FileSelectionState } from "../../../model/files/files"
+import { accumulatedDataSelector } from "../../../renderer/renderModel/renderModel.facade"
 import { visibleFileStatesSelector } from "../../../stores/fileStore/fileStore.facade"
 import { currentFocusedNodePathSelector, selectedNodePathSelector } from "../../../stores/sharedView/sharedView.read.facade"
 import { PluginDataStore } from "./pluginData.store"
@@ -20,6 +21,20 @@ const file = {
     }
 } as unknown as CCFile
 
+function decoratedMapExcluding(...excludedNames: string[]): { unifiedMapNode: CodeMapNode; unifiedFileMeta: undefined } {
+    const leaf = (name: string) => ({
+        name,
+        path: `/root/${name}`,
+        type: NodeType.FILE,
+        attributes: {},
+        isExcluded: excludedNames.includes(name)
+    })
+    return {
+        unifiedMapNode: { name: "root", path: "/root", type: NodeType.FOLDER, attributes: {}, children: [leaf("a.ts"), leaf("b.ts")] },
+        unifiedFileMeta: undefined
+    }
+}
+
 describe("PluginDataStore", () => {
     let store: MockStore
 
@@ -30,7 +45,8 @@ describe("PluginDataStore", () => {
                     selectors: [
                         { selector: visibleFileStatesSelector, value: [{ file, selectedAs: FileSelectionState.Partial }] },
                         { selector: currentFocusedNodePathSelector, value: undefined },
-                        { selector: selectedNodePathSelector, value: undefined }
+                        { selector: selectedNodePathSelector, value: undefined },
+                        { selector: accumulatedDataSelector, value: decoratedMapExcluding() }
                     ]
                 })
             ]
@@ -65,6 +81,35 @@ describe("PluginDataStore", () => {
         // Assert
         expect(focusedData.focusedPath).toBe("/root")
         expect(validate).toHaveBeenCalledTimes(1)
+    })
+
+    it("should tell the plugin which files the exclude rules take off the map", () => {
+        // Arrange
+        const data = TestBed.inject(PluginDataStore).dataFor("report", () => ({ lens: null, problems: [] }))
+        const unexcluded = data().excludedPaths
+
+        // Act
+        accumulatedDataSelector.setResult(decoratedMapExcluding("b.ts"))
+        store.refreshState()
+
+        // Assert
+        expect(unexcluded).toEqual([])
+        expect(data().excludedPaths).toEqual(["/root/b.ts"])
+    })
+
+    it("should leave the plugin's data alone when the map is decorated again with the same files excluded", () => {
+        // Arrange
+        accumulatedDataSelector.setResult(decoratedMapExcluding("a.ts"))
+        store.refreshState()
+        const data = TestBed.inject(PluginDataStore).dataFor("report", () => ({ lens: null, problems: [] }))
+        const before = data()
+
+        // Act
+        accumulatedDataSelector.setResult(decoratedMapExcluding("a.ts"))
+        store.refreshState()
+
+        // Assert
+        expect(data()).toBe(before)
     })
 
     it("should ask the plugin about a map without its lens", () => {

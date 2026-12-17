@@ -32,7 +32,7 @@ export function shownFilesOf(fileStates: FileState[]): ShownFiles {
 }
 
 /** What the reader has picked on the map, as plugins see it. */
-type ReaderView = Pick<PluginData, "focusedPath" | "selectedPath">
+type ReaderView = Pick<PluginData, "focusedPath" | "selectedPath" | "excludedPaths">
 
 export function pluginDataOf(
     shownFiles: ShownFiles,
@@ -44,6 +44,18 @@ export function pluginDataOf(
         files: shownFiles.files.map(({ file, pluginLenses }) => ({ ...file, lens: pluginLensOf(pluginLenses, file.fileName) })),
         ...readerView
     }
+}
+
+/** The leaves the exclude rules took off the decorated map, which has the shown paths. */
+export function excludedPathsOf(decoratedMap: CodeMapNode | undefined): string[] {
+    return decoratedMap ? excludedLeavesBelow(decoratedMap) : []
+}
+
+function excludedLeavesBelow(node: CodeMapNode): string[] {
+    if (node.children) {
+        return node.children.flatMap(excludedLeavesBelow)
+    }
+    return node.isExcluded ? [node.path] : []
 }
 
 function shownFileOf(file: CCFile, isSideBySide: boolean): ShownFile {
