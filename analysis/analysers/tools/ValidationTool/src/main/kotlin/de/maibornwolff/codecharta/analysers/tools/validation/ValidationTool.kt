@@ -20,6 +20,13 @@ class ValidationTool : AnalyserInterface {
     @CommandLine.Parameters(index = "0", arity = "1", paramLabel = "FILE", description = ["file to validate"])
     var file: File? = null
 
+    @CommandLine.Option(
+        names = ["--plugin"],
+        paramLabel = "PLUGIN",
+        description = ["plugin (.ccplugin) to check the content of its lens against; repeat for several plugins"]
+    )
+    var plugins: Array<File> = arrayOf()
+
     override val name = NAME
     override val description = DESCRIPTION
 
@@ -35,9 +42,20 @@ class ValidationTool : AnalyserInterface {
             "Input invalid file for ValidationTool, stopping execution..."
         }
 
-        EveritValidator(SCHEMA_PATH).validate(FileInputStream(file!!.absoluteFile))
+        require(plugins.isEmpty() || InputHelper.isInputValid(plugins, canInputContainFolders = false)) {
+            "Input invalid plugin file for ValidationTool, stopping execution..."
+        }
+
+        EveritValidator(SCHEMA_PATH, readPluginManifests()).validate(FileInputStream(file!!.absoluteFile))
 
         return null
+    }
+
+    private fun readPluginManifests(): List<PluginManifest> {
+        val manifests = plugins.map { PluginManifestReader.read(it) }
+        val duplicateIds = manifests.groupBy { it.id }.filterValues { it.size > 1 }.keys
+        require(duplicateIds.isEmpty()) { "More than one --plugin declares the plugin id ${duplicateIds.joinToString()}." }
+        return manifests
     }
 
     override fun getDialog(): AnalyserDialogInterface = Dialog

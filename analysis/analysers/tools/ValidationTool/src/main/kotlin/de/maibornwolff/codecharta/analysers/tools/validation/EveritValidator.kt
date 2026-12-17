@@ -11,8 +11,9 @@ import org.json.JSONObject
 import org.json.JSONTokener
 import java.io.InputStream
 
-class EveritValidator(private var schemaPath: String) : Validator {
+class EveritValidator(private var schemaPath: String, pluginManifests: List<PluginManifest> = emptyList()) : Validator {
     private var schema = loadSchema()
+    private val pluginLensValidator = PluginLensValidator(pluginManifests)
 
     private fun loadSchema(): Schema {
         val input = this.javaClass.classLoader.getResourceAsStream(schemaPath)
@@ -33,7 +34,9 @@ class EveritValidator(private var schemaPath: String) : Validator {
         content.close()
         rejectLegacyDocument(json)
         schema.validate(json)
-        checkReferentialIntegrity(json, DeclaredNodeIds.of(json))
+        val declaredNodeIds = DeclaredNodeIds.of(json)
+        checkReferentialIntegrity(json, declaredNodeIds)
+        pluginLensValidator.validate(json, declaredNodeIds)
     }
 
     private fun rejectLegacyDocument(json: JSONObject) {
