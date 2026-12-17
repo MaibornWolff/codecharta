@@ -2,7 +2,9 @@ import { ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, i
 import { toSignal } from "@angular/core/rxjs-interop"
 import { RouterLink, RouterLinkActive } from "@angular/router"
 import { ActiveViewStore } from "../../../../routing/activeView.store"
-import { routeLinks, ViewId } from "../../../../routing/routePaths"
+import { BuiltInViewId, linkOfView, ViewId } from "../../../../routing/routePaths"
+import { ViewDescriptor } from "../../../../routing/viewDescriptor"
+import { ViewRegistryStore } from "../../../../routing/viewRegistry.store"
 import { ViewSwitcherReadStore } from "../../stores/viewSwitcher.read.store"
 import { ViewModeBarComponent } from "../viewModeBar/viewModeBar.component"
 
@@ -10,19 +12,16 @@ import { ViewModeBarComponent } from "../viewModeBar/viewModeBar.component"
  * Closing on a short delay instead of straight on mouseleave keeps it reachable. */
 const CLOSE_MODE_BAR_DELAY_MS = 200
 
+const DEFAULT_VIEW_LINK = "/"
+
 interface ViewTab {
     view: ViewId
     label: string
     title: string
-    /** The metrics route is the empty default path, which every other route would otherwise match too. */
+    link: string
+    /** The default view's link is a prefix of every other view's link. */
     matchesExactly: boolean
 }
-
-const VIEW_TABS: readonly ViewTab[] = [
-    { view: "metrics", label: "Metric", title: "Show the 3D metrics map", matchesExactly: true },
-    { view: "domain", label: "Domain", title: "Show the domain-language word cloud", matchesExactly: false },
-    { view: "dependencies", label: "Dependencies", title: "Show the dependency graph, arranged by level", matchesExactly: false }
-]
 
 @Component({
     selector: "cc-view-switcher",
@@ -34,16 +33,24 @@ const VIEW_TABS: readonly ViewTab[] = [
 })
 export class ViewSwitcherComponent {
     private readonly readStore = inject(ViewSwitcherReadStore)
+    private readonly viewRegistryStore = inject(ViewRegistryStore)
     private readonly hostElement = inject<ElementRef<HTMLElement>>(ElementRef)
 
-    private readonly isViewAvailable: Record<ViewId, Signal<boolean>> = {
+    private readonly isBuiltInViewAvailable: Record<BuiltInViewId, Signal<boolean>> = {
         metrics: signal(true),
         domain: this.readStore.isDomainViewAvailable,
         dependencies: this.readStore.isDependencyViewAvailable
     }
-    readonly availableTabs = computed(() => VIEW_TABS.filter(tab => this.isViewAvailable[tab.view]()))
+    readonly availableTabs = computed<ViewTab[]>(() =>
+        this.viewRegistryStore
+            .views()
+            .filter(view => this.isAvailable(view))
+            .map(view => {
+                const link = linkOfView(view.id)
+                return { view: view.id, label: view.tabLabel, title: view.tabTitle, link, matchesExactly: link === DEFAULT_VIEW_LINK }
+            })
+    )
     readonly activeView = toSignal(inject(ActiveViewStore).activeView$, { requireSync: true })
-    readonly routeLinks = routeLinks
 
     readonly previewedView = signal<ViewId | null>(null)
 
@@ -51,6 +58,11 @@ export class ViewSwitcherComponent {
 
     constructor() {
         inject(DestroyRef).onDestroy(() => this.cancelPendingClose())
+    }
+
+    private isAvailable(view: ViewDescriptor): boolean {
+        const isAvailable = view.isAvailable ?? this.isBuiltInViewAvailable[view.id as BuiltInViewId]
+        return isAvailable()
     }
 
     openModeBar(view: ViewId) {

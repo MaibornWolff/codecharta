@@ -31,11 +31,20 @@ export interface FileNode {
     link?: string
 }
 
+export const PLUGIN_LENS_PREFIX = "plugin:"
+
 interface Lenses {
     metrics?: MetricsLensData
     dependency?: DependencyLensData
     domain?: DomainLens
     clusters?: ClustersLensWire
+    [pluginLens: `${typeof PLUGIN_LENS_PREFIX}${string}`]: PluginLensWire
+}
+
+export interface PluginLensWire {
+    dataVersion: number
+    nodes?: Record<string, unknown>
+    data?: unknown
 }
 
 interface ClustersLensWire {

@@ -15,6 +15,7 @@ import de.maibornwolff.codecharta.model.MetricsLens
 import de.maibornwolff.codecharta.model.Node
 import de.maibornwolff.codecharta.model.NodeId
 import de.maibornwolff.codecharta.model.NodeType
+import de.maibornwolff.codecharta.model.PluginLens
 import de.maibornwolff.codecharta.model.Project
 import de.maibornwolff.codecharta.serialization.dto.CcJsonV2
 import de.maibornwolff.codecharta.serialization.dto.ClusterDto
@@ -22,6 +23,7 @@ import de.maibornwolff.codecharta.serialization.dto.ClusteringDto
 import de.maibornwolff.codecharta.serialization.dto.DependencyLeafDto
 import de.maibornwolff.codecharta.serialization.dto.FileDto
 import de.maibornwolff.codecharta.serialization.dto.LeafEdgeDto
+import de.maibornwolff.codecharta.serialization.dto.PluginLensDto
 import de.maibornwolff.codecharta.util.Logger
 
 object CcJsonV2ToProjectMapper {
@@ -70,7 +72,8 @@ object CcJsonV2ToProjectMapper {
                     ),
                 domain = dto.lenses.domain,
                 clusters = resolveClusters(dto, idToEndpoint.keys),
-                opaqueLenses = dto.lenses.opaqueLenses
+                opaqueLenses = dto.lenses.opaqueLenses,
+                pluginLenses = dto.lenses.pluginLenses.mapValues { (pluginId, lens) -> lens.toModel(pluginId, idToEndpoint.keys) }
             )
 
         return Project(
@@ -115,6 +118,16 @@ object CcJsonV2ToProjectMapper {
         parentId = parentId,
         attributes = attributes.orEmpty()
     )
+
+    private fun PluginLensDto.toModel(pluginId: String, knownNodeIds: Set<String>): PluginLens {
+        val lensKey = PluginLens.keyOf(pluginId)
+        require(dataVersion != null && dataVersion >= 1) { "Lens '$lensKey' needs a dataVersion of 1 or more." }
+        val declared = nodes.orEmpty()
+        declared.keys
+            .filterNot { it in knownNodeIds }
+            .forEach { orphanId -> Logger.warn { "Dropping '$lensKey' entry with unresolved node id: $orphanId" } }
+        return PluginLens(dataVersion, declared.filterKeys { it in knownNodeIds }, data?.takeUnless { it.isJsonNull })
+    }
 
     // Keys are node ids and stay node ids in the model; an entry whose node the file does not declare
     // would reference nothing, so it is dropped with a warning like an unresolved edge endpoint.

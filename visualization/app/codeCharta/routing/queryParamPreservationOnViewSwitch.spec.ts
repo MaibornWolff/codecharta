@@ -9,7 +9,7 @@ import { defaultState } from "app/codeCharta/stores/rootStore/state.manager"
 import { QueryParamsService } from "app/codeCharta/util/queryParameter/queryParams.service"
 import { firstValueFrom } from "rxjs"
 import { filter } from "rxjs/operators"
-import { routeLinks, routePaths } from "./routePaths"
+import { PLUGIN_VIEW_ROUTE_PATH, routeLinks, routePaths } from "./routePaths"
 
 @Component({
     selector: "cc-view-switch-host",
@@ -27,10 +27,14 @@ class DomainViewStubComponent {}
 @Component({ selector: "cc-dependency-view-stub", template: "dependencies" })
 class DependencyViewStubComponent {}
 
+@Component({ selector: "cc-plugin-view-stub", template: "plugin" })
+class PluginViewStubComponent {}
+
 const stubComponentByPath = {
     [routePaths.metrics]: MetricsViewStubComponent,
     [routePaths.domain]: DomainViewStubComponent,
-    [routePaths.dependencies]: DependencyViewStubComponent
+    [routePaths.dependencies]: DependencyViewStubComponent,
+    [PLUGIN_VIEW_ROUTE_PATH]: PluginViewStubComponent
 }
 
 // The domain and dependency routes are lazy, so `loadComponent` has to go with it — Angular rejects a route that

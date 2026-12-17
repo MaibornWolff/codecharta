@@ -39,6 +39,26 @@ export class QueryParamsService {
         return this.read().get(QueryParameter.currentFilesAreSampleFiles) === "true"
     }
 
+    getParameter(name: string): string | null {
+        return this.read().get(name)
+    }
+
+    /** Like the metrics, only a link that names its files is worth keeping a setting in. */
+    writeParameter(name: string, value: string): void {
+        if (!this.hasFile()) {
+            return
+        }
+        const url = new URL(window.location.href)
+        url.searchParams.set(name, value)
+        window.history.replaceState(null, "", url.toString())
+    }
+
+    removeParameter(name: string): void {
+        const url = new URL(window.location.href)
+        url.searchParams.delete(name)
+        window.history.replaceState(null, "", url.toString())
+    }
+
     write(values: QueryParamsWrite): void {
         if (!this.hasFile()) {
             return

@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/)
 ### Added 🚀
 
 - **Dart source**: the source view colours Dart files.
+- **Plugins**: import a `.ccplugin` under Plugins in the nav bar to add views of your own, which read the data the plugin brings in your maps; the desktop app also starts the plugins in its plugins folder.
 - **What's in "other"**: hovering the "other" part of the distribution bar lists the file extensions it groups, each of which highlights its buildings on hover and can be flattened or excluded on its own with a right-click.
 
 ### Changed

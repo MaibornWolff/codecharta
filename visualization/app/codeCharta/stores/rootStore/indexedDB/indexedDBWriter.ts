@@ -108,7 +108,7 @@ export async function deleteCcState() {
     persistedFiles = null
 }
 
-const LENS_FILE_SETTINGS = ["dependencyLevels", "dependencyDeclarations", "clusterings"]
+const LENS_FILE_SETTINGS = ["dependencyLevels", "dependencyDeclarations", "clusterings", "pluginLenses"]
 
 /** Files persisted before a lens landed on them carry nothing for it. They are seeded as they are read, not by an
  * upgrade transform, because the upgrade leaves the files record unread. */

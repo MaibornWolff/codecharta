@@ -3,7 +3,7 @@ import { Router } from "@angular/router"
 import { Store } from "@ngrx/store"
 import { hierarchy } from "d3-hierarchy"
 import { CcState, CodeMapNode } from "../../../model/codeCharta.model"
-import { routeLinks, ViewId } from "../../../routing/routePaths"
+import { linkOfView, ViewId } from "../../../routing/routePaths"
 import { ViewHandoffStore } from "../../../routing/viewHandoff.store"
 import {
     addExcludedNodesIfNotResultsInEmptyMap,
@@ -35,7 +35,7 @@ export class NodeContextMenuWriteStore {
 
     showNodeInView(view: ViewId, nodePath: string) {
         this.viewHandoffStore.handOverNode(view, nodePath)
-        void this.router.navigateByUrl(routeLinks[view])
+        void this.router.navigateByUrl(linkOfView(view))
     }
 
     focus(path: string) {

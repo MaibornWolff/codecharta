@@ -1,0 +1,97 @@
+{
+    "meta": {
+        "projectName": "Sample Project with Plugin Notes",
+        "apiVersion": "2.1",
+        "checksum": "5b2e0f7c3d9a41e8b6c0d1f2a3e4b5c6"
+    },
+    "files": [
+        {
+            "id": "164ddff4bb1345e1",
+            "name": "root",
+            "type": "Folder",
+            "children": [
+                {
+                    "id": "1ae98c1a93690d75",
+                    "name": "ParentLeaf",
+                    "type": "Folder",
+                    "children": [
+                        {
+                            "id": "ea70504d5daa3547",
+                            "name": "otherSmallLeaf.ts",
+                            "type": "File"
+                        },
+                        {
+                            "id": "120a1569e3556450",
+                            "name": "smallLeaf.html",
+                            "type": "File"
+                        }
+                    ]
+                },
+                {
+                    "id": "7de6343f370ff7cf",
+                    "name": "bigLeaf.ts",
+                    "type": "File",
+                    "link": "http://www.google.de"
+                },
+                {
+                    "id": "3d6521b0884ce9f4",
+                    "name": "sample1OnlyLeaf.scss",
+                    "type": "File",
+                    "link": "http://www.google.de"
+                }
+            ]
+        }
+    ],
+    "lenses": {
+        "metrics": {
+            "attributes": {
+                "ea70504d5daa3547": {
+                    "rloc": 70,
+                    "functions": 1000,
+                    "sonar_complexity": 10,
+                    "pairingRate": 65,
+                    "avgCommits": 22
+                },
+                "120a1569e3556450": {
+                    "rloc": 30,
+                    "functions": 100,
+                    "sonar_complexity": 100,
+                    "pairingRate": 60,
+                    "avgCommits": 51
+                },
+                "7de6343f370ff7cf": {
+                    "rloc": 100,
+                    "functions": 10,
+                    "sonar_complexity": 1,
+                    "pairingRate": 77,
+                    "avgCommits": 56
+                },
+                "3d6521b0884ce9f4": {
+                    "rloc": 400,
+                    "functions": 10,
+                    "sonar_complexity": 100,
+                    "pairingRate": 32,
+                    "avgCommits": 17
+                }
+            },
+            "attributeDescriptors": {},
+            "attributeTypes": {
+                "rloc": "absolute",
+                "functions": "absolute",
+                "sonar_complexity": "absolute",
+                "pairingRate": "relative"
+            }
+        },
+        "plugin:notes": {
+            "dataVersion": 1,
+            "nodes": {
+                "7de6343f370ff7cf": {
+                    "note": "Owned by the web team"
+                }
+            },
+            "data": {
+                "title": "Release notes"
+            }
+        }
+    }
+}

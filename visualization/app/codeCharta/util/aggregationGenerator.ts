@@ -55,7 +55,8 @@ export class AggregationGenerator {
                     domainWords: {},
                     dependencyLevels: {},
                     dependencyDeclarations: {},
-                    clusterings: {}
+                    clusterings: {},
+                    pluginLenses: {}
                 }
             }
         }

@@ -527,6 +527,17 @@ describe("FileValidator", () => {
             ])
         })
 
+        it("should warn about 2.0 plugin-lens entries whose node ids do not resolve to a node", () => {
+            // Arrange
+            file2_0.lenses["plugin:report"] = { dataVersion: 1, nodes: { "/root/big.ts": {}, "/does/not/exist": {} } }
+
+            // Act
+            const warnings = checkWarnings(file2_0)
+
+            // Assert
+            expect(warnings).toEqual([`${ERROR_MESSAGES.unresolvedPluginLensNodeId} plugin:report: /does/not/exist`])
+        })
+
         it("should report an error for two 2.0 sibling nodes sharing a name and type but with distinct ids", () => {
             file2_0.files[0].children.push({ id: "/root/big.ts#dup", name: "big.ts", type: NodeType.FILE })
 

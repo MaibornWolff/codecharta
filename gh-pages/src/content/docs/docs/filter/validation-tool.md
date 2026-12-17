@@ -1,6 +1,6 @@
 ---
 title: "Validation Tool"
-description: "Check with ccsh check that a cc.json file follows the 2.x schema and that every metric, edge and dependency entry points to a real node."
+description: "Check with ccsh check that a cc.json file follows the 2.x schema, that every metric, edge and dependency entry points to a real node, and that plugin lenses match their plugin."
 ---
 
 The Validation Tool (`ccsh check`) tells you whether a file is a valid cc.json file. Use it when you write or change
@@ -17,13 +17,14 @@ If the file is valid, the command prints nothing. Otherwise it stops with an err
 
 ## Options
 
-| Option       | Description            |
-| ------------ | ---------------------- |
-| `FILE`       | file to validate       |
-| `-h, --help` | show the help and exit |
+| Option            | Description                                                                               |
+| ----------------- | ----------------------------------------------------------------------------------------- |
+| `FILE`            | file to validate                                                                          |
+| `--plugin PLUGIN` | plugin (`.ccplugin`) to check the content of its lens against; repeat for several plugins |
+| `-h, --help`      | show the help and exit                                                                    |
 
 ```text
-Usage: ccsh check [-h] FILE
+Usage: ccsh check [-h] [--plugin=PLUGIN]... FILE
 ```
 
 ## What is checked
@@ -44,6 +45,20 @@ Plain and gzip-compressed files are both accepted.
 - every node, leaf and leaf edge in the dependency lens points to a node or file,
 - every leaf names a declared namespace and parent, and every namespace a declared parent,
 - no leaf and no namespace is its own ancestor: a chain of parents that loops back is reported as cyclic.
+
+**Plugin lenses.** A lens a plugin brings, `plugin:<id>`, is checked for its envelope: a `dataVersion`, and
+optionally `nodes` and `data`. Its content is checked only against a plugin you pass with `--plugin`:
+
+```bash
+ccsh check combined.cc.json --plugin report.ccplugin
+```
+
+- the lens has the `dataVersion` the plugin's manifest declares,
+- every entry in `nodes` points to a node and matches the manifest's `nodeSchema`,
+- `data` matches the manifest's `dataSchema`,
+- the lens carries no part the manifest declares no schema for.
+
+A plugin lens without a matching `--plugin` is not checked further: the tool prints a warning and still succeeds.
 
 A legacy 1.x file is not validated. The tool stops with the hint to upgrade it with
 [`ccsh convert`](/docs/filter/convert) first.

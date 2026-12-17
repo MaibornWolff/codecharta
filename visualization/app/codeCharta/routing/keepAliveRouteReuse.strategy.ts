@@ -3,8 +3,13 @@ import { ActivatedRouteSnapshot, DetachedRouteHandle, RouteReuseStrategy } from 
 export class KeepAliveRouteReuseStrategy implements RouteReuseStrategy {
     private readonly detachedHandles = new Map<string, DetachedRouteHandle>()
 
+    /** A route with parameters serves several views, so each of them is kept alive by its own URL. */
     private routeKey(route: ActivatedRouteSnapshot): string | null {
-        return route.routeConfig?.path ?? null
+        const path = route.routeConfig?.path
+        if (path === undefined) {
+            return null
+        }
+        return path.includes(":") ? route.url.map(segment => segment.path).join("/") : path
     }
 
     shouldDetach(route: ActivatedRouteSnapshot): boolean {
@@ -34,6 +39,6 @@ export class KeepAliveRouteReuseStrategy implements RouteReuseStrategy {
     }
 
     shouldReuseRoute(future: ActivatedRouteSnapshot, current: ActivatedRouteSnapshot): boolean {
-        return future.routeConfig === current.routeConfig
+        return future.routeConfig === current.routeConfig && this.routeKey(future) === this.routeKey(current)
     }
 }

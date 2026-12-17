@@ -1,6 +1,6 @@
 import { LocationStrategy } from "@angular/common"
 import { provideHttpClient, withInterceptorsFromDi, withXhr } from "@angular/common/http"
-import { APP_INITIALIZER, ApplicationConfig } from "@angular/core"
+import { APP_INITIALIZER, ApplicationConfig, provideAppInitializer } from "@angular/core"
 import { provideRouter, RouteReuseStrategy, Routes } from "@angular/router"
 import { provideEffects } from "@ngrx/effects"
 import { provideStore } from "@ngrx/store"
@@ -12,12 +12,13 @@ import { localSourceEffects } from "app/codeCharta/features/localSource/effects/
 import { mapExplorerEffects } from "app/codeCharta/features/mapExplorer/effects/mapExplorer.effects"
 import { metricsBarEffects } from "app/codeCharta/features/metricsBar/effects/metricsBar.effects"
 import { navBarEffects } from "app/codeCharta/features/navBar/effects/navBar.effects"
+import { initializePlugins } from "app/codeCharta/features/plugins/facade"
 import { sharedEffects } from "app/codeCharta/features/shared/effects/shared.effects"
 import { loadEffects } from "app/codeCharta/load/effects/load.effects"
 import { CloseDialogsOfLeftViewEffect } from "app/codeCharta/routing/closeDialogsOfLeftView.effect"
 import { KeepAliveRouteReuseStrategy } from "app/codeCharta/routing/keepAliveRouteReuse.strategy"
 import { QueryPreservingHashLocationStrategy } from "app/codeCharta/routing/queryPreservingHashLocation.strategy"
-import { routePaths } from "app/codeCharta/routing/routePaths"
+import { PLUGIN_VIEW_ROUTE_PATH, routePaths } from "app/codeCharta/routing/routePaths"
 import { showSpinnerBeforeBuildingView } from "app/codeCharta/routing/showSpinnerBeforeBuildingView.guard"
 import { appReducers, setStateMiddleware } from "app/codeCharta/stores/rootStore/store"
 import { domainViewEffects } from "app/codeCharta/views/domainView/effects/domainView.effects"
@@ -35,6 +36,11 @@ export const routes: Routes = [
         path: routePaths.dependencies,
         canActivate: [showSpinnerBeforeBuildingView],
         loadComponent: () => import("app/codeCharta/views/dependencyView/dependencyView.component").then(m => m.DependencyViewComponent)
+    },
+    {
+        path: PLUGIN_VIEW_ROUTE_PATH,
+        canActivate: [showSpinnerBeforeBuildingView],
+        loadComponent: () => import("app/codeCharta/views/pluginView/pluginView.component").then(m => m.PluginViewComponent)
     }
 ]
 
@@ -65,6 +71,8 @@ export const appConfig: ApplicationConfig = {
             ...domainViewEffects,
             ...mapExplorerEffects
         ]),
+
+        provideAppInitializer(initializePlugins),
 
         {
             provide: APP_INITIALIZER,

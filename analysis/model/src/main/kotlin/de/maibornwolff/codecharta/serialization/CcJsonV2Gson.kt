@@ -13,10 +13,12 @@ import de.maibornwolff.codecharta.model.AttributeType
 import de.maibornwolff.codecharta.model.AttributeTypeDeserializer
 import de.maibornwolff.codecharta.model.AttributeTypeSerializer
 import de.maibornwolff.codecharta.model.DomainLens
+import de.maibornwolff.codecharta.model.PluginLens
 import de.maibornwolff.codecharta.serialization.dto.ClustersLensDto
 import de.maibornwolff.codecharta.serialization.dto.DependencyLensDto
 import de.maibornwolff.codecharta.serialization.dto.LensesDto
 import de.maibornwolff.codecharta.serialization.dto.MetricsLensDto
+import de.maibornwolff.codecharta.serialization.dto.PluginLensDto
 import java.lang.reflect.Type
 
 object CcJsonV2Gson {
@@ -50,6 +52,7 @@ object CcJsonV2Gson {
             src.domain?.let { writeDomain(out, it) }
             src.clusters?.let { writeMember(out, CLUSTERS_KEY, it) }
             src.opaqueLenses.forEach { (lensName, lensValue) -> writeMember(out, lensName, lensValue) }
+            src.pluginLenses.forEach { (pluginId, lens) -> writeMember(out, PluginLens.keyOf(pluginId), lens) }
             out.endObject()
         }
 
@@ -80,12 +83,16 @@ object CcJsonV2Gson {
                     ?: DependencyLensDto()
             val domain = jsonObject.get(DOMAIN_KEY)?.let { context.deserialize<DomainLens>(it, DomainLens::class.java) }
             val clusters = jsonObject.get(CLUSTERS_KEY)?.let { context.deserialize<ClustersLensDto>(it, ClustersLensDto::class.java) }
-            val opaqueLenses =
+            val (pluginEntries, untypedEntries) =
                 jsonObject
                     .entrySet()
                     .filter { it.key !in TYPED_LENS_KEYS }
-                    .associate { it.key to it.value }
-            return LensesDto(metrics, dependency, domain, clusters, opaqueLenses)
+                    .partition { it.key.startsWith(PluginLens.KEY_PREFIX) }
+            val pluginLenses =
+                pluginEntries.associate { (key, value) ->
+                    key.removePrefix(PluginLens.KEY_PREFIX) to context.deserialize<PluginLensDto>(value, PluginLensDto::class.java)
+                }
+            return LensesDto(metrics, dependency, domain, clusters, untypedEntries.associate { it.key to it.value }, pluginLenses)
         }
     }
 }

@@ -40,6 +40,8 @@ open class ProjectBuilder(
 
     private var opaqueLenses: Map<String, JsonElement> = emptyMap()
 
+    private var pluginLenses: Map<String, PluginLens> = emptyMap()
+
     private var domainLens: DomainLens? = null
 
     private var clustersLens: ClustersLens = ClustersLens()
@@ -52,6 +54,11 @@ open class ProjectBuilder(
 
     fun withOpaqueLenses(opaqueLenses: Map<String, JsonElement>): ProjectBuilder {
         this.opaqueLenses = opaqueLenses
+        return this
+    }
+
+    fun withPluginLenses(pluginLenses: Map<String, PluginLens>): ProjectBuilder {
+        this.pluginLenses = pluginLenses
         return this
     }
 
@@ -113,7 +120,8 @@ open class ProjectBuilder(
                     ),
                 domain = domainLens,
                 clusters = clustersLens,
-                opaqueLenses = opaqueLenses
+                opaqueLenses = opaqueLenses,
+                pluginLenses = pluginLenses
             )
         )
     }
@@ -356,6 +364,7 @@ open class ProjectBuilder(
                     lenses.allAttributeDescriptors().toMutableMap(),
                     blacklist
                 ).withOpaqueLenses(lenses.opaqueLenses)
+                    .withPluginLenses(lenses.pluginLenses)
                     .withClustersLens(lenses.clusters)
                     .withCommitHash(commitHash)
                     .withDependencyLens(

@@ -1,0 +1,25 @@
+{
+  "id": "todos",
+  "name": "TODO markers",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "description": "Lists the files with TODO and FIXME comments",
+  "lens": {
+    "dataVersion": 1,
+    "nodeSchema": {
+      "type": "object",
+      "properties": {
+        "todos": { "type": "integer", "minimum": 0 },
+        "fixmes": { "type": "integer", "minimum": 0 }
+      },
+      "required": ["todos", "fixmes"],
+      "additionalProperties": false
+    },
+    "dataSchema": {
+      "type": "object",
+      "properties": { "scannedFiles": { "type": "integer", "minimum": 0 } },
+      "required": ["scannedFiles"],
+      "additionalProperties": false
+    }
+  }
+}

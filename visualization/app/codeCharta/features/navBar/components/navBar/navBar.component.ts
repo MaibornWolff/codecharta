@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject } from "@angular/core"
 import { toSignal } from "@angular/core/rxjs-interop"
 import { FileStoreReadWindow } from "../../../../stores/fileStore/fileStore.facade"
 import { Export3DMapDialogComponent, Export3DMapDialogStore } from "../../../3dPrint/facade"
+import { PluginsButtonComponent } from "../../../plugins/facade"
 import { HEIGHT_CSS_VARIABLE, PublishesHeightDirective } from "../../../shared/facade"
 import { DeltaSelectorComponent } from "../deltaSelector/deltaSelector.component"
 import { MapSelectorComponent } from "../mapSelector/mapSelector.component"
@@ -19,6 +20,7 @@ import { ViewSwitcherComponent } from "../viewSwitcher/viewSwitcher.component"
         NavBarFolderButtonComponent,
         MapSelectorComponent,
         DeltaSelectorComponent,
+        PluginsButtonComponent,
         SettingsButtonComponent,
         ViewSwitcherComponent
     ],

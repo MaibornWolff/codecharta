@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/)
 - **Swift dependencies**: `dependencyparser` draws the dependencies between Swift files, across the modules of each
   `Package.swift`, with extensions in other files tied to the type they extend and SwiftUI modifiers to the file that
   adds them.
+- **Plugin lenses**: `merge` and `modify` keep the data a plugin brings with each file, and `check --plugin` checks that
+  data against the plugin it belongs to.
 
 ### Fixed 🐞
 

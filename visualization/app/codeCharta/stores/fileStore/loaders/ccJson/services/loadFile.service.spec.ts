@@ -128,7 +128,8 @@ describe("loadFileService", () => {
                     domainWords: {},
                     dependencyLevels: {},
                     dependencyDeclarations: {},
-                    clusterings: {}
+                    clusterings: {},
+                    pluginLenses: {}
                 }
             }
         }

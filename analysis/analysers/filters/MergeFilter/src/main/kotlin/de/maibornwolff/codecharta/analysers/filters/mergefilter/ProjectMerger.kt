@@ -4,12 +4,15 @@ import com.google.gson.JsonElement
 import de.maibornwolff.codecharta.model.BlacklistItem
 import de.maibornwolff.codecharta.model.ClustersLens
 import de.maibornwolff.codecharta.model.DomainLens
+import de.maibornwolff.codecharta.model.LensMergeException
 import de.maibornwolff.codecharta.model.LensSet
 import de.maibornwolff.codecharta.model.MutableNode
+import de.maibornwolff.codecharta.model.PluginLens
 import de.maibornwolff.codecharta.model.Project
 import de.maibornwolff.codecharta.model.ProjectBuilder
 import de.maibornwolff.codecharta.model.carriesData
 import de.maibornwolff.codecharta.model.nodeIdsOf
+import de.maibornwolff.codecharta.util.Logger
 
 class ProjectMerger(private val projects: List<Project>, private val nodeMerger: NodeMergerStrategy) {
     fun merge(): Project = when {
@@ -18,26 +21,51 @@ class ProjectMerger(private val projects: List<Project>, private val nodeMerger:
         else -> throw MergeException("API versions not supported.")
     }
 
-    private fun mergeCompatibleProjects(): Project {
-        val mergedNodes = mergeProjectNodes()
-        return ProjectBuilder(nodes = mergedNodes, blacklist = mergeBlacklist())
-            .withCommitHash(mergedCommitHash)
-            .buildFromLenses(
-                LensSet(
-                    metrics = mergedMetricsLens,
-                    dependency = mergedDependencyLens,
-                    domain = mergedDomainLens,
-                    clusters = clustersResolvedAgainst(mergedNodes),
-                    opaqueLenses = mergedOpaqueLenses
-                )
+    private val mergedNodes: List<MutableNode> by lazy { mergeProjectNodes() }
+
+    // A resolver can leave a node out of the merged tree, and no lens entry may outlive its node
+    private val mergedNodeIds: Set<String> by lazy { nodeIdsOf(mergedNodes.single().toNode()) }
+
+    private fun mergeCompatibleProjects(): Project = ProjectBuilder(nodes = mergedNodes, blacklist = mergeBlacklist())
+        .withCommitHash(mergedCommitHash)
+        .buildFromLenses(
+            LensSet(
+                metrics = mergedMetricsLens,
+                dependency = mergedDependencyLens,
+                domain = mergedDomainLens,
+                clusters = resolvedClustersLens,
+                opaqueLenses = mergedOpaqueLenses,
+                pluginLenses = resolvedPluginLenses
             )
+        )
+
+    private val resolvedPluginLenses: Map<String, PluginLens>
+        get() = mergedPluginLenses.mapValues { (pluginId, lens) ->
+            if (lens.nodes.isEmpty()) return@mapValues lens
+            val resolved = lens.keepingNodesOf(mergedNodeIds)
+            val droppedCount = lens.nodes.size - resolved.nodes.size
+            if (droppedCount > 0) {
+                Logger.warn { "Dropping $droppedCount '${PluginLens.keyOf(pluginId)}' entries whose node is not in the merged map." }
+            }
+            resolved
+        }
+
+    private val mergedPluginLenses: Map<String, PluginLens> by lazy {
+        val merged = LinkedHashMap<String, PluginLens>()
+        projects.flatMap { it.lenses.pluginLenses.entries }.forEach { (pluginId, lens) ->
+            merged[pluginId] = merged[pluginId]?.let { mergePluginLens(it, lens, pluginId) } ?: lens
+        }
+        merged
     }
 
-    // A resolver can leave a node out of the merged tree, and a member must not outlive its node
-    private fun clustersResolvedAgainst(mergedNodes: List<MutableNode>): ClustersLens {
-        if (!mergedClustersLens.carriesData) return mergedClustersLens
-        return mergedClustersLens.droppingUnresolvedMembers(nodeIdsOf(mergedNodes.single().toNode()))
+    private fun mergePluginLens(existing: PluginLens, incoming: PluginLens, pluginId: String): PluginLens = try {
+        existing.merge(incoming, pluginId)
+    } catch (e: LensMergeException) {
+        throw MergeException(e.message.orEmpty())
     }
+
+    private val resolvedClustersLens: ClustersLens
+        get() = if (mergedClustersLens.carriesData) mergedClustersLens.droppingUnresolvedMembers(mergedNodeIds) else mergedClustersLens
 
     private val mergedOpaqueLenses: Map<String, JsonElement> by lazy {
         val merged = LinkedHashMap<String, JsonElement>()

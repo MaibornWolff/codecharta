@@ -28,8 +28,13 @@ class LensesDto(
     val domain: DomainLens? = null,
     // Null rather than empty, so a lens that carries nothing leaves no key on the wire.
     val clusters: ClustersLensDto? = null,
-    val opaqueLenses: Map<String, JsonElement> = emptyMap()
+    val opaqueLenses: Map<String, JsonElement> = emptyMap(),
+    // By plugin id, without the `plugin:` prefix of the lens key.
+    val pluginLenses: Map<String, PluginLensDto> = emptyMap()
 )
+
+// The content belongs to the plugin, so it stays a JSON tree that is written back exactly as it was read.
+class PluginLensDto(val dataVersion: Int? = null, val nodes: Map<String, JsonElement>? = null, val data: JsonElement? = null)
 
 class ClustersLensDto(val clusterings: Map<String, ClusteringDto>? = null)
 

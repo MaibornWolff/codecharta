@@ -524,7 +524,8 @@ describe("IndexedDBWriter", () => {
                 ...fileSettings,
                 dependencyLevels: {},
                 dependencyDeclarations: {},
-                clusterings: {}
+                clusterings: {},
+                pluginLenses: {}
             })
             expect(restored.files[0].selectedAs).toBe("Partial")
         })

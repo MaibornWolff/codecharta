@@ -1,15 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, input } from "@angular/core"
+import { ChangeDetectionStrategy, Component, computed, inject, input } from "@angular/core"
 import { RouterLink, RouterLinkActive } from "@angular/router"
-import { routeLinks, ViewId } from "../../../../routing/routePaths"
+import { linkOfView, ViewId } from "../../../../routing/routePaths"
+import { ViewRegistryStore } from "../../../../routing/viewRegistry.store"
 import { injectIsRadialLayout } from "../../../shared/facade"
 import { ModeToggleComponent } from "../modeToggle/modeToggle.component"
 import { Print3DButtonComponent } from "../print3DButton/print3DButton.component"
-
-const groupLabels: Record<ViewId, string> = {
-    metrics: "Metric modes",
-    domain: "Domain modes",
-    dependencies: "Dependency modes"
-}
 
 @Component({
     selector: "cc-view-mode-bar",
@@ -21,8 +16,10 @@ const groupLabels: Record<ViewId, string> = {
 export class ViewModeBarComponent {
     readonly view = input.required<ViewId>()
 
-    readonly routeLinks = routeLinks
-    readonly groupLabel = computed(() => groupLabels[this.view()])
+    private readonly viewRegistryStore = inject(ViewRegistryStore)
+
+    readonly viewLink = computed(() => linkOfView(this.view()))
+    readonly groupLabel = computed(() => this.viewRegistryStore.descriptorOf(this.view())?.modeGroupLabel ?? "")
 
     readonly isRadialLayout = injectIsRadialLayout()
 }

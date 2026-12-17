@@ -218,6 +218,7 @@ exports[`AggregationGenerator aggregation of four maps 1`] = `
       "domainWords": {},
       "edges": [],
       "markedPackages": [],
+      "pluginLenses": {},
     },
   },
 }
@@ -350,6 +351,7 @@ exports[`AggregationGenerator aggregation of two maps 1`] = `
       "domainWords": {},
       "edges": [],
       "markedPackages": [],
+      "pluginLenses": {},
     },
   },
 }

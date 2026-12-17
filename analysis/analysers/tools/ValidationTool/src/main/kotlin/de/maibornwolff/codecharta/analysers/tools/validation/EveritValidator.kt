@@ -1,20 +1,19 @@
 package de.maibornwolff.codecharta.analysers.tools.validation
 
 import de.maibornwolff.codecharta.model.ClusterMembership
-import de.maibornwolff.codecharta.model.NodeType
 import de.maibornwolff.codecharta.serialization.ApiVersion
 import de.maibornwolff.codecharta.serialization.CompressedStreamHandler
 import de.maibornwolff.codecharta.serialization.LegacyFileException
 import de.maibornwolff.codecharta.util.Logger
 import org.everit.json.schema.Schema
 import org.everit.json.schema.loader.SchemaLoader
-import org.json.JSONArray
 import org.json.JSONObject
 import org.json.JSONTokener
 import java.io.InputStream
 
-class EveritValidator(private var schemaPath: String) : Validator {
+class EveritValidator(private var schemaPath: String, pluginManifests: List<PluginManifest> = emptyList()) : Validator {
     private var schema = loadSchema()
+    private val pluginLensValidator = PluginLensValidator(pluginManifests)
 
     private fun loadSchema(): Schema {
         val input = this.javaClass.classLoader.getResourceAsStream(schemaPath)
@@ -35,7 +34,9 @@ class EveritValidator(private var schemaPath: String) : Validator {
         content.close()
         rejectLegacyDocument(json)
         schema.validate(json)
-        checkReferentialIntegrity(json)
+        val declaredNodeIds = DeclaredNodeIds.of(json)
+        checkReferentialIntegrity(json, declaredNodeIds)
+        pluginLensValidator.validate(json, declaredNodeIds)
     }
 
     private fun rejectLegacyDocument(json: JSONObject) {
@@ -47,13 +48,10 @@ class EveritValidator(private var schemaPath: String) : Validator {
         }
     }
 
-    private fun checkReferentialIntegrity(json: JSONObject) {
-        val files = json.optJSONArray("files") ?: return
-        val nodeIds = HashSet<String>()
-        val fileNodeIds = HashSet<String>()
-        for (index in 0 until files.length()) {
-            collectNodeIds(files.getJSONObject(index), nodeIds, fileNodeIds)
-        }
+    private fun checkReferentialIntegrity(json: JSONObject, declaredNodeIds: DeclaredNodeIds) {
+        if (json.optJSONArray("files") == null) return
+        val nodeIds = declaredNodeIds.all
+        val fileNodeIds = declaredNodeIds.files
 
         val lenses = json.optJSONObject("lenses") ?: return
         val dependency = lenses.optJSONObject("dependency")
@@ -215,16 +213,6 @@ class EveritValidator(private var schemaPath: String) : Validator {
         if (leaves == null || leaves.isEmpty) return emptyList()
         val isDeclared = leaves.optJSONObject(nodeId)?.has(leafKey) == true
         return if (isDeclared) emptyList() else listOf("leaf edge with unknown ${end.leafKey} '$leafKey'")
-    }
-
-    private fun collectNodeIds(fileNode: JSONObject, nodeIds: MutableSet<String>, fileNodeIds: MutableSet<String>) {
-        val id = fileNode.getString("id")
-        nodeIds.add(id)
-        if (fileNode.optString("type") == NodeType.File.name) fileNodeIds.add(id)
-        val children: JSONArray = fileNode.optJSONArray("children") ?: return
-        for (index in 0 until children.length()) {
-            collectNodeIds(children.getJSONObject(index), nodeIds, fileNodeIds)
-        }
     }
 
     private enum class LeafEdgeEnd(val idKey: String, val leafKey: String) {

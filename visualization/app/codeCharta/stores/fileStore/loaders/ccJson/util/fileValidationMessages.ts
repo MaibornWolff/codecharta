@@ -8,6 +8,7 @@ export const ERROR_MESSAGES = {
     nodeIdsNotUnique: "Node ids are not unique.",
     unresolvedEdgeEndpoint: "Dependency edge dropped: an endpoint id does not resolve to a node.",
     unresolvedDomainWordsNodeId: "Domain lens word bank dropped: the node id does not resolve to a node.",
+    unresolvedPluginLensNodeId: "Plugin lens entry dropped: the node id does not resolve to a node.",
     nodesEmpty: "The nodes array is empty. At least one node is required.",
     notAllFoldersAreFixed: "If at least one direct sub-folder of root is marked as fixed, all direct sub-folders of root must be fixed.",
     fixedFoldersOutOfBounds: "Coordinates of fixed folders must be within a range of 0 and 100.",

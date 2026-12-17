@@ -1,0 +1,102 @@
+<dialog #dialog class="modal" data-testid="plugin-manager-dialog">
+    <div class="modal-box max-w-2xl">
+        <h2 class="mb-2 text-2xl font-bold">Plugins</h2>
+        <p class="mb-4 text-sm text-base-content/70">A plugin adds views of its own and reads the data it brings in your maps.</p>
+
+        @if (pendingImport(); as pendingImport) {
+            <div role="alert" class="alert alert-warning mb-4 flex flex-col items-start gap-2" data-testid="plugin-import-confirmation">
+                <p>
+                    <strong>{{ pendingImport.pluginPackage.manifest.name }} {{ pendingImport.pluginPackage.manifest.version }}</strong>
+                    runs code with full access to CodeCharta and the maps you load. Import it only if you trust where it comes from.
+                </p>
+                @if (pendingImport.replaced; as replaced) {
+                    <p>It replaces version {{ replaced.version }}.</p>
+                }
+                <div class="flex gap-2">
+                    <button type="button" class="btn btn-sm btn-primary" data-testid="plugin-import-confirm" (click)="confirmImport()">
+                        Import
+                    </button>
+                    <button type="button" class="btn btn-sm" (click)="cancelImport()">Cancel</button>
+                </div>
+            </div>
+        }
+        @if (importProblem(); as importProblem) {
+            <div role="alert" class="alert alert-error mb-4" data-testid="plugin-import-problem">{{ importProblem }}</div>
+        }
+
+        <ul class="mb-4 flex flex-col gap-3" data-testid="plugin-list">
+            @for (plugin of plugins(); track plugin.manifest.id) {
+                <li class="rounded-box border border-base-300 p-3" [attr.data-testid]="'plugin-' + plugin.manifest.id">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <span class="font-semibold">{{ plugin.manifest.name }}</span>
+                            <span class="text-sm text-base-content/60">{{ plugin.manifest.version }}</span>
+                        </div>
+                        @if (plugin.origin === "imported") {
+                            <div class="flex items-center gap-2">
+                                <input
+                                    type="checkbox"
+                                    class="toggle toggle-sm"
+                                    [checked]="plugin.isEnabled"
+                                    [attr.aria-label]="'Turn ' + plugin.manifest.name + ' on'"
+                                    [attr.data-testid]="'plugin-toggle-' + plugin.manifest.id"
+                                    (change)="setEnabled(plugin, $any($event.target).checked)"
+                                />
+                                <button
+                                    type="button"
+                                    class="btn btn-ghost btn-xs"
+                                    [attr.data-testid]="'plugin-remove-' + plugin.manifest.id"
+                                    (click)="remove(plugin)"
+                                >
+                                    Remove
+                                </button>
+                            </div>
+                        } @else {
+                            <span class="text-sm text-base-content/60">From the plugins folder</span>
+                        }
+                    </div>
+                    @if (plugin.manifest.description) {
+                        <p class="text-sm">{{ plugin.manifest.description }}</p>
+                    }
+                    <p class="text-xs text-base-content/60">
+                        {{ plugin.manifest.id }} ·
+                        @if (plugin.manifest.lens; as lens) {
+                            reads its lens, data version {{ lens.dataVersion }}
+                        } @else {
+                            brings no lens
+                        }
+                    </p>
+                    @if (plugin.problem) {
+                        <p class="text-sm text-error" [attr.data-testid]="'plugin-problem-' + plugin.manifest.id">{{ plugin.problem }}</p>
+                    }
+                </li>
+            } @empty {
+                <li class="text-sm text-base-content/70">No plugin is installed.</li>
+            }
+        </ul>
+
+        @if (pluginsFolderPath) {
+            <p class="mb-2 text-sm text-base-content/70">Plugins in {{ pluginsFolderPath }} start with CodeCharta.</p>
+        }
+        @for (folderProblem of folderProblems(); track folderProblem) {
+            <p class="text-sm text-error">{{ folderProblem }}</p>
+        }
+
+        <div class="modal-action items-center justify-between">
+            <label class="btn btn-primary">
+                Import plugin…
+                <input
+                    type="file"
+                    class="hidden"
+                    accept=".ccplugin,.zip"
+                    data-testid="plugin-import-input"
+                    (change)="readPackage($any($event.target))"
+                />
+            </label>
+            <button type="button" class="btn" (click)="close()">Close</button>
+        </div>
+    </div>
+    <form method="dialog" class="modal-backdrop">
+        <button>close</button>
+    </form>
+</dialog>

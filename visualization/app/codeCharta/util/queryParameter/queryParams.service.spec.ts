@@ -293,4 +293,52 @@ describe("QueryParamsService", () => {
             expect(window.location.hash).toBe("#/domain")
         })
     })
+
+    describe("a single parameter", () => {
+        it("should read a parameter by its name", () => {
+            // Arrange
+            setUrl("http://localhost?file=valid.json&p.report.range=%221y%22")
+
+            // Act
+            const value = queryParamsService.getParameter("p.report.range")
+
+            // Assert
+            expect(value).toBe('"1y"')
+        })
+
+        it("should write a parameter and keep the others when a file parameter is present", () => {
+            // Arrange
+            setUrl("http://localhost/?file=valid.json&area=rloc")
+
+            // Act
+            queryParamsService.writeParameter("p.report.range", '"1y"')
+
+            // Assert
+            expect(new URL(window.location.href).searchParams.get("p.report.range")).toBe('"1y"')
+            expect(new URL(window.location.href).searchParams.get("area")).toBe("rloc")
+        })
+
+        it("should not write a parameter when no file parameter is present", () => {
+            // Arrange
+            setUrl("http://localhost/")
+
+            // Act
+            queryParamsService.writeParameter("p.report.range", '"1y"')
+
+            // Assert
+            expect(window.location.search).toBe("")
+        })
+
+        it("should remove a parameter and keep the others", () => {
+            // Arrange
+            setUrl("http://localhost/?file=valid.json&p.report.range=%221y%22&area=rloc")
+
+            // Act
+            queryParamsService.removeParameter("p.report.range")
+
+            // Assert
+            expect(new URL(window.location.href).searchParams.has("p.report.range")).toBe(false)
+            expect(new URL(window.location.href).searchParams.get("area")).toBe("rloc")
+        })
+    })
 })

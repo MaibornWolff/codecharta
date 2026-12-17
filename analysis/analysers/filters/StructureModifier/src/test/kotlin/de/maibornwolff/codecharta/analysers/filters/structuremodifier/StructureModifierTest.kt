@@ -400,6 +400,46 @@ class StructureModifierTest {
     }
 
     @Test
+    fun `should move the plugin lens entries with their files when setting a new root`() {
+        // Act
+        val cliResult = executeForOutput("", arrayOf(PLUGIN_PROJECT, "-s=/root/src"))
+
+        // Assert
+        assertThat(cliResult).contains(""""plugin:report":{"dataVersion":1,"nodes":{"$ID_OF_MAIN_FILE1_AFTER_SET_ROOT":{"isTest":false}}""")
+        assertThat(cliResult).contains(""""data":{"generatedBy":"report-producer"}""")
+    }
+
+    @Test
+    fun `should move the plugin lens entries with their files when moving nodes`() {
+        // Act
+        val cliResult = executeForOutput("", arrayOf(PLUGIN_PROJECT, "-f=/root/src/main", "-t=/root/moved"))
+
+        // Assert
+        assertThat(cliResult).contains(""""$ID_OF_MAIN_FILE1_AFTER_MOVE":{"isTest":false}""")
+        assertThat(cliResult).contains(""""$ID_OF_ROOT":{"owner":"team-a"}""")
+        assertThat(cliResult).doesNotContain(ID_OF_SRC_MAIN_FILE1)
+    }
+
+    @Test
+    fun `should drop the plugin lens entries of removed files`() {
+        // Act
+        val cliResult = executeForOutput("", arrayOf(PLUGIN_PROJECT, "-r=/root/src/main"))
+
+        // Assert
+        assertThat(cliResult).contains(""""plugin:report":{"dataVersion":1,"nodes":{"$ID_OF_ROOT":{"owner":"team-a"}}""")
+        assertThat(cliResult).doesNotContain("isTest")
+    }
+
+    @Test
+    fun `should exit zero when restructuring a project carrying a plugin lens`() {
+        // Act
+        val exitCode = CommandLine(StructureModifier()).execute(PLUGIN_PROJECT, "-s=/root/src")
+
+        // Assert
+        assertThat(exitCode).isZero()
+    }
+
+    @Test
     fun `should refuse to restructure a project carrying an opaque lens that references node ids`() {
         // when
         val exitCode = CommandLine(StructureModifier()).execute(SECURITY_PROJECT, "-s=/root/src")
@@ -427,6 +467,7 @@ class StructureModifierTest {
         private const val DOMAIN_PROJECT = "src/test/resources/sample_project_with_domain.cc.json"
         private const val CLUSTERS_PROJECT = "src/test/resources/sample_project_with_clusters.cc.json"
         private const val SECURITY_PROJECT = "src/test/resources/sample_project_with_security.cc.json"
+        private const val PLUGIN_PROJECT = "src/test/resources/sample_project_with_plugin.cc.json"
 
         // sha-256("<type><canonical path>") truncated to 16 chars, the same rule the 2.0 writer applies.
         private const val ID_OF_ROOT = "164ddff4bb1345e1"

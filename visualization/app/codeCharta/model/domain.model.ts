@@ -39,6 +39,16 @@ export interface ClusteringData {
 
 export type ClusteringsData = Record<string, ClusteringData>
 
+/** A plugin's lens with its node ids re-keyed to paths. Its content is checked only against the plugin's manifest. */
+export interface PluginLensData {
+    dataVersion: number
+    nodes: Record<string, unknown>
+    data?: unknown
+}
+
+/** By plugin id. */
+export type PluginLensesData = Record<string, PluginLensData>
+
 export interface CCFile {
     map: CodeMapNode
     settings: {
@@ -51,6 +61,7 @@ export interface CCFile {
             dependencyLevels: DependencyLevelData
             dependencyDeclarations: DependencyDeclarationData
             clusterings: ClusteringsData
+            pluginLenses: PluginLensesData
         }
     }
     fileMeta: FileMeta

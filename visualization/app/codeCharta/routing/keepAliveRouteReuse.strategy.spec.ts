@@ -56,4 +56,32 @@ describe("KeepAliveRouteReuseStrategy", () => {
         expect(strategy.shouldReuseRoute(metrics, metrics)).toBe(true)
         expect(strategy.shouldReuseRoute(metrics, domain)).toBe(false)
     })
+
+    describe("for a route with parameters", () => {
+        const pluginRouteConfig = { path: "plugin/:pluginId/:viewId" }
+        const pluginRouteFor = (...segments: string[]): ActivatedRouteSnapshot =>
+            ({ routeConfig: pluginRouteConfig, url: segments.map(path => ({ path })) }) as unknown as ActivatedRouteSnapshot
+
+        it("should keep each view it serves alive by its own URL", () => {
+            // Arrange
+            const reportHandle = {} as DetachedRouteHandle
+
+            // Act
+            strategy.store(pluginRouteFor("plugin", "report", "overview"), reportHandle)
+
+            // Assert
+            expect(strategy.retrieve(pluginRouteFor("plugin", "report", "overview"))).toBe(reportHandle)
+            expect(strategy.shouldAttach(pluginRouteFor("plugin", "other", "overview"))).toBe(false)
+        })
+
+        it("should not reuse one view's component for another view of the same route", () => {
+            // Arrange
+            const report = pluginRouteFor("plugin", "report", "overview")
+            const other = pluginRouteFor("plugin", "other", "overview")
+
+            // Act & Assert
+            expect(strategy.shouldReuseRoute(report, report)).toBe(true)
+            expect(strategy.shouldReuseRoute(report, other)).toBe(false)
+        })
+    })
 })

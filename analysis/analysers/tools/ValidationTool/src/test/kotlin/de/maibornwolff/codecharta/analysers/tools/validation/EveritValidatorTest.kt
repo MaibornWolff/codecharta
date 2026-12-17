@@ -13,6 +13,7 @@ import de.maibornwolff.codecharta.model.LensSet
 import de.maibornwolff.codecharta.model.Node
 import de.maibornwolff.codecharta.model.NodeId
 import de.maibornwolff.codecharta.model.NodeType
+import de.maibornwolff.codecharta.model.PluginLens
 import de.maibornwolff.codecharta.model.Project
 import de.maibornwolff.codecharta.serialization.LegacyFileException
 import de.maibornwolff.codecharta.serialization.ProjectDeserializer
@@ -114,7 +115,7 @@ class EveritValidatorTest {
     fun `should keep the bundled and published 2_0 schemas in sync with a representative project`() {
         // Arrange: a 2.0 project exercising meta.commitHash, per-node contentHash, node + edge metrics,
         // attribute types and descriptors, the dependency lens's graph flags, node levels and whole logical
-        // layer, and an opaque domain lens. Because the strict 2.0 schema forbids unknown properties, a new
+        // layer, an opaque domain lens and a plugin lens. Because the strict 2.0 schema forbids unknown properties, a new
         // field on the CcJsonV2 DTO would serialize here and fail both validations until the schemas catch up.
         val appNode = Node("App.kt", NodeType.File, mapOf("rloc" to 120.0, "mcc" to 8.0), "", setOf(), checksum = "abc123")
         val otherNode = Node("Other.kt", NodeType.File, mapOf("rloc" to 30.0), "", setOf(), checksum = "def456")
@@ -182,7 +183,12 @@ class EveritValidatorTest {
                                     leafEdges = leafEdges
                                 )
                         )
-                    }.copy(opaqueLenses = mapOf("domain" to JsonParser.parseString(domainLens))),
+                    }.copy(
+                        opaqueLenses = mapOf("domain" to JsonParser.parseString(domainLens)),
+                        pluginLenses = mapOf(
+                            "report" to PluginLens(1, mapOf(appId to JsonParser.parseString("{}")), JsonParser.parseString("[]"))
+                        )
+                    ),
                 commitHash = "a1b2c3d"
             )
         val json = ProjectSerializer.serializeToString(project)
@@ -626,6 +632,64 @@ class EveritValidatorTest {
             validator.validate(ByteArrayInputStream(wordWithoutFrequency.toByteArray()))
         }
     }
+
+    @Test
+    fun `should accept a plugin lens whose envelope holds a data version, node entries and data`() {
+        // Arrange
+        val document = documentWithLenses(""""plugin:report":{"dataVersion":1,"nodes":{"app-id":{"isTest":true}},"data":[1,2]}""")
+
+        // Act + Assert
+        validator.validate(document.byteInputStream())
+    }
+
+    @Test
+    fun `should reject a plugin lens without a data version`() {
+        // Arrange
+        val document = documentWithLenses(""""plugin:report":{"nodes":{}}""")
+
+        // Act + Assert
+        assertFailsWith(ValidationException::class) { validator.validate(document.byteInputStream()) }
+    }
+
+    @Test
+    fun `should reject a plugin lens whose data version is below one`() {
+        // Arrange
+        val document = documentWithLenses(""""plugin:report":{"dataVersion":0}""")
+
+        // Act + Assert
+        assertFailsWith(ValidationException::class) { validator.validate(document.byteInputStream()) }
+    }
+
+    @Test
+    fun `should reject a plugin lens with a key outside its envelope`() {
+        // Arrange
+        val document = documentWithLenses(""""plugin:report":{"dataVersion":1,"extra":{}}""")
+
+        // Act + Assert
+        assertFailsWith(ValidationException::class) { validator.validate(document.byteInputStream()) }
+    }
+
+    @Test
+    fun `should reject a lens with the plugin prefix whose id is not a valid plugin id`() {
+        // Arrange
+        val document = documentWithLenses(""""plugin:Report_1":{"dataVersion":1}""")
+
+        // Act + Assert
+        assertFailsWith(ValidationException::class) { validator.validate(document.byteInputStream()) }
+    }
+
+    @Test
+    fun `should accept an unknown lens without the plugin prefix as it is`() {
+        // Arrange
+        val document = documentWithLenses(""""experimental":{"anything":[1]}""")
+
+        // Act + Assert
+        validator.validate(document.byteInputStream())
+    }
+
+    private fun documentWithLenses(lenses: String): String = """{"meta":{"projectName":"p","apiVersion":"2.1","checksum":"x"},""" +
+        """"files":[{"id":"root-id","name":"root","type":"Folder","children":[{"id":"app-id","name":"App.kt","type":"File"}]}],""" +
+        """"lenses":{$lenses}}"""
 
     @Test
     fun `should reject a file with a cluster member whose node id it does not declare`() {

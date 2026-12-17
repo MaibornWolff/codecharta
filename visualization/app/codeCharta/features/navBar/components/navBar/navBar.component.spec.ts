@@ -49,12 +49,15 @@ describe("NavBarComponent", () => {
         expect(container.querySelectorAll(".navbar-end > cc-settings-button").length).toBe(1)
     })
 
-    it("should render no control other than the settings button on the trailing side", async () => {
+    it("should render no control other than the plugins and settings buttons on the trailing side", async () => {
         // Arrange & Act
         const { container } = await render(NavBarComponent, { providers: providersFor(false) })
 
         // Assert — the mode toggle and the 3D print action moved into the hover mode bar
-        expect(container.querySelectorAll(".navbar-end > *").length).toBe(1)
+        expect([...container.querySelectorAll(".navbar-end > *")].map(control => control.tagName.toLowerCase())).toEqual([
+            "cc-plugins-button",
+            "cc-settings-button"
+        ])
         expect(container.querySelectorAll(".navbar-end cc-mode-toggle").length).toBe(0)
         expect(container.querySelectorAll(".navbar-end cc-print-3d-button").length).toBe(0)
     })

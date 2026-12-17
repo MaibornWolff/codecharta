@@ -120,6 +120,7 @@ export default defineConfig({
 						'docs/visualization/user-controls/scenarios',
 						'docs/visualization/user-controls/3d-print',
 						'docs/visualization/user-controls/settings',
+						'docs/visualization/user-controls/plugins',
 						'docs/visualization/user-controls/keyboard-shortcuts',
 					],
 				},
