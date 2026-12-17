@@ -10,7 +10,7 @@
                 #tabLink="routerLinkActive"
                 class="btn btn-ghost btn-sm relative"
                 [class.font-bold]="tabLink.isActive"
-                [routerLink]="routeLinks[tab.view]"
+                [routerLink]="tab.link"
                 routerLinkActive
                 ariaCurrentWhenActive="page"
                 [routerLinkActiveOptions]="{ exact: tab.matchesExactly }"

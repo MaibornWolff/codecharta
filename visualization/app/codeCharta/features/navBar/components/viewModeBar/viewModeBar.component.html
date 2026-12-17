@@ -8,7 +8,7 @@
         <a
             #viewExplore="routerLinkActive"
             class="btn btn-ghost btn-sm relative"
-            [routerLink]="routeLinks[view()]"
+            [routerLink]="viewLink()"
             routerLinkActive="font-bold"
             [attr.data-testid]="'view-mode-' + view() + '-explore'"
         >

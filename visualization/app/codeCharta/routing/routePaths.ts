@@ -14,6 +14,10 @@ export const routeLinks = {
 
 export type ViewId = keyof typeof routePaths
 
+export function linkOfView(view: ViewId): string {
+    return routeLinks[view]
+}
+
 export const VIEW_IDS = Object.keys(routePaths) as readonly ViewId[]
 
 const VIEW_ID_FOR_UNRECOGNIZED_URL: ViewId = "metrics"

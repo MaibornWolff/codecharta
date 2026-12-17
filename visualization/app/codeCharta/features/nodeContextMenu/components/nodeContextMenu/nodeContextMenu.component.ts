@@ -2,7 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, viewChild
 import { toSignal } from "@angular/core/rxjs-interop"
 import { CodeMapNode, NodeType } from "../../../../model/codeCharta.model"
 import { ActiveViewStore } from "../../../../routing/activeView.store"
-import { VIEW_IDS, ViewId } from "../../../../routing/routePaths"
+import { ViewId } from "../../../../routing/routePaths"
+import { ViewRegistryStore } from "../../../../routing/viewRegistry.store"
 import { SharedViewReadWindow } from "../../../../stores/sharedView/sharedView.read.facade"
 import { CopyToClipboardService } from "../../../../util/copyToClipboard.service"
 import { LocalSourceActionsComponent } from "../../../localSource/facade"
@@ -13,16 +14,6 @@ import { NODE_CONTEXT_MENU_CAPABILITIES } from "../../nodeContextMenuCapabilitie
 import { NodeContextMenuReadStore } from "../../stores/nodeContextMenu.read.store"
 import { NodeContextMenuWriteStore } from "../../stores/nodeContextMenu.write.store"
 import { MarkFolderRowComponent } from "./markFolderRow.component"
-
-const JUMP_TARGETS: Record<ViewId, { label: string; icon: string; hoverHint: string }> = {
-    metrics: { label: "Show in Metrics", icon: "fa-solid fa-cubes", hoverHint: "Select this node on the metrics map" },
-    domain: { label: "Show in Domain", icon: "fa-solid fa-cloud", hoverHint: "Show the domain words below this node" },
-    dependencies: {
-        label: "Show in Dependencies",
-        icon: "fa-solid fa-diagram-project",
-        hoverHint: "Show this node in the dependency graph"
-    }
-}
 
 @Component({
     selector: "cc-node-context-menu",
@@ -38,6 +29,7 @@ export class NodeContextMenuComponent {
     private readonly explorerRevealService = inject(ExplorerRevealService)
     private readonly clipboard = inject(CopyToClipboardService)
     private readonly dependencyGraphScreenshot = inject(DependencyGraphScreenshotService)
+    private readonly viewRegistryStore = inject(ViewRegistryStore)
 
     private readonly capabilities = inject(NODE_CONTEXT_MENU_CAPABILITIES)
     readonly localSourceActions = viewChild.required(LocalSourceActionsComponent)
@@ -78,10 +70,10 @@ export class NodeContextMenuComponent {
         const node = this.menuNode()
         return node === null
             ? []
-            : VIEW_IDS.filter(view => view !== this.activeView() && this.canShowMenuNodeIn(view)).map(view => ({
-                  view,
-                  ...JUMP_TARGETS[view]
-              }))
+            : this.viewRegistryStore
+                  .views()
+                  .filter(view => view.id !== this.activeView() && this.canShowMenuNodeIn(view.id))
+                  .map(view => ({ view: view.id, ...view.jumpTarget }))
     })
 
     readonly isFolder = computed(() => (this.menuNode()?.children?.length ?? 0) > 0)
