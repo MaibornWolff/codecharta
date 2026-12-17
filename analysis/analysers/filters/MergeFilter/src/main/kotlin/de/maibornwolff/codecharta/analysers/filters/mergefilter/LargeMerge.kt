@@ -2,6 +2,7 @@ package de.maibornwolff.codecharta.analysers.filters.mergefilter
 
 import de.maibornwolff.codecharta.model.BlacklistItem
 import de.maibornwolff.codecharta.model.Edge
+import de.maibornwolff.codecharta.model.LensSet
 import de.maibornwolff.codecharta.model.Node
 import de.maibornwolff.codecharta.model.NodeType
 import de.maibornwolff.codecharta.model.Project
@@ -22,19 +23,26 @@ class LargeMerge {
                     "Merge without '--large' or open an issue."
             }
             val movedNodes = moveNodesIntoFolder(project.rootNode, prefix)
-            val rePathedDependency = project.lenses.dependency
-                .copy(edges = addFolderToEdgePaths(project.lenses.dependency.edges, prefix))
-                .underNamespace(prefix)
-                .rekeyed(project.rootNode, movedNodes.single(), movedIntoFolder(prefix))
-            val rePathedDomain = project.lenses.domain?.rekeyed(project.rootNode, movedNodes.single(), movedIntoFolder(prefix))
-            val rePathedClusters = project.lenses.clusters.rekeyed(project.rootNode, movedNodes.single(), movedIntoFolder(prefix))
             return Project(
                 projectName = project.projectName,
                 nodes = movedNodes,
                 apiVersion = project.apiVersion,
-                lenses = project.lenses.copy(dependency = rePathedDependency, domain = rePathedDomain, clusters = rePathedClusters),
+                lenses = lensesMovedIntoFolder(project, movedNodes.single(), prefix),
                 blacklist = addFolderToBlackListPaths(project.blacklist, prefix),
                 commitHash = project.commitHash
+            )
+        }
+
+        private fun lensesMovedIntoFolder(project: Project, movedRoot: Node, prefix: String): LensSet {
+            val lenses = project.lenses
+            val remapping = movedIntoFolder(prefix)
+            return lenses.copy(
+                dependency = lenses.dependency
+                    .copy(edges = addFolderToEdgePaths(lenses.dependency.edges, prefix))
+                    .underNamespace(prefix)
+                    .rekeyed(project.rootNode, movedRoot, remapping),
+                domain = lenses.domain?.rekeyed(project.rootNode, movedRoot, remapping),
+                clusters = lenses.clusters.rekeyed(project.rootNode, movedRoot, remapping)
             )
         }
 
