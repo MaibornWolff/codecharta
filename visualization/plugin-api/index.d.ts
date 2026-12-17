@@ -43,7 +43,7 @@ export interface PluginDataApi {
 
 export interface PluginSettingsApi {
     get<T = unknown>(key: string): T | undefined
-    /** Persisted per plugin; JSON-serialisable values only. */
+    /** Persisted per plugin; JSON-serialisable values only. `undefined` deletes the setting, and its URL parameter. */
     set(key: string, value: unknown): void
     onChange(listener: (key: string, value: unknown) => void): () => void
 }

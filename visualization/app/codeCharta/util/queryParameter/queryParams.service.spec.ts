@@ -328,5 +328,17 @@ describe("QueryParamsService", () => {
             // Assert
             expect(window.location.search).toBe("")
         })
+
+        it("should remove a parameter and keep the others", () => {
+            // Arrange
+            setUrl("http://localhost/?file=valid.json&p.report.range=%221y%22&area=rloc")
+
+            // Act
+            queryParamsService.removeParameter("p.report.range")
+
+            // Assert
+            expect(new URL(window.location.href).searchParams.has("p.report.range")).toBe(false)
+            expect(new URL(window.location.href).searchParams.get("area")).toBe("rloc")
+        })
     })
 })

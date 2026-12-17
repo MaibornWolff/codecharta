@@ -6,11 +6,11 @@ import { PluginSettingsStore } from "./pluginSettings.store"
 describe("PluginSettingsStore", () => {
     let store: PluginSettingsStore
     let repo: { readSettings: jest.Mock; saveSettings: jest.Mock }
-    let queryParams: { getParameter: jest.Mock; writeParameter: jest.Mock }
+    let queryParams: { getParameter: jest.Mock; writeParameter: jest.Mock; removeParameter: jest.Mock }
 
     beforeEach(() => {
         repo = { readSettings: jest.fn(async () => ({ range: "1y", section: "risk" })), saveSettings: jest.fn(async () => undefined) }
-        queryParams = { getParameter: jest.fn(() => null), writeParameter: jest.fn() }
+        queryParams = { getParameter: jest.fn(() => null), writeParameter: jest.fn(), removeParameter: jest.fn() }
         TestBed.configureTestingModule({
             providers: [
                 { provide: PluginsRepo, useValue: repo },
@@ -63,6 +63,24 @@ describe("PluginSettingsStore", () => {
         expect(queryParams.writeParameter).toHaveBeenCalledTimes(1)
         expect(queryParams.writeParameter).toHaveBeenCalledWith("p.report.range", '"6m"')
         expect(listener).toHaveBeenCalledWith("section", "health")
+    })
+
+    it("should delete a setting set to undefined, from the saved settings and from the URL", async () => {
+        // Arrange
+        await store.load("report", ["range"])
+        const api = store.apiFor("report")
+        const listener = jest.fn()
+        api.onChange(listener)
+
+        // Act
+        api.set("range", undefined)
+
+        // Assert
+        expect(api.get("range")).toBeUndefined()
+        expect(repo.saveSettings).toHaveBeenLastCalledWith("report", { section: "risk" })
+        expect(queryParams.removeParameter).toHaveBeenCalledWith("p.report.range")
+        expect(queryParams.writeParameter).not.toHaveBeenCalled()
+        expect(listener).toHaveBeenCalledWith("range", undefined)
     })
 
     it("should stop telling a listener that unsubscribed", async () => {

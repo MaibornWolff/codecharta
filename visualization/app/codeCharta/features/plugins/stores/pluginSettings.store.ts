@@ -47,13 +47,22 @@ export class PluginSettingsStore {
 
     private set(pluginId: string, key: string, value: unknown) {
         const entry = this.entryOf(pluginId)
-        entry.values = { ...entry.values, [key]: value }
+        const { [key]: _replaced, ...otherValues } = entry.values
+        entry.values = value === undefined ? otherValues : { ...otherValues, [key]: value }
         void this.pluginsRepo.saveSettings(pluginId, entry.values)
         if (entry.urlKeys.has(key)) {
-            this.queryParamsService.writeParameter(parameterNameOf(pluginId, key), JSON.stringify(value))
+            this.mirrorToUrl(parameterNameOf(pluginId, key), value)
         }
         for (const listener of entry.listeners) {
             listener(key, value)
+        }
+    }
+
+    private mirrorToUrl(parameterName: string, value: unknown) {
+        if (value === undefined) {
+            this.queryParamsService.removeParameter(parameterName)
+        } else {
+            this.queryParamsService.writeParameter(parameterName, JSON.stringify(value))
         }
     }
 

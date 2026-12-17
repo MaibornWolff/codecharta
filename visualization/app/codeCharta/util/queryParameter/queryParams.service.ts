@@ -53,6 +53,12 @@ export class QueryParamsService {
         window.history.replaceState(null, "", url.toString())
     }
 
+    removeParameter(name: string): void {
+        const url = new URL(window.location.href)
+        url.searchParams.delete(name)
+        window.history.replaceState(null, "", url.toString())
+    }
+
     write(values: QueryParamsWrite): void {
         if (!this.hasFile()) {
             return
