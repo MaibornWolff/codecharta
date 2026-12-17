@@ -3,7 +3,6 @@ package de.maibornwolff.treesitter.excavationsite.shared.infrastructure.ffm
 import de.maibornwolff.treesitter.excavationsite.shared.domain.GrammarLibrary
 import de.maibornwolff.treesitter.excavationsite.shared.domain.SyntaxNode
 import org.assertj.core.api.Assertions.assertThat
-import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 
@@ -190,8 +189,10 @@ class FfmSyntaxTreeChildrenTest : FfmSyntaxTreeTestBase() {
                 val nullNode = tree.rootNode.parent
 
                 // Act & Assert
-                assertThatThrownBy { nullNode.children().toList() }.isInstanceOf(IllegalStateException::class.java)
-                assertThatThrownBy { nullNode.namedChildren().toList() }.isInstanceOf(IllegalStateException::class.java)
+                assertThat(runCatching { nullNode.children().toList() }.exceptionOrNull()).isInstanceOf(IllegalStateException::class.java)
+                assertThat(
+                    runCatching { nullNode.namedChildren().toList() }.exceptionOrNull()
+                ).isInstanceOf(IllegalStateException::class.java)
             }
         }
 

@@ -12,23 +12,22 @@ private const val ARRAY_TYPE = "array_type"
  * Finds identifiers that follow the pattern: params -> array_type -> identifier
  */
 internal fun extractParamsParametersInOrder(node: SyntaxNode): List<String> {
-    data class State(val foundParams: Boolean, val foundArrayType: Boolean)
+    data class State(val foundParams: Boolean, val foundArrayType: Boolean, val names: List<String>)
 
-    return buildList {
-        node.children().fold(State(false, false)) { state, child ->
+    return node
+        .children()
+        .fold(State(false, false, emptyList())) { state, child ->
             when (child.type) {
-                PARAMS -> State(foundParams = true, foundArrayType = false)
+                PARAMS -> state.copy(foundParams = true, foundArrayType = false)
                 ARRAY_TYPE ->
-                    if (state.foundParams) State(true, true) else state
+                    if (state.foundParams) state.copy(foundArrayType = true) else state
                 IDENTIFIER ->
                     if (state.foundParams && state.foundArrayType) {
-                        add(child.text)
-                        State(false, false)
+                        State(false, false, state.names + child.text)
                     } else {
                         state
                     }
                 else -> state
             }
-        }
-    }
+        }.names
 }
