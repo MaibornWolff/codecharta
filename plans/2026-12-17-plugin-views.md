@@ -1,7 +1,7 @@
 ---
 name: Plugin views
 issue: <none>
-state: progress
+state: complete
 version: 1
 ---
 
@@ -110,7 +110,7 @@ needs, and both `ccsh check` and the visualization validate that data against th
 - [x] Complete Task 5: Plugin API v1
 - [x] Complete Task 6: Plugin manager
 - [x] Complete Task 7: Tests, docs, changelogs
-- [ ] Complete Task 8: Report plugin proves the API (separate repo)
+- [x] Complete Task 8: Report plugin proves the API (separate repo)
 
 ## Notes
 
@@ -121,7 +121,10 @@ needs, and both `ccsh check` and the visualization validate that data against th
   them instead of adding its own.
 - Built differently from the outline: the plugin route is `plugin/:pluginId/:viewId`; a view offers itself in
   the context menu through `jumpTarget` instead of a separate `contextMenuEntries`; showing a node on the map
-  is `navigate.toView("metrics", { path })`. Not built yet, to settle with Task 8: `api.theme` and
-  exclusions in `api.data`.
+  is `navigate.toView("metrics", { path })`.
+- Task 8 lives in `Ideas/codecharta-report-plugin`. It added to v1: `excludedPaths` in `api.data`, the cycle and
+  layer flags on edges, and `settings.set(key, undefined)` deleting a setting. `api.theme` is not needed: the
+  host's CSS custom properties reach a plugin's shadow root. Still open: telling a kept-alive view whether it
+  is shown, so a plugin can skip work in the background.
 - Out of scope for v1: sandboxed (iframe) plugins, plugins that change the 3D map, analysis-side plugin code,
   a plugin catalogue.
