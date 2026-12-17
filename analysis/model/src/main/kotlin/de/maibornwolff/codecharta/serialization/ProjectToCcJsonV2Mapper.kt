@@ -11,6 +11,7 @@ import de.maibornwolff.codecharta.model.Node
 import de.maibornwolff.codecharta.model.NodeId
 import de.maibornwolff.codecharta.model.NodeType
 import de.maibornwolff.codecharta.model.Path
+import de.maibornwolff.codecharta.model.PluginLens
 import de.maibornwolff.codecharta.model.Project
 import de.maibornwolff.codecharta.serialization.dto.CcJsonV2
 import de.maibornwolff.codecharta.serialization.dto.ClusterDto
@@ -25,6 +26,7 @@ import de.maibornwolff.codecharta.serialization.dto.LeafEdgeDto
 import de.maibornwolff.codecharta.serialization.dto.LensesDto
 import de.maibornwolff.codecharta.serialization.dto.MetaDto
 import de.maibornwolff.codecharta.serialization.dto.MetricsLensDto
+import de.maibornwolff.codecharta.serialization.dto.PluginLensDto
 import de.maibornwolff.codecharta.util.Checksum
 import de.maibornwolff.codecharta.util.Logger
 import java.io.ByteArrayOutputStream
@@ -113,9 +115,12 @@ object ProjectToCcJsonV2Mapper {
                 dependency = dependencyLens,
                 domain = project.lenses.domain,
                 clusters = project.lenses.clusters.takeIf { it.carriesData }?.toDto(),
-                opaqueLenses = project.lenses.opaqueLenses
+                opaqueLenses = project.lenses.opaqueLenses,
+                pluginLenses = project.lenses.pluginLenses.mapValues { (_, lens) -> lens.toDto() }
             )
     }
+
+    private fun PluginLens.toDto(): PluginLensDto = PluginLensDto(dataVersion, nodes.takeIf { it.isNotEmpty() }, data)
 
     private fun Boolean.orNullWhenFalse(): Boolean? = takeIf { it }
 

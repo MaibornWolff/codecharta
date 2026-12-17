@@ -382,4 +382,17 @@ class ProjectBuilderTest {
         assertThat(project.lenses.metrics.attributeTypes).containsEntry("rloc", AttributeType.ABSOLUTE)
         assertThat(project.commitHash).isEqualTo("deadbee")
     }
+
+    @Test
+    fun `should carry the plugin lenses it is handed through fromLenses`() {
+        // Arrange
+        val reportLens = PluginLens(1, mapOf("node-id" to JsonParser.parseString("""{"isTest":true}""")))
+        val lenses = LensSet(pluginLenses = mapOf("report" to reportLens))
+
+        // Act
+        val project = ProjectBuilder.fromLenses(listOf(MutableNode("root", NodeType.Folder)), lenses).build()
+
+        // Assert
+        assertThat(project.lenses.pluginLenses).containsEntry("report", reportLens)
+    }
 }
