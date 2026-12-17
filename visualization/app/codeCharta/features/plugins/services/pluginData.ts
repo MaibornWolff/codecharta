@@ -31,17 +31,18 @@ export function shownFilesOf(fileStates: FileState[]): ShownFiles {
     return { mode: isSideBySide ? "multiple" : "single", files: visible.map(fileState => shownFileOf(fileState.file, isSideBySide)) }
 }
 
+/** What the reader has picked on the map, as plugins see it. */
+type ReaderView = Pick<PluginData, "focusedPath" | "selectedPath">
+
 export function pluginDataOf(
     shownFiles: ShownFiles,
     pluginLensOf: (pluginLenses: PluginLensesData, fileName: string) => PluginLens | null,
-    focusedPath: string | null,
-    selectedPath: string | null
+    readerView: ReaderView
 ): PluginData {
     return {
         mode: shownFiles.mode,
         files: shownFiles.files.map(({ file, pluginLenses }) => ({ ...file, lens: pluginLensOf(pluginLenses, file.fileName) })),
-        focusedPath,
-        selectedPath
+        ...readerView
     }
 }
 

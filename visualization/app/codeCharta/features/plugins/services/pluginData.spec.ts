@@ -107,7 +107,7 @@ describe("pluginData", () => {
         const lensOf = jest.fn((pluginLenses, fileName: string) => ({ ...pluginLenses.report, data: fileName }))
 
         // Act
-        const data = pluginDataOf(shownFiles, lensOf, "/root", "/root/a.ts")
+        const data = pluginDataOf(shownFiles, lensOf, { focusedPath: "/root", selectedPath: "/root/a.ts" })
 
         // Assert
         expect(data.files[0].lens).toEqual({ dataVersion: 1, nodes: { "/root/a.ts": { isTest: true } }, data: "one" })

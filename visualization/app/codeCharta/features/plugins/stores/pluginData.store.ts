@@ -20,12 +20,10 @@ export class PluginDataStore {
     dataFor(pluginId: string, validate: PluginLensValidator): Signal<PluginData> {
         const validateOnce = validatingOnce(validate)
         return computed(() =>
-            pluginDataOf(
-                this.shownFiles(),
-                pluginLenses => validateOnce(pluginLenses[pluginId]).lens,
-                this.focusedPath() ?? null,
-                this.selectedPath() ?? null
-            )
+            pluginDataOf(this.shownFiles(), pluginLenses => validateOnce(pluginLenses[pluginId]).lens, {
+                focusedPath: this.focusedPath() ?? null,
+                selectedPath: this.selectedPath() ?? null
+            })
         )
     }
 }
