@@ -103,8 +103,8 @@ needs, and both `ccsh check` and the visualization validate that data against th
 
 ## Steps
 
-- [ ] Complete Task 1: Plugin package and lens format
-- [ ] Complete Task 2: Analysis plugin lenses (rekey, merge, `ccsh check --plugin`)
+- [x] Complete Task 1: Plugin package and lens format
+- [x] Complete Task 2: Analysis plugin lenses (rekey, merge, `ccsh check --plugin`)
 - [ ] Complete Task 3: View registry (structural commit first)
 - [ ] Complete Task 4: Plugin lenses on load
 - [ ] Complete Task 5: Plugin API v1
