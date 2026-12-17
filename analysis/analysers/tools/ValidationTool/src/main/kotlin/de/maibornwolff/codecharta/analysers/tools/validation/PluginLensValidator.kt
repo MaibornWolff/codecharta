@@ -38,7 +38,8 @@ class PluginLensValidator(manifests: List<PluginManifest>) {
     }
 
     private fun nodeProblems(lensKey: String, lens: JSONObject, declared: DeclaredPluginLens, nodeIds: Set<String>): List<String> {
-        val nodes = lens.optJSONObject(NODES_KEY) ?: return emptyList()
+        val nodes = lens.optJSONObject(NODES_KEY)
+        if (nodes == null || nodes.isEmpty) return emptyList()
         val nodeSchema = declared.nodeSchema ?: return listOf("'$lensKey' carries nodes, but its plugin declares no nodeSchema")
         return nodes.keySet().sorted().flatMap { nodeId ->
             val unknownNode = if (nodeId in nodeIds) emptyList() else listOf("'$lensKey' has an entry for unknown node id '$nodeId'")

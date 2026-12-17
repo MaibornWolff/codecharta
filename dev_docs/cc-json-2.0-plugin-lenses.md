@@ -33,7 +33,9 @@ A plugin is a `.ccplugin` file: a zip holding, at its root,
 - `version` is the plugin's own version; `apiVersion` is the major of the plugin API it is written against.
 - `lens` is optional: a plugin that only reads the core lenses declares none.
 - `lens.nodeSchema` and `lens.dataSchema` are JSON Schema draft-07. A part without a schema must be absent
-  from the lens: a plugin carries no data it did not declare.
+  from the lens (an empty `nodes` counts as absent): a plugin carries no data it did not declare.
+- Other top-level keys are ignored, so a manifest written for a newer CodeCharta still reads; `lens` takes no
+  other keys.
 
 ## The lens
 

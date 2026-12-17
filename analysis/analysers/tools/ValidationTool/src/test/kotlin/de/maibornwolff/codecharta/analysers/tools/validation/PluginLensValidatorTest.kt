@@ -91,10 +91,19 @@ class PluginLensValidatorTest {
         val validator = validatorFor("""{"id":"tags","name":"Tags","version":"2.0.0","apiVersion":1,"lens":{"dataVersion":1}}""")
 
         // Act
-        val message = failureOf(validator, """"plugin:tags":{"dataVersion":1,"nodes":{},"data":[]}""")
+        val message = failureOf(validator, """"plugin:tags":{"dataVersion":1,"nodes":{"app-id":{}},"data":[]}""")
 
         // Assert
         assertThat(message).contains("nodeSchema").contains("dataSchema")
+    }
+
+    @Test
+    fun `should read an empty nodes map as no node entries, which needs no node schema`() {
+        // Arrange
+        val validator = validatorFor("""{"id":"tags","name":"Tags","version":"2.0.0","apiVersion":1,"lens":{"dataVersion":1}}""")
+
+        // Act + Assert
+        assertDoesNotThrow { validator.validate(documentWithLenses(""""plugin:tags":{"dataVersion":1,"nodes":{}}""").byteInputStream()) }
     }
 
     @Test
