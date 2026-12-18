@@ -68,7 +68,7 @@ import kotlin.system.exitProcess
         DomainLanguageParser::class,
         DependencyParser::class
     ],
-    versionProvider = Ccsh.ManifestVersionProvider::class,
+    versionProvider = ManifestVersionProvider::class,
     footer = [CodeChartaConstants.GENERIC_FOOTER]
 )
 class Ccsh : Callable<Unit?> {
@@ -285,15 +285,6 @@ class Ccsh : Callable<Unit?> {
             AttributeGeneratorRegistry.registerGenerator(DependaChartaImporter())
             AttributeGeneratorRegistry.registerGenerator(DependencyParser())
         }
-    }
-
-    @SuppressWarnings("kotlin:S6516") // Not possible to use a lambda here, because picocli expects a class type
-    object ManifestVersionProvider : CommandLine.IVersionProvider {
-        override fun getVersion(): Array<String> = arrayOf(
-            Ccsh::class.java.`package`.implementationTitle + "\n" +
-                "version \"" + Ccsh::class.java.`package`.implementationVersion + "\"\n" +
-                "Copyright(c) 2024, MaibornWolff GmbH"
-        )
     }
 }
 

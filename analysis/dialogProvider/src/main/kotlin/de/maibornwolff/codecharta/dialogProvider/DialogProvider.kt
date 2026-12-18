@@ -17,12 +17,6 @@ import de.maibornwolff.codecharta.util.FileExtension
 
 const val DEFAULT_INVALID_INPUT_MESSAGE = "Input is invalid!"
 
-enum class InputType(val inputType: String) {
-    FOLDER("folder"),
-    FILE("file"),
-    FOLDER_AND_FILE("folder or file")
-}
-
 fun Session.displayInfo(message: String) {
     section {
         yellow { text("! ") }
