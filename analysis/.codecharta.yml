@@ -111,15 +111,15 @@ metrics:
       instruction: *comment_lines
 
 dependencies:  ## counted like the dependency view in the visualization
-  cyclesBetweenFiles:  ## a warning until today's cycles are broken, then an error
-    severity: warning
+  cyclesBetweenFiles:
+    severity: error
     instruction: |
       These files depend on each other in a loop, so you cannot change, test or reuse one without the others.
       - Move what both files need into a file of its own that both depend on (Single Responsibility).
       - Or let the lower file own an interface and have the other file implement it (Dependency Inversion).
       - KISS: if the files only make sense together, merge them instead of adding indirection.
   cyclesInsideFiles:
-    severity: warning
+    severity: error
     instruction: |
       Declarations in this file call each other in a loop, which hides the order the code runs in.
       - Find the responsibilities tangled together here and give each one its own class (Single Responsibility).
