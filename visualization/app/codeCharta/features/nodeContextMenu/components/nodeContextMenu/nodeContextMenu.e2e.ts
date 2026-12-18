@@ -71,4 +71,17 @@ test.describe("NodeContextMenu", () => {
         await codeMap.mouseWheelWithinMap()
         await contextMenu.isClosed()
     })
+
+    test("should remove a file excluded from the explorer from the tree-view", async ({ page }) => {
+        const contextMenu = new NodeContextMenuPageObject(page)
+        const explorerTreeLevel = new ExplorerTreeLevelPageObject(page)
+        const filePath = "/root/sample1.cc.json/ParentLeaf/smallLeaf.html"
+
+        await explorerTreeLevel.openFolder("/root/sample1.cc.json")
+        await explorerTreeLevel.openFolder("/root/sample1.cc.json/ParentLeaf")
+        await explorerTreeLevel.openContextMenu(filePath)
+        await contextMenu.exclude()
+
+        await expect(explorerTreeLevel.node(filePath)).toHaveCount(0)
+    })
 })
