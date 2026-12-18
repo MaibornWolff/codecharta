@@ -32,8 +32,8 @@ internal object NamespaceMembers {
         return names.dynamicImports.moduleOf(receiver) ?: names.dynamicImports.exportOf(receiver)
     }
 
-    // The names `ns.a.b` reads after `ns`: the member expression that reads `a`, and each one around it that reads on
-    private fun memberChainFrom(memberExpr: SyntaxNode): List<String> = generateSequence(memberExpr) { member ->
+    /** The names `ns.a.b` reads after `ns`: the member expression that reads `a`, and each one around it that reads on. */
+    fun memberChainFrom(memberExpr: SyntaxNode): List<String> = generateSequence(memberExpr) { member ->
         member.parent.takeIf { it.type == MEMBER_EXPRESSION && it.getChildByFieldName(OBJECT_FIELD).endByte == member.endByte }
     }.map { member -> member.children().firstOrNull { it.type == PROPERTY_IDENTIFIER }?.text?.trim() }
         .takeWhile { it != null }
