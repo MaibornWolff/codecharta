@@ -42,7 +42,7 @@ jobs:
           so_api_token: ${{ secrets.SO_API_TOKEN }}
       - 
         name: Check licenses for analysis
-        uses: MaibornWolff/purl-patrol@7d1eb703de44cd8961c4e4d321670567d523ae3c # v1.6.6
+        uses: MaibornWolff/purl-patrol@ee434dd1a2721d9dbc129655dc2058c3d1cdf351 # v1.6.7
         with:
           SBOM_PATH: 'analysis/build/reports/sbom_analysis.cdx.json'
           LICENSE_POLICY_PATH: 'license_policy.json'
@@ -79,7 +79,7 @@ jobs:
           so_api_token: ${{ secrets.SO_API_TOKEN }}
       - 
         name: Check licenses for visualization
-        uses: MaibornWolff/purl-patrol@7d1eb703de44cd8961c4e4d321670567d523ae3c # v1.6.6
+        uses: MaibornWolff/purl-patrol@ee434dd1a2721d9dbc129655dc2058c3d1cdf351 # v1.6.7
         with:
           SBOM_PATH: 'visualization/build/reports/sbom_visualization.cdx.json'
           LICENSE_POLICY_PATH: 'license_policy.json'
