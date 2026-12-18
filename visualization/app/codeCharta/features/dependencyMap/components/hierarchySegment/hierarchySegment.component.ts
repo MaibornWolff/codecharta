@@ -4,7 +4,7 @@ import { AxisCardComponent } from "../../../shared/facade"
 import { DependencyGraphModelStore } from "../../stores/dependencyGraphModel.store"
 import { ChoiceListPopoverComponent } from "../choiceListPopover/choiceListPopover.component"
 import { Choice } from "../choiceRow/choiceRow.component"
-import { labelOf } from "../edgeStyleSegment/edgeStyleChoices"
+import { labelOf } from "../edgeStyleChoices/edgeStyleChoices"
 
 const HIERARCHY_CHOICES: Choice<DependencyHierarchy>[] = [
     { value: "folders", label: "Folders", hint: "The files in the folders they lie in" },

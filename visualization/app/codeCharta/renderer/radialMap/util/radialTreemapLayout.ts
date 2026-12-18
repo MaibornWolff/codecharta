@@ -48,8 +48,11 @@ function placeChildren(context: LayoutContext, parent: RadialNode, span: Angular
     let startAngle = span.startAngle
     for (const slot of childSlots(parent)) {
         const share = bandSector(context, { startAngle, endAngle: startAngle + slot.area * anglePerArea }, band)
-        if (slot.folder) {
-            placeFolderWedge(context, slot.folder, share, band)
+        if (slot.folder && band < context.bands.count) {
+            placeFolderWithHeader(context, slot.folder, share)
+            placeChildren(context, slot.folder, share, band + 1)
+        } else if (slot.folder) {
+            placeOutermostFolder(context, slot.folder, share)
         } else {
             placeCells(context, slot.files, share)
         }
@@ -79,15 +82,15 @@ function bandSector(context: LayoutContext, span: AngularSpan, band: number): An
     }
 }
 
-// Only the outermost band has no band beyond it, so its folders show their contents as a treemap below a header.
-function placeFolderWedge(context: LayoutContext, folder: RadialNode, wedge: AnnularSector, band: number) {
+function placeFolderWithHeader(context: LayoutContext, folder: RadialNode, wedge: AnnularSector) {
     place(context, folder, { ...wedge, role: "outline" })
-    if (band < context.bands.count) {
-        place(context, folder, { ...wedge, role: "header" })
-        placeChildren(context, folder, wedge, band + 1)
-        return
-    }
+    place(context, folder, { ...wedge, role: "header" })
+}
+
+// Only the outermost band has no band beyond it, so its folders show their contents as a treemap below a header.
+function placeOutermostFolder(context: LayoutContext, folder: RadialNode, wedge: AnnularSector) {
     const body = { ...wedge, innerRadius: wedge.innerRadius + context.bands.headerThickness }
+    place(context, folder, { ...wedge, role: "outline" })
     place(context, folder, { ...wedge, outerRadius: body.innerRadius, role: "header" })
     placeCells(context, folder.children, body)
 }

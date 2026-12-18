@@ -30,7 +30,8 @@ function parseSlice(bytes: Uint8Array, slice: Slice, maxSliceBytes: number): unk
         return JSON.parse(textDecoder.decode(bytes.subarray(slice.start, slice.end)))
     }
     if (bytes[slice.start] === OPEN_BRACE) {
-        return parseObject(bytes, slice, maxSliceBytes)
+        const properties = propertySlices(bytes, slice).map(({ key, value }) => [key, parseSlice(bytes, value, maxSliceBytes)])
+        return Object.fromEntries(properties)
     }
     if (bytes[slice.start] === OPEN_BRACKET) {
         return memberSlices(bytes, slice, CLOSE_BRACKET).map(item => parseSlice(bytes, item, maxSliceBytes))
@@ -38,8 +39,8 @@ function parseSlice(bytes: Uint8Array, slice: Slice, maxSliceBytes: number): unk
     return JSON.parse(textDecoder.decode(bytes.subarray(slice.start, slice.end)))
 }
 
-function parseObject(bytes: Uint8Array, slice: Slice, maxSliceBytes: number): Record<string, unknown> {
-    const entries = memberSlices(bytes, slice, CLOSE_BRACE).map(member => {
+function propertySlices(bytes: Uint8Array, slice: Slice): { key: string; value: Slice }[] {
+    return memberSlices(bytes, slice, CLOSE_BRACE).map(member => {
         if (bytes[member.start] !== QUOTE) {
             throw new SyntaxError(`Expected a property name at byte ${member.start}`)
         }
@@ -49,9 +50,8 @@ function parseObject(bytes: Uint8Array, slice: Slice, maxSliceBytes: number): Re
             throw new SyntaxError(`Expected ':' at byte ${colon}`)
         }
         const key = JSON.parse(textDecoder.decode(bytes.subarray(member.start, keyEnd)))
-        return [key, parseSlice(bytes, trim(bytes, { start: colon + 1, end: member.end }), maxSliceBytes)]
+        return { key, value: trim(bytes, { start: colon + 1, end: member.end }) }
     })
-    return Object.fromEntries(entries)
 }
 
 function memberSlices(bytes: Uint8Array, container: Slice, closingByte: number): Slice[] {

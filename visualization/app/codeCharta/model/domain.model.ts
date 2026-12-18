@@ -63,7 +63,13 @@ export interface FileCount {
     changed: number
 }
 
-interface SquarifiedNode {
+interface StreetNode {
+    value?: number
+    rect?: Rectangle
+    zOffset?: number
+}
+
+export interface CodeMapNode extends StreetNode {
     name: string
     id?: number
     type: NodeType
@@ -81,13 +87,6 @@ interface SquarifiedNode {
     fixedPosition?: FixedPosition
     fileCount?: FileCount
 }
-
-interface StreetNode {
-    value?: number
-    rect?: Rectangle
-    zOffset?: number
-}
-export interface CodeMapNode extends SquarifiedNode, StreetNode {}
 
 export interface FixedPosition {
     left: number

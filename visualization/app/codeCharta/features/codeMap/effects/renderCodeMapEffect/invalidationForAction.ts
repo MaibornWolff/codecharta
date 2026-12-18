@@ -25,29 +25,9 @@ import {
 } from "../../../../stores/mapState/mapState.write.facade"
 import { markPackages, setMarkedPackages, unmarkPackage } from "../../../../stores/sharedView/sharedView.write.facade"
 
-/**
- * Which stages of the render pipeline an action makes stale. Anything not listed in
- * `partialInvalidationByActionType` invalidates everything, so an unmapped action is slow rather
- * than wrong.
- */
-export interface RenderInvalidation {
-    /** Re-run the layout and refresh the building mesh. Node heights and footprints come from the
-     *  layout, so every transform change needs it. */
-    geometry: boolean
-    /** Recompute building colours. Cheaper than `geometry`: it walks the nodes the last layout
-     *  produced instead of laying them out again. */
-    colors: boolean
-    labels: boolean
-    arrows: boolean
-}
+import { FULL_INVALIDATION, propagate, RenderInvalidation } from "../../renderInvalidation"
 
-export const FULL_INVALIDATION: RenderInvalidation = Object.freeze({
-    geometry: true,
-    colors: true,
-    labels: true,
-    arrows: true
-})
-
+// An action not listed here invalidates everything, so an unmapped action is slow rather than wrong.
 const partialInvalidationByActionType = new Map<string, Partial<RenderInvalidation>>([
     [setAmountOfTopLabels.type, { labels: true }],
     [setLabelSize.type, { labels: true }],
@@ -83,22 +63,6 @@ const partialInvalidationByActionType = new Map<string, Partial<RenderInvalidati
 export function invalidationForAction(action: Action): RenderInvalidation {
     const partial = partialInvalidationByActionType.get(action.type)
     return partial ? propagate(partial) : { ...FULL_INVALIDATION }
-}
-
-/**
- * Labels sit on building tops and arrows join building positions, so anything that moves a building
- * makes both stale. Colour labels are picked per colour category, so a recolour makes labels stale
- * too.
- */
-export function propagate(invalidation: Partial<RenderInvalidation>): RenderInvalidation {
-    const geometry = invalidation.geometry === true
-    const colors = geometry || invalidation.colors === true
-    return {
-        geometry,
-        colors,
-        labels: colors || invalidation.labels === true,
-        arrows: geometry || invalidation.arrows === true
-    }
 }
 
 export function mergeInvalidations(invalidations: RenderInvalidation[]): RenderInvalidation {

@@ -6,9 +6,9 @@ import { DependencyMapReadStore } from "../../stores/dependencyMap.read.store"
 import { DependencyMapWriteStore } from "../../stores/dependencyMap.write.store"
 import { ChoiceListPopoverComponent } from "../choiceListPopover/choiceListPopover.component"
 import { ChoiceRowComponent } from "../choiceRow/choiceRow.component"
-import { WIDE_BAR_POPOVER_WIDTH_CLASS } from "../dependencyBar/dependencyBarPopover"
+import { WIDE_BAR_POPOVER_WIDTH_CLASS } from "../dependencyBarStyle/dependencyBarPopover"
 import { EdgeLineSettingsComponent } from "../edgeLineSettings/edgeLineSettings.component"
-import { EDGE_SHAPE_CHOICES, EDGE_STYLE_CHOICES, EDGE_THICKNESS_CHOICES, labelOf } from "./edgeStyleChoices"
+import { EDGE_SHAPE_CHOICES, EDGE_STYLE_CHOICES, EDGE_THICKNESS_CHOICES, labelOf } from "../edgeStyleChoices/edgeStyleChoices"
 
 @Component({
     selector: "cc-edge-style-segment",

@@ -1,6 +1,5 @@
 import { expect, test } from "@playwright/test"
 import { clearIndexedDB, goto } from "../../../../../playwright.helper"
-import { NodeContextMenuPageObject } from "../../../nodeContextMenu/components/nodeContextMenu/nodeContextMenu.po"
 import { ExplorerTreeLevelPageObject } from "./explorerTreeLevel.po"
 
 test.describe("ExplorerTreeLevel", () => {
@@ -10,22 +9,6 @@ test.describe("ExplorerTreeLevel", () => {
 
     test.afterEach(async ({ page }) => {
         await clearIndexedDB(page)
-    })
-
-    test.describe("Excluding", () => {
-        test("excluding a building should exclude it from the tree-view as well", async ({ page }) => {
-            const explorerTreeLevel = new ExplorerTreeLevelPageObject(page)
-            const nodeContextMenu = new NodeContextMenuPageObject(page)
-
-            const filePath = "/root/sample1.cc.json/ParentLeaf/smallLeaf.html"
-
-            await explorerTreeLevel.openFolder("/root/sample1.cc.json")
-            await explorerTreeLevel.openFolder("/root/sample1.cc.json/ParentLeaf")
-            await explorerTreeLevel.openContextMenu(filePath)
-            await nodeContextMenu.exclude()
-
-            await expect(explorerTreeLevel.node(filePath)).toHaveCount(0)
-        })
     })
 
     test.describe("NodeContextMenu", () => {

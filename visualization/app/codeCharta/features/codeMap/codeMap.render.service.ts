@@ -18,8 +18,8 @@ import { excludeMatcherSelector } from "../../stores/sharedView/sharedView.read.
 import { getTopLevelMapName } from "../../util/nodePathHelper"
 import { CodeMapArrowService } from "./arrow/codeMap.arrow.service"
 import { CodeMapMouseEventService } from "./codeMap.mouseEvent.service"
-import { FULL_INVALIDATION, RenderInvalidation } from "./effects/renderCodeMapEffect/renderInvalidation"
 import { RendererEngine } from "./rendererEngine.contract"
+import { FULL_INVALIDATION, RenderInvalidation } from "./renderInvalidation"
 import { selectTopNByValue, selectTopNByValuePerGroup } from "./selectTopNByValue"
 import { CodeMapStore } from "./stores/codeMap.store"
 
