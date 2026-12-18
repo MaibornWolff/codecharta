@@ -11,7 +11,7 @@ import {
 import { DependencyMapReadStore } from "../../stores/dependencyMap.read.store"
 import { DependencyMapWriteStore } from "../../stores/dependencyMap.write.store"
 import { BoxBadgeSampleComponent } from "../boxBadgeSample/boxBadgeSample.component"
-import { SAMPLE_CARD_WIDTH_CLASS, SAMPLE_ROW_CLASS } from "../dependencyBar/dependencyBarCard"
+import { SAMPLE_CARD_WIDTH_CLASS, SAMPLE_ROW_CLASS } from "../dependencyBarStyle/dependencyBarCard"
 import { invertedBoxBadges, nameOfShownBoxBadges, withBoxBadge } from "./shownBoxBadges"
 
 @Component({

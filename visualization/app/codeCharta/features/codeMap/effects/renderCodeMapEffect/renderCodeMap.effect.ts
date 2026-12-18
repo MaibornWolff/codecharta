@@ -10,8 +10,9 @@ import { ViewReadinessStore } from "../../../../routing/viewReadiness.store"
 import { isThreeDimensionalLayoutSelector } from "../../../../stores/mapState/mapState.read.facade"
 import { clearPendingHeavyDispatch } from "../../../../util/dispatchAfterPaint"
 import { CodeMapRenderService } from "../../codeMap.render.service"
+import { FULL_INVALIDATION, RenderInvalidation } from "../../renderInvalidation"
 import { actionsRequiringRerender } from "./actionsRequiringRerender"
-import { FULL_INVALIDATION, invalidationForAction, mergeInvalidations, RenderInvalidation } from "./renderInvalidation"
+import { invalidationForAction, mergeInvalidations } from "./invalidationForAction"
 
 export const maxFPS = 1000 / 60
 

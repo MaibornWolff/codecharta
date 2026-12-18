@@ -12,8 +12,8 @@ import {
 } from "../../../shared/facade"
 import { DependencyMapReadStore } from "../../stores/dependencyMap.read.store"
 import { DependencyMapWriteStore } from "../../stores/dependencyMap.write.store"
-import { SAMPLE_CARD_WIDTH_CLASS, SAMPLE_ROW_CLASS } from "../dependencyBar/dependencyBarCard"
-import { WIDE_BAR_POPOVER_WIDTH_CLASS } from "../dependencyBar/dependencyBarPopover"
+import { SAMPLE_CARD_WIDTH_CLASS, SAMPLE_ROW_CLASS } from "../dependencyBarStyle/dependencyBarCard"
+import { WIDE_BAR_POPOVER_WIDTH_CLASS } from "../dependencyBarStyle/dependencyBarPopover"
 import { EdgeTypeSampleComponent } from "../edgeTypeSample/edgeTypeSample.component"
 import { invertedEdgeTypes, nameOfShownEdgeTypes, withAllEdgeTypes, withoutEdgeTypes } from "./shownEdgeTypes"
 

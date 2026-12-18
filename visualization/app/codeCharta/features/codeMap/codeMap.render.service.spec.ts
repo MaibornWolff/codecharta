@@ -42,7 +42,7 @@ import { NodeDecorator } from "../../util/nodeDecorator"
 import { CodeMapArrowService } from "./arrow/codeMap.arrow.service"
 import { CodeMapMouseEventService } from "./codeMap.mouseEvent.service"
 import { CodeMapRenderService } from "./codeMap.render.service"
-import { FULL_INVALIDATION, propagate } from "./effects/renderCodeMapEffect/renderInvalidation"
+import { FULL_INVALIDATION, propagate } from "./renderInvalidation"
 import { CodeMapStore } from "./stores/codeMap.store"
 
 const mockedMetricDataSelector = metricDataSelector as unknown as jest.Mock

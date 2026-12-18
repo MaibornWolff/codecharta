@@ -5,7 +5,7 @@ import { ResetSettingsButtonComponent, SliderNumberInputComponent } from "../../
 import { DependencyMapReadStore } from "../../stores/dependencyMap.read.store"
 import { DependencyMapWriteStore } from "../../stores/dependencyMap.write.store"
 import { ChoiceRowComponent } from "../choiceRow/choiceRow.component"
-import { EDGE_THICKNESS_CHOICES, LINE_STYLE_MEANING_CHOICES } from "../edgeStyleSegment/edgeStyleChoices"
+import { EDGE_THICKNESS_CHOICES, LINE_STYLE_MEANING_CHOICES } from "../edgeStyleChoices/edgeStyleChoices"
 
 const EDGE_WIDTH_FACTOR_RANGE = { min: 0.25, max: 3, step: 0.25 }
 

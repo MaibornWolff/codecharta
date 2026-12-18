@@ -1,9 +1,10 @@
 import { setAreaMetric, setColorMetric, setLabelSize, setScaling } from "../../../../stores/mapState/mapState.write.facade"
 import { focusNode } from "../../../../stores/sharedView/sharedView.write.facade"
+import { FULL_INVALIDATION } from "../../renderInvalidation"
 import { actionsRequiringRerender } from "./actionsRequiringRerender"
-import { FULL_INVALIDATION, invalidationForAction, mergeInvalidations, propagate } from "./renderInvalidation"
+import { invalidationForAction, mergeInvalidations } from "./invalidationForAction"
 
-describe("renderInvalidation", () => {
+describe("invalidationForAction", () => {
     describe("invalidationForAction", () => {
         it("should invalidate only labels when a label setting changes", () => {
             // Arrange
@@ -80,41 +81,6 @@ describe("renderInvalidation", () => {
 
             // Assert
             expect(invalidations.every(({ geometry, colors, labels, arrows }) => geometry || colors || labels || arrows)).toBe(true)
-        })
-    })
-
-    describe("propagate", () => {
-        it("should make labels and arrows stale when the geometry is stale", () => {
-            // Arrange
-            const partial = { geometry: true }
-
-            // Act
-            const invalidation = propagate(partial)
-
-            // Assert
-            expect(invalidation).toEqual(FULL_INVALIDATION)
-        })
-
-        it("should make labels stale when the colors are stale", () => {
-            // Arrange
-            const partial = { colors: true }
-
-            // Act
-            const invalidation = propagate(partial)
-
-            // Assert
-            expect(invalidation.labels).toBe(true)
-        })
-
-        it("should not make arrows stale when only the colors are stale", () => {
-            // Arrange
-            const partial = { colors: true }
-
-            // Act
-            const invalidation = propagate(partial)
-
-            // Assert
-            expect(invalidation.arrows).toBe(false)
         })
     })
 
