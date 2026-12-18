@@ -18,6 +18,7 @@ import { EXPLORER_SELECTION, ExplorerSelection } from "../../explorerSelection"
 import { provideViewScopedExplorerState } from "../../provideViewScopedExplorerState"
 import { ExplorerRevealService } from "../../services/explorerReveal.service"
 import { ExplorerScrollHostService } from "../../services/explorerScrollHost.service"
+import { ExplorerTreeNodeComponent } from "../explorerTreeNode/explorerTreeNode.component"
 import { ExplorerTreeLevelComponent } from "./explorerTreeLevel.component"
 import { rootNode } from "./mocks"
 
@@ -196,7 +197,7 @@ describe("ExplorerTreeLevelComponent", () => {
         const scrollContainer = document.createElement("div")
         document.body.append(scrollContainer)
 
-        const { fixture } = await render(ExplorerTreeLevelComponent, {
+        const { fixture } = await render(ExplorerTreeNodeComponent, {
             inputs: componentInputs,
             excludeComponentDeclaration: true
         })
@@ -228,7 +229,7 @@ describe("ExplorerTreeLevelComponent", () => {
         // Arrange — the domain view provides no context menu, so a right-click must mark nothing
         TestBed.resetTestingModule()
         configureWithPorts({ contextMenu: null })
-        const { fixture } = await render(ExplorerTreeLevelComponent, { inputs: componentInputs, excludeComponentDeclaration: true })
+        const { fixture } = await render(ExplorerTreeNodeComponent, { inputs: componentInputs, excludeComponentDeclaration: true })
         const contextMenuEvent = {
             preventDefault: jest.fn(),
             stopPropagation: jest.fn(),
