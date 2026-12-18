@@ -115,7 +115,7 @@ class RepoScanCommand(private val printsClusterHints: Boolean = true) : Analyser
             val commitChanges = commitChangesScan?.lens() ?: ClustersLens()
 
             if (!silent) println("Parsing files...")
-            GitLogParser().buildProject(
+            GitLogProjectBuilder().build(
                 gitLogFile,
                 gitLsFile,
                 context.resolveOutputFile(outputFilePath),
