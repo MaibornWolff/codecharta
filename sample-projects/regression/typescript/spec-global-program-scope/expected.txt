@@ -1,0 +1,5 @@
+# typescript.md, 3, decision 17: a global is one of its program, the folder of the nearest tsconfig.json or jsconfig.json
+file fixtures/tap.ts -> fixtures/cellar.d.ts
+file web/tap.ts -> web/cellar.d.ts
+leaf fixtures/tap.ts#pour -> fixtures/cellar.d.ts#Barrel
+leaf web/tap.ts#pour -> web/cellar.d.ts#Barrel

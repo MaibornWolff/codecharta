@@ -30,7 +30,6 @@ internal object UsedTypeExtractor {
     private const val NAME_FIELD = "name"
     private val PATTERNS = setOf(ARRAY_PATTERN, OBJECT_PATTERN, PAIR_PATTERN, "assignment_pattern", "rest_pattern")
     private val QUALIFIER_PARENTS = setOf(NESTED_TYPE_IDENTIFIER, "nested_identifier")
-    private val JSX_TAG_ELEMENTS = setOf(JSX_OPENING_ELEMENT, JSX_SELF_CLOSING_ELEMENT, "jsx_closing_element")
 
     private val ALL_NODE_TYPES = setOf(
         TYPE_ANNOTATION,
@@ -131,6 +130,7 @@ internal object UsedTypeExtractor {
             val root = findLeftmostIdentifier(node)
             if (root != null && scopes.hides(root)) return@mapNotNull null
             NamespaceMembers.useOf(node, names, scopes)?.let { return@mapNotNull it }
+            if (root != null && FreeMemberChains.isFree(root, names)) return@mapNotNull FreeMemberChains.useOf(node, root)
             val isUpperCaseRoot = root != null && root.text.firstOrNull()?.isUpperCase() == true
             if (isUpperCaseRoot && names.dynamicImports.exportOf(root) == null) UsedType(name = root.text.trim()) else null
         }
@@ -151,6 +151,7 @@ internal object UsedTypeExtractor {
         (buckets[IDENTIFIER].orEmpty() + buckets[SHORTHAND_PROPERTY_IDENTIFIER].orEmpty()).mapNotNull { node ->
             val name = node.text.trim()
             if (isPlatformElementTag(node) || isQualifierOfAType(node) || isDeclaredName(node)) return@mapNotNull null
+            if (FreeMemberChains.startsWith(node, names)) return@mapNotNull null
             names.dynamicImports.exportOf(node)?.let { return@mapNotNull UsedType(name = it) }
             if (names.dynamicImports.moduleOf(node) != null) return@mapNotNull null
             UsedType(name = name)

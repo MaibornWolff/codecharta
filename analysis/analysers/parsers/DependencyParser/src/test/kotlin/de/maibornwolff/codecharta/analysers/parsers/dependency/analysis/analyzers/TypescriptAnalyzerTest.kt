@@ -652,7 +652,7 @@ class TypescriptAnalyzerTest {
     }
 
     @Test
-    fun `should add constant type to usedTypes of a Node`() {
+    fun `should add the member chain a constant reads to usedTypes of a Node`() {
         // Arrange
         val typescriptCode = """
             export const myConst = Utils.someRandomConst
@@ -668,11 +668,8 @@ class TypescriptAnalyzerTest {
         ).analyze()
 
         // Assert
-        val expectedTypes = listOf(
-            Type.simple("Utils")
-        )
         val node = report.nodes[0]
-        assertThat(node.usedTypes).containsAll(expectedTypes)
+        assertThat(node.usedTypes.map { it.name }).containsExactly("Utils.someRandomConst")
     }
 
     @Test

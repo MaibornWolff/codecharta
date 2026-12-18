@@ -14,9 +14,11 @@ JavaScript file or a Vue component and the other way round, by the same rules.
   also by destructuring) declared at the top level of a module has the module's path plus its name, whether it is
   exported or not: `src.app.user.service.UserService`.
 - A declaration that a `namespace` (or `module`) block exports has the path of the namespace plus its name,
-  `src.geo.Shapes.Circle`, and only its own uses are its dependencies (decision 7). What a namespace does not export,
-  and every member of a class (method, property, accessor), belongs to the namespace or class around it. A
-  declaration inside a function or block is no target: no other declaration can name it.
+  `src.geo.Shapes.Circle`, and only its own uses are its dependencies (decision 7). A namespace in an ambient context
+  (`declare namespace`, or one inside `declare global` or `declare module`) exports every member, as the compiler
+  reads it. What a namespace does not export, and every member of a class (method, property, accessor), belongs to
+  the namespace or class around it. A declaration inside a function or block is no target: no other declaration can
+  name it.
 - The default export: `export default class Base` or `export default function load` is the declaration under its own
   name; an anonymous one (`export default function () {}`, `export default { … }`, `export default defineConfig(…)`)
   is a declaration `default`; `export default name` is the declaration `name` (decision 2). In CommonJS,
@@ -36,6 +38,8 @@ JavaScript file or a Vue component and the other way round, by the same rules.
   `export { A as B }` without `from` names a declaration of the own file: `B` means `A`, no declaration of its own.
 - A declaration of a script file (a file without any `import`, `export`, `require`, `module.exports` or `exports`),
   and one inside `declare global { … }` of any file, is global (rule 3 below), with the path of its file as above.
+  A global belongs to one program: the folder of the nearest `tsconfig.json` or `jsconfig.json` at or above its file
+  below the analysis root, or the analysis root for a file with none (decision 17).
 - `declare module 'name' { … }` with a name without `*` declares the module `name`: its declarations have the path
   `name` split at `/`, plus their name (`declare module 'legacy-lib' { export class Api {} }` is `legacy-lib.Api`).
 
@@ -97,8 +101,8 @@ case. Looked up in this order; the first scope that binds `N` wins:
 2. The module: its top-level declarations and its import bindings. A module has at most one binding of a name, apart
    from declarations that merge (a `class` and an `interface` of the same name, a function and a namespace), which
    are one declaration.
-3. A global declaration of the project (Declarations): several files that declare the same global name, as
-   interfaces merge, are alternatives, and a use points at each of them (decision 9).
+3. A global declaration of the program of the using file (Declarations, decision 17): several files that declare the
+   same global name, as interfaces merge, are alternatives, and a use points at each of them (decision 9).
 4. A global of the language or the runtime (`Array`, `Promise`, `JSON`, `window`, `document`, `console`, `process`,
    `require`, `module`): no edge.
 5. None of these: no edge.
@@ -111,7 +115,8 @@ A lower-case JSX tag (`<div>`) is an element of the platform: no edge.
   module; when that export is itself a namespace or a re-exported module (`export * as m`), a longer chain walks on.
 - If `p` is a namespace of the project and declares `N`, `p.N` is that declaration and `p` is no dependency of its own.
   If the namespace declares no `N` at all, `p.N` is a member of a library declaration it augments (`Intl.Collator`
-  with a project `declare global { namespace Intl { … } }`): no edge (decision 16).
+  with a project `declare global { namespace Intl { … } }`): no edge (decision 16). The same holds for `p` a global
+  namespace, read in code (`new Intl.Collator()`) as in a type (`Intl.Collator`).
 - If `p` is any other project declaration (a class, an enum, a variable), `p.N` is a member of it (a static method,
   an enum member): a use of `p`.
 - Otherwise `p` is a value (`this`, a parameter, a call result): `p.N` is a member of its type, which the parser does
@@ -226,7 +231,8 @@ does not follow the rule yet; the `known-gaps.md` of each folder says how it dev
 | 2 and 3: a module binding over a global | `spec-module-shadows-global` | ok |
 | 3, decision 9: globals of one name in several files | `spec-global-alternatives` | ok |
 | 4. a global of the runtime | `spec-builtin-global` | ok |
-| Qualified, decision 16: a runtime member of an augmented global namespace | `spec-global-namespace-runtime-member` | gap |
+| Qualified, decision 16: a runtime member of an augmented global namespace | `spec-global-namespace-runtime-member` | ok |
+| 3, decision 17: a global is one of its program | `spec-global-program-scope` | ok |
 | Simple name: JSX tags | `spec-jsx-tag` | ok |
 | Simple name: the type a type predicate names | `spec-type-predicate` | ok |
 | Simple name: a shorthand property | `spec-shorthand-property` | ok |
@@ -330,5 +336,8 @@ does not follow the rule yet; the `known-gaps.md` of each folder says how it dev
 15. An import type `import('./m').A` in code is a use of the export `A` of `m`, as the compiler resolves it, like
     `ns.A` behind `import * as ns` (decided 2026-10-26).
 16. `p.N` on a project namespace that declares no `N` draws no edge, as the compiler finds `N` in the library declaration
-    the namespace merges with (`Intl.Collator`); the parser cannot tell yet for a namespace in `declare global`, whose
-    members TSE reads as hidden (Christian, 2026-10-27; `known-gaps.md`).
+    the namespace merges with (`Intl.Collator`) (Christian, 2026-10-27).
+17. A global is visible only in its program, the folder of the nearest `tsconfig.json` or `jsconfig.json` at or above
+    its file, as the compiler sees only the files of one program: a test fixture's `declare global` does not reach the
+    application beside it. It under-approximates where a configuration includes files outside its folder
+    (`"include": ["../shared"]`): those globals reach no file of that program (Christian, 2026-12-18).

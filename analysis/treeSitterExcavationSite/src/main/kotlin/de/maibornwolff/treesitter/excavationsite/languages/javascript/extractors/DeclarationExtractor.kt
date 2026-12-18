@@ -59,10 +59,10 @@ internal object DeclarationExtractor {
         if (isTopLevel) declaration.copy(isFileScoped = exported.isFileScoped(declaration.name)) else declaration
     }
 
-    // The top-level declarations of a script file are global (rule 3), as no module encloses them
+    // The declarations of a script file are global (rule 3), as no module encloses them, a namespace with its members
     private fun List<Declaration>.inGlobalScope(): List<Declaration> = map { declaration ->
-        val isTopLevel = declaration.parentPath.isEmpty() && declaration.type != DeclarationType.REEXPORT
-        if (isTopLevel) declaration.copy(parentPath = listOf(GLOBAL_SCOPE)) else declaration
+        val isInFile = declaration.parentPath.firstOrNull() != AMBIENT_MODULE && declaration.type != DeclarationType.REEXPORT
+        if (isInFile) declaration.copy(parentPath = listOf(GLOBAL_SCOPE) + declaration.parentPath) else declaration
     }
 
     // `declare global { … }` declares global names in a module (rule 3)
@@ -90,13 +90,15 @@ internal object DeclarationExtractor {
 
     private fun extractFromBlock(body: SyntaxNode, parentPath: List<String>, names: ModuleNames): List<Declaration> = body
         .children()
-        .flatMap { child ->
-            when (child.type) {
-                EXPORT_STATEMENT -> extractFromExportStatement(child, parentPath, names)
-                else -> declarationsOf(child).flatMap { extractFromNode(it, parentPath, names) }
-            }
-        }.filter { it.name.isNotBlank() }
+        .flatMap { extractFromStatement(it, parentPath, names) }
+        .filter { it.name.isNotBlank() }
         .toList()
+
+    private fun extractFromStatement(statement: SyntaxNode, parentPath: List<String>, names: ModuleNames): List<Declaration> =
+        when (statement.type) {
+            EXPORT_STATEMENT -> extractFromExportStatement(statement, parentPath, names)
+            else -> declarationsOf(statement).flatMap { extractFromNode(it, parentPath, names) }
+        }
 
     private fun extractFromExportStatement(
         node: SyntaxNode,
@@ -131,7 +133,7 @@ internal object DeclarationExtractor {
                 names
             )
             INTERNAL_MODULE -> NamespaceDeclarations.extract(node, parentPath, names) { statement, memberPath ->
-                extractFromExportStatement(statement, memberPath, names)
+                extractFromStatement(statement, memberPath, names)
             }
             else -> {
                 val name = extractDeclarationName(node)
