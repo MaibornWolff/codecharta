@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/)
 
 ## [unreleased] (Added 🚀 | Changed | Removed  | Fixed 🐞 | Chore 👨‍💻 👩‍💻)
 
+## [2.5.0] - 2026-12-18
+
 ### Added 🚀
 
 - **Who made each commit**: commit changes also hold each commit's type, hotfix flag, author and co-authors, under the
