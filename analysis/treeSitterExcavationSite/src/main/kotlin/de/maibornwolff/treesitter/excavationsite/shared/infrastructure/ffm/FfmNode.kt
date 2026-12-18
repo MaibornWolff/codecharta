@@ -13,7 +13,7 @@ import java.lang.foreign.ValueLayout.ADDRESS
  * parent by descending from the root, which costs more with every sibling on the way and adds up for extractors that
  * look at ancestors. Null means the parent has to be asked for, not that there is none
  */
-internal class FfmNode(val segment: MemorySegment, private val tree: FfmSyntaxTree, private val rememberedParent: FfmNode? = null) :
+internal class FfmNode(val segment: MemorySegment, private val context: NodeContext, private val rememberedParent: FfmNode? = null) :
     SyntaxNode {
     private val subtreeAddress = segment.get(ADDRESS, TreeSitterApi.NODE_ID_OFFSET).address()
     private var start = UNREAD_POINT
@@ -23,48 +23,67 @@ internal class FfmNode(val segment: MemorySegment, private val tree: FfmSyntaxTr
 
     // Read once: metric calculators and extractors ask a node for its type several times
     override val type: String
-        get() = readType ?: tree.grammar.symbolName(TreeSitterApi.nodeSymbol(segmentUnlessNull())).also { readType = it }
+        get() = readType ?: context.grammar.symbolName(TreeSitterApi.nodeSymbol(segmentUnlessNull())).also { readType = it }
     override val isNull: Boolean get() = subtreeAddress == NULL_ADDRESS
     override val childCount: Int get() = TreeSitterApi.nodeChildCount(segmentUnlessNull())
     override val namedChildCount: Int get() = TreeSitterApi.nodeNamedChildCount(segmentUnlessNull())
-    override val startRow: Int get() = FfmSyntaxTree.row(startPoint())
-    override val startColumn: Int get() = FfmSyntaxTree.column(startPoint())
-    override val endRow: Int get() = FfmSyntaxTree.row(endPoint())
-    override val endColumn: Int get() = FfmSyntaxTree.column(endPoint())
+    override val startRow: Int get() = PackedPoint.row(startPoint())
+    override val startColumn: Int get() = PackedPoint.column(startPoint())
+    override val endRow: Int get() = PackedPoint.row(endPoint())
+    override val endColumn: Int get() = PackedPoint.column(endPoint())
     override val startByte: Int get() = TreeSitterApi.nodeStartByte(segmentUnlessNull())
     override val endByte: Int get() = TreeSitterApi.nodeEndByte(segmentUnlessNull())
-    override val text: String get() = tree.sourceText(startByte, endByte)
+    override val text: String get() = context.sourceText(startByte, endByte)
     override val parent: SyntaxNode
         get() {
             val segment = segmentUnlessNull()
-            return rememberedParent ?: FfmNode(TreeSitterApi.nodeParent(tree.nodeAllocator, segment), tree)
+            return rememberedParent ?: FfmNode(TreeSitterApi.nodeParent(context.nodeAllocator, segment), context)
         }
 
     // A missing token can be the previous sibling of a node and still hang below a deeper node, so the parent of a
     // sibling is not remembered
-    override val prevSibling: SyntaxNode get() = FfmNode(TreeSitterApi.nodePrevSibling(tree.nodeAllocator, segmentUnlessNull()), tree)
+    override val prevSibling: SyntaxNode get() = FfmNode(TreeSitterApi.nodePrevSibling(context.nodeAllocator, segmentUnlessNull()), context)
 
     override fun getChild(index: Int): SyntaxNode =
-        FfmNode(TreeSitterApi.nodeChild(tree.nodeAllocator, segmentUnlessNull(), index), tree, this)
+        FfmNode(TreeSitterApi.nodeChild(context.nodeAllocator, segmentUnlessNull(), index), context, this)
 
     override fun getNamedChild(index: Int): SyntaxNode =
-        FfmNode(TreeSitterApi.nodeNamedChild(tree.nodeAllocator, segmentUnlessNull(), index), tree, this)
+        FfmNode(TreeSitterApi.nodeNamedChild(context.nodeAllocator, segmentUnlessNull(), index), context, this)
 
     // A field can be inherited from a child that an alias made visible, so its node is not always a direct child
     // and this node is not remembered as its parent
     override fun getChildByFieldName(name: String): SyntaxNode {
-        val field = tree.fieldName(name)
+        val field = context.fieldName(name)
         val nameLength = (field.byteSize() - 1).toInt()
-        return FfmNode(TreeSitterApi.nodeChildByFieldName(tree.nodeAllocator, segmentUnlessNull(), field, nameLength), tree)
+        return FfmNode(TreeSitterApi.nodeChildByFieldName(context.nodeAllocator, segmentUnlessNull(), field, nameLength), context)
     }
 
     // tree-sitter finds the child at an index by counting from the first one, which takes quadratic time for all
     // children of a long list; a cursor steps from child to child
-    override fun children(): Sequence<SyntaxNode> = Sequence { tree.childrenOf(this, onlyNamed = false).iterator() }
+    override fun children(): Sequence<SyntaxNode> = Sequence { childrenListed(onlyNamed = false).iterator() }
 
-    override fun namedChildren(): Sequence<SyntaxNode> = Sequence { tree.childrenOf(this, onlyNamed = true).iterator() }
+    override fun namedChildren(): Sequence<SyntaxNode> = Sequence { childrenListed(onlyNamed = true).iterator() }
 
-    override fun equals(other: Any?): Boolean = other is FfmNode && other.subtreeAddress == subtreeAddress && other.tree === tree
+    // All children are fetched before the first is handed out, so the one cursor of the tree is free again when a
+    // caller descends into a child
+    private fun childrenListed(onlyNamed: Boolean): List<FfmNode> {
+        val cursor = context.childCursorAt(segmentUnlessNull())
+        val children = ArrayList<FfmNode>()
+        var hasChild = TreeSitterApi.cursorGotoFirstChild(cursor)
+        while (hasChild) {
+            val markBeforeChild = context.nodeAllocator.mark()
+            val child = TreeSitterApi.cursorCurrentNode(context.nodeAllocator, cursor)
+            if (onlyNamed && !TreeSitterApi.nodeIsNamed(child)) {
+                context.nodeAllocator.release(markBeforeChild)
+            } else {
+                children.add(FfmNode(child, context, this))
+            }
+            hasChild = TreeSitterApi.cursorGotoNextSibling(cursor)
+        }
+        return children
+    }
+
+    override fun equals(other: Any?): Boolean = other is FfmNode && other.subtreeAddress == subtreeAddress && other.context === context
 
     override fun hashCode(): Int = subtreeAddress.hashCode()
 
@@ -75,12 +94,12 @@ internal class FfmNode(val segment: MemorySegment, private val tree: FfmSyntaxTr
     }
 
     private fun startPoint(): Long {
-        if (start == UNREAD_POINT) start = tree.packPoint(TreeSitterApi.nodeStartPoint(tree.pointAllocator, segmentUnlessNull()))
+        if (start == UNREAD_POINT) start = PackedPoint.pack(TreeSitterApi.nodeStartPoint(context.pointAllocator, segmentUnlessNull()))
         return start
     }
 
     private fun endPoint(): Long {
-        if (end == UNREAD_POINT) end = tree.packPoint(TreeSitterApi.nodeEndPoint(tree.pointAllocator, segmentUnlessNull()))
+        if (end == UNREAD_POINT) end = PackedPoint.pack(TreeSitterApi.nodeEndPoint(context.pointAllocator, segmentUnlessNull()))
         return end
     }
 

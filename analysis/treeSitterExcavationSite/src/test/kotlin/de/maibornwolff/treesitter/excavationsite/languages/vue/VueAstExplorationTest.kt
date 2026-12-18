@@ -4,7 +4,7 @@ import de.maibornwolff.treesitter.excavationsite.languages.LanguageRegistry
 import de.maibornwolff.treesitter.excavationsite.shared.domain.Language
 import de.maibornwolff.treesitter.excavationsite.shared.domain.SyntaxNode
 import de.maibornwolff.treesitter.excavationsite.shared.infrastructure.ffm.FfmSyntaxTree
-import de.maibornwolff.treesitter.excavationsite.shared.infrastructure.ffm.NativeTreeSitter
+import de.maibornwolff.treesitter.excavationsite.shared.infrastructure.ffm.NativeGrammars
 import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 
@@ -90,7 +90,7 @@ class VueAstExplorationTest {
     }
 
     private fun printAst(title: String, code: String) {
-        val grammar = NativeTreeSitter.grammar(LanguageRegistry.getGrammarLibrary(Language.VUE))
+        val grammar = NativeGrammars.grammar(LanguageRegistry.getGrammarLibrary(Language.VUE))
         println(title)
         FfmSyntaxTree.parse(code, grammar).use { tree -> printAst(tree.rootNode, 0) }
     }

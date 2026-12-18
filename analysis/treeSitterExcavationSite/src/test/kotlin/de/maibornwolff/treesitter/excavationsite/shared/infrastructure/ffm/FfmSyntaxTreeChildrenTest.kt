@@ -66,7 +66,7 @@ class FfmSyntaxTreeChildrenTest : FfmSyntaxTreeTestBase() {
 
         private fun typesOfNodesWhere(isWrong: FfmSyntaxTree.(SyntaxNode) -> Boolean): List<String> =
             codeByGrammar.flatMap { (grammarName, code) ->
-                FfmSyntaxTree.parse(code, NativeTreeSitter.grammar(GrammarLibrary(grammarName))).use { tree ->
+                FfmSyntaxTree.parse(code, NativeGrammars.grammar(GrammarLibrary(grammarName))).use { tree ->
                     tree.readReleasingReachedNodes { root -> withAllDescendants(root).filter { tree.isWrong(it) }.map { it.type } }
                 }
             }

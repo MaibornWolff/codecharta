@@ -5,7 +5,6 @@ import java.lang.foreign.Arena
 import java.lang.foreign.MemorySegment
 import java.lang.foreign.SegmentAllocator
 import java.lang.foreign.ValueLayout.JAVA_BYTE
-import java.lang.foreign.ValueLayout.JAVA_INT
 
 /**
  * A parsed file and the source it was parsed from. The source and all nodes live in one confined arena that [close]
@@ -16,28 +15,22 @@ internal class FfmSyntaxTree private constructor(
     private val arena: Arena,
     private val tree: MemorySegment,
     private val source: MemorySegment,
-    val grammar: FfmGrammar
-) : AutoCloseable {
-    val nodeAllocator = BlockAllocator(arena)
+    override val grammar: FfmGrammar
+) : NodeContext,
+    AutoCloseable {
+    override val nodeAllocator = BlockAllocator(arena)
     private val pointBuffer = arena.allocate(TreeSitterApi.POINT)
-    val pointAllocator = SegmentAllocator { _, _ -> pointBuffer }
+    override val pointAllocator = SegmentAllocator { _, _ -> pointBuffer }
     private val fieldNames = HashMap<String, MemorySegment>()
     private var childCursor: MemorySegment? = null
 
     val rootNode = FfmNode(TreeSitterApi.treeRootNode(nodeAllocator, tree), this)
 
-    fun fieldName(name: String): MemorySegment = fieldNames.getOrPut(name) { arena.allocateFrom(name) }
+    override fun fieldName(name: String): MemorySegment = fieldNames.getOrPut(name) { arena.allocateFrom(name) }
 
-    fun sourceText(startByte: Int, endByte: Int): String {
+    override fun sourceText(startByte: Int, endByte: Int): String {
         val bytes = source.asSlice(startByte.toLong(), (endByte - startByte).toLong()).toArray(JAVA_BYTE)
         return String(bytes, Charsets.UTF_8)
-    }
-
-    /** Packs a `TSPoint` into one long, so a node caches a position without holding on to the reused point buffer. */
-    fun packPoint(point: MemorySegment): Long {
-        val row = point.get(JAVA_INT, TreeSitterApi.POINT_ROW_OFFSET).toLong()
-        val column = point.get(JAVA_INT, TreeSitterApi.POINT_COLUMN_OFFSET).toLong()
-        return (row shl Int.SIZE_BITS) or (column and UNSIGNED_INT_MASK)
     }
 
     /**
@@ -92,32 +85,10 @@ internal class FfmSyntaxTree private constructor(
         }
     }
 
-    /**
-     * All children are fetched before the first is handed out, so the one cursor of the tree is free again when a
-     * caller descends into a child.
-     */
-    fun childrenOf(parent: FfmNode, onlyNamed: Boolean): List<FfmNode> {
-        val cursor = childCursorResetTo(parent)
-        val children = ArrayList<FfmNode>()
-        var hasChild = TreeSitterApi.cursorGotoFirstChild(cursor)
-        while (hasChild) {
-            val markBeforeChild = nodeAllocator.mark()
-            val child = TreeSitterApi.cursorCurrentNode(nodeAllocator, cursor)
-            if (onlyNamed && !TreeSitterApi.nodeIsNamed(child)) {
-                nodeAllocator.release(markBeforeChild)
-            } else {
-                children.add(FfmNode(child, this, parent))
-            }
-            hasChild = TreeSitterApi.cursorGotoNextSibling(cursor)
-        }
-        return children
-    }
-
-    private fun childCursorResetTo(parent: FfmNode): MemorySegment {
-        val parentSegment = parent.segmentUnlessNull()
+    override fun childCursorAt(parent: MemorySegment): MemorySegment {
         val existingCursor = childCursor
-        if (existingCursor == null) return TreeSitterApi.cursorNew(arena, parentSegment).also { childCursor = it }
-        TreeSitterApi.cursorReset(existingCursor, parentSegment)
+        if (existingCursor == null) return TreeSitterApi.cursorNew(arena, parent).also { childCursor = it }
+        TreeSitterApi.cursorReset(existingCursor, parent)
         return existingCursor
     }
 
@@ -149,12 +120,6 @@ internal class FfmSyntaxTree private constructor(
     }
 
     companion object {
-        private const val UNSIGNED_INT_MASK = 0xFFFFFFFFL
-
-        fun row(packedPoint: Long): Int = (packedPoint ushr Int.SIZE_BITS).toInt()
-
-        fun column(packedPoint: Long): Int = packedPoint.toInt()
-
         /** Set while the parses of this thread are shared, see [SharedParses]. */
         val lenderOfThread = ThreadLocal<TreeLender<FfmSyntaxTree>>()
 

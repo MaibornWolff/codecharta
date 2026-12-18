@@ -36,7 +36,7 @@ import de.maibornwolff.treesitter.excavationsite.shared.domain.GrammarLibrary
 import de.maibornwolff.treesitter.excavationsite.shared.domain.Language
 import de.maibornwolff.treesitter.excavationsite.shared.domain.SyntaxNode
 import de.maibornwolff.treesitter.excavationsite.shared.infrastructure.ffm.FfmSyntaxTree
-import de.maibornwolff.treesitter.excavationsite.shared.infrastructure.ffm.NativeTreeSitter
+import de.maibornwolff.treesitter.excavationsite.shared.infrastructure.ffm.NativeGrammars
 
 object DependenciesFacade {
     private val VBA_LANGUAGES = setOf(Language.VBA, Language.VB6)
@@ -52,7 +52,7 @@ object DependenciesFacade {
         val wholeFileGrammar = mapping.grammarOfWholeFile
         val ofLanguage = if (wholeFileGrammar == null) definition.preprocessor?.invoke(content) ?: content else content
         val processedContent = mapping.preprocessor?.invoke(ofLanguage) ?: ofLanguage
-        val grammar = NativeTreeSitter.grammar(wholeFileGrammar ?: LanguageRegistry.getGrammarLibrary(language))
+        val grammar = NativeGrammars.grammar(wholeFileGrammar ?: LanguageRegistry.getGrammarLibrary(language))
         val embeddedSources = mapping.embeddedSources ?: definition.embeddedSources
         val collected = DependencyCollector(grammar, mapping, embeddedSources).collectDependencies(processedContent)
         val analyzedSources = collected.embeddedSources.map { it to analyze(it.content, it.language) }
@@ -69,7 +69,7 @@ object DependenciesFacade {
     /** The Vue components a source registers, those of the script blocks of a source that embeds them included. */
     fun componentRegistrations(content: String, language: Language): List<ComponentRegistration> {
         val mapping = LanguageRegistry.getLanguageDefinition(language).dependencyMapping
-        val grammar = NativeTreeSitter.grammar(mapping?.grammarOfWholeFile ?: LanguageRegistry.getGrammarLibrary(language))
+        val grammar = NativeGrammars.grammar(mapping?.grammarOfWholeFile ?: LanguageRegistry.getGrammarLibrary(language))
         return FfmSyntaxTree.parse(content, grammar).use { tree ->
             val sources = mapping?.embeddedSources?.let { tree.readReleasingReachedNodes(it.extract) }.orEmpty()
             tree.readReleasingReachedNodes(VueDependencyMapping.extractComponentRegistrations) +
@@ -79,25 +79,25 @@ object DependenciesFacade {
 
     /** What a Rust source declares and writes, for the name lookup of `rust.md`. */
     fun rustModule(content: String): RustModule {
-        val grammar = NativeTreeSitter.grammar(LanguageRegistry.getGrammarLibrary(Language.RUST))
+        val grammar = NativeGrammars.grammar(LanguageRegistry.getGrammarLibrary(Language.RUST))
         return FfmSyntaxTree.parse(content, grammar).use { it.readReleasingReachedNodes(ModuleReader::read) }
     }
 
     /** What a Dart file directs and declares, for the name lookup of `dart.md`. */
     fun dartFile(content: String): DartFile {
-        val grammar = NativeTreeSitter.grammar(LanguageRegistry.getGrammarLibrary(Language.DART))
+        val grammar = NativeGrammars.grammar(LanguageRegistry.getGrammarLibrary(Language.DART))
         return FfmSyntaxTree.parse(content, grammar).use { it.readReleasingReachedNodes(DartFileReader::read) }
     }
 
     /** What a Swift file imports and declares, for the name lookup of `swift.md`. */
     fun swiftFile(content: String): SwiftFile {
-        val grammar = NativeTreeSitter.grammar(LanguageRegistry.getGrammarLibrary(Language.SWIFT))
+        val grammar = NativeGrammars.grammar(LanguageRegistry.getGrammarLibrary(Language.SWIFT))
         return FfmSyntaxTree.parse(content, grammar).use { it.readReleasingReachedNodes(SwiftFileReader::read) }
     }
 
     /** What a Delphi source declares, for the name lookup of `delphi.md`. */
     fun delphiUnit(content: String): DelphiUnit {
-        val grammar = NativeTreeSitter.grammar(LanguageRegistry.getGrammarLibrary(Language.DELPHI))
+        val grammar = NativeGrammars.grammar(LanguageRegistry.getGrammarLibrary(Language.DELPHI))
         val processedContent =
             LanguageRegistry.getLanguageDefinition(Language.DELPHI).dependencyMapping?.preprocessor?.invoke(content) ?: content
         return FfmSyntaxTree.parse(processedContent, grammar).use { it.readReleasingReachedNodes(UnitReader::read) }
@@ -105,13 +105,13 @@ object DependenciesFacade {
 
     /** What a SQL file creates, changes and names, for the name lookup of `sql.md`. */
     fun sqlScript(content: String): SqlScript {
-        val grammar = NativeTreeSitter.grammar(LanguageRegistry.getGrammarLibrary(Language.SQL))
+        val grammar = NativeGrammars.grammar(LanguageRegistry.getGrammarLibrary(Language.SQL))
         return FfmSyntaxTree.parse(content, grammar).use { it.readReleasingReachedNodes(ScriptReader::read) }
     }
 
     /** What an Access query names, for the name lookup of `vba.md`, read with the SQL grammar. */
     fun accessQuery(content: String): AccessQuery {
-        val grammar = NativeTreeSitter.grammar(LanguageRegistry.getGrammarLibrary(Language.SQL))
+        val grammar = NativeGrammars.grammar(LanguageRegistry.getGrammarLibrary(Language.SQL))
         return FfmSyntaxTree.parse(content, grammar).use { it.readReleasingReachedNodes(AccessQueryReader::read) }
     }
 
@@ -150,7 +150,7 @@ object DependenciesFacade {
     /** What a VBA or VB6 module declares and names, for the name lookup of `vba.md`. */
     fun vbaModule(content: String, language: Language): VbaModule {
         require(language in VBA_LANGUAGES) { "A VBA module is read as VBA or VB6, not as ${language.name}" }
-        val grammar = NativeTreeSitter.grammar(LanguageRegistry.getGrammarLibrary(language))
+        val grammar = NativeGrammars.grammar(LanguageRegistry.getGrammarLibrary(language))
         return FfmSyntaxTree.parse(content, grammar).use { it.readReleasingReachedNodes(VbaModuleReader::read) }
     }
 
@@ -159,5 +159,5 @@ object DependenciesFacade {
         grammarLibrary: GrammarLibrary,
         extractAliases: (SyntaxNode) -> List<BundlerAlias>
     ): List<BundlerAlias> =
-        FfmSyntaxTree.parse(configuration, NativeTreeSitter.grammar(grammarLibrary)).use { it.readReleasingReachedNodes(extractAliases) }
+        FfmSyntaxTree.parse(configuration, NativeGrammars.grammar(grammarLibrary)).use { it.readReleasingReachedNodes(extractAliases) }
 }

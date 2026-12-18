@@ -7,49 +7,22 @@ private const val REST_PATTERN = "rest_pattern"
 private const val OBJECT_ASSIGNMENT_PATTERN = "object_assignment_pattern"
 private const val ASSIGNMENT_PATTERN = "assignment_pattern"
 
+private val BINDING_PARTS_OF_PAIR = setOf(IDENTIFIER, OBJECT_PATTERN, ARRAY_PATTERN)
+
 /**
  * Recursively extracts identifiers from destructuring patterns.
  */
 internal fun extractIdentifiersFromPattern(node: SyntaxNode): List<String> = when (node.type) {
     SHORTHAND_PROPERTY_IDENTIFIER_PATTERN,
-    IDENTIFIER -> {
-        listOf(node.text)
-    }
-    PAIR_PATTERN -> extractIdentifiersFromPairPattern(node)
-    OBJECT_ASSIGNMENT_PATTERN,
-    ASSIGNMENT_PATTERN -> {
-        extractIdentifiersFromAssignmentPattern(node)
-    }
-    REST_PATTERN -> {
-        listOfNotNull(
-            TreeTraversal.findFirstChildTextByType(
-                node,
-                IDENTIFIER
-            )
-        )
-    }
-    else -> node.children().flatMap { extractIdentifiersFromPattern(it) }.toList()
+    IDENTIFIER -> listOf(node.text)
+    REST_PATTERN -> listOfNotNull(TreeTraversal.findFirstChildTextByType(node, IDENTIFIER))
+    else -> bindingPartsOf(node).flatMap { extractIdentifiersFromPattern(it) }.toList()
 }
 
-/**
- * Extracts identifiers from pair patterns in object destructuring.
- */
-internal fun extractIdentifiersFromPairPattern(node: SyntaxNode): List<String> = node
-    .children()
-    .flatMap { child ->
-        when (child.type) {
-            IDENTIFIER -> {
-                listOf(child.text)
-            }
-            OBJECT_PATTERN,
-            ARRAY_PATTERN -> extractIdentifiersFromPattern(child)
-            else -> emptyList()
-        }
-    }.toList()
-
-/**
- * Extracts identifiers from assignment patterns with default values.
- */
-internal fun extractIdentifiersFromAssignmentPattern(node: SyntaxNode): List<String> = node.children().firstOrNull()?.let {
-    extractIdentifiersFromPattern(it)
-} ?: emptyList()
+// The default value of an assignment pattern follows its target and binds nothing
+private fun bindingPartsOf(node: SyntaxNode): Sequence<SyntaxNode> = when (node.type) {
+    PAIR_PATTERN -> node.children().filter { it.type in BINDING_PARTS_OF_PAIR }
+    OBJECT_ASSIGNMENT_PATTERN,
+    ASSIGNMENT_PATTERN -> node.children().take(1)
+    else -> node.children()
+}

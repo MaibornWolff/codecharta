@@ -25,8 +25,6 @@ internal fun extractPatternCaptureVariables(node: SyntaxNode, findFirstIdentifie
 }
 
 private fun extractCapturesFromNode(node: SyntaxNode, findFirstIdentifier: (SyntaxNode) -> String?): List<String> = when (node.type) {
-    "as_pattern" -> extractCapturesFromAsPattern(node, findFirstIdentifier)
-    "keyword_pattern" -> extractCapturesFromKeywordPattern(node, findFirstIdentifier)
     "splat_pattern" -> listOfNotNull(findFirstIdentifier(node))
     "identifier" -> {
         val text = node.text
@@ -36,27 +34,13 @@ private fun extractCapturesFromNode(node: SyntaxNode, findFirstIdentifier: (Synt
             emptyList()
         }
     }
-    else -> node.children().flatMap { extractCapturesFromNode(it, findFirstIdentifier) }.toList()
+    else -> capturingPartsOf(node).flatMap { extractCapturesFromNode(it, findFirstIdentifier) }.toList()
 }
 
-private fun extractCapturesFromAsPattern(node: SyntaxNode, findFirstIdentifier: (SyntaxNode) -> String?): List<String> = node
-    .children()
-    .flatMap { child ->
-        if (child.type == "identifier") {
-            val text = child.text
-            if (text != "_") listOf(text) else emptyList()
-        } else {
-            extractCapturesFromNode(child, findFirstIdentifier)
-        }
-    }.toList()
-
-private fun extractCapturesFromKeywordPattern(node: SyntaxNode, findFirstIdentifier: (SyntaxNode) -> String?): List<String> {
-    val valueNode = node.getChildByFieldName("value")
-    return if (!valueNode.isNull) {
-        extractCapturesFromNode(valueNode, findFirstIdentifier)
-    } else {
-        emptyList()
-    }
+// The key of a keyword pattern names a parameter of the class and captures nothing
+private fun capturingPartsOf(node: SyntaxNode): Sequence<SyntaxNode> = when (node.type) {
+    "keyword_pattern" -> sequenceOf(node.getChildByFieldName("value")).filterNot { it.isNull }
+    else -> node.children()
 }
 
 /**

@@ -45,7 +45,7 @@ class SharedParsesTest : FfmSyntaxTreeTestBase() {
     @Test
     fun `should not share the tree of another source or another grammar`() {
         // Arrange
-        val kotlin = NativeTreeSitter.grammar(GrammarLibrary("kotlin"))
+        val kotlin = NativeGrammars.grammar(GrammarLibrary("kotlin"))
 
         // Act
         val trees = SharedParses.sharing {

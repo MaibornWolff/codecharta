@@ -20,7 +20,7 @@ class FfmSyntaxTreeParentsTest : FfmSyntaxTreeTestBase() {
     private fun FfmSyntaxTree.hasTheParentFoundFromTheRoot(node: SyntaxNode): Boolean = node.parent == parentFoundFromTheRoot(node)
 
     private fun parentTypeOfField(grammarName: String, code: String, ownerType: String, field: String): String? {
-        val grammar = NativeTreeSitter.grammar(GrammarLibrary(grammarName))
+        val grammar = NativeGrammars.grammar(GrammarLibrary(grammarName))
         return FfmSyntaxTree.parse(code, grammar).use { tree ->
             var parentType: String? = null
             tree.walk { node, nodeType -> if (nodeType == ownerType) parentType = node.getChildByFieldName(field).parent.type }
