@@ -27,11 +27,63 @@ class GlobalDeclarationsTest {
         val globals = GlobalDeclarations.of(root)
 
         // Assert
-        assertThat(globals.pathsOf("Registry")).containsExactly(
+        assertThat(globals.targetsOf("Registry", "app.ts")).containsExactly(
             Path(listOf("types", "a.d", "Registry")),
             Path(listOf("types", "b.d", "Registry"))
         )
-        assertThat(globals.pathsOf("Settings")).containsExactly(Path(listOf("setup", "Settings")))
-        assertThat(globals.pathsOf("Shell")).isEmpty()
+        assertThat(globals.targetsOf("Settings", "app.ts")).containsExactly(Path(listOf("setup", "Settings")))
+        assertThat(globals.targetsOf("Shell", "app.ts")).isNull()
+    }
+
+    @Test
+    fun `should mean the member a global namespace declares and nothing for a member it does not declare`(
+        @TempDir root: File
+    ) {
+        // Arrange
+        root.withFile("types/intl.d.ts", "export {}\ndeclare global { namespace Intl { class DurationFormat {} } }")
+
+        // Act
+        val globals = GlobalDeclarations.of(root)
+
+        // Assert
+        assertThat(globals.targetsOf("Intl.DurationFormat.prototype", "app.ts"))
+            .containsExactly(Path(listOf("types", "intl.d", "Intl", "DurationFormat")))
+        assertThat(globals.targetsOf("Intl.Collator", "app.ts")).isEmpty()
+        assertThat(globals.targetsOf("Intl", "app.ts")).containsExactly(Path(listOf("types", "intl.d", "Intl")))
+    }
+
+    @Test
+    fun `should mean a global class itself for a member of it`(
+        @TempDir root: File
+    ) {
+        // Arrange
+        root.withFile("tavern.d.ts", "declare class Tavern { static open(): void }")
+
+        // Act
+        val targets = GlobalDeclarations.of(root).targetsOf("Tavern.open", "app.ts")
+
+        // Assert
+        assertThat(targets).containsExactly(Path(listOf("tavern.d", "Tavern")))
+    }
+
+    @Test
+    fun `should only see the globals of the program of the using file, by the nearest tsconfig or jsconfig`(
+        @TempDir root: File
+    ) {
+        // Arrange
+        root.withFile("web/tsconfig.json", "{}")
+        root.withFile("web/src/cellar.d.ts", "interface Barrel { size: number }")
+        root.withFile("scripts/jsconfig.json", "{}")
+        root.withFile("scripts/cellar.d.ts", "interface Barrel { size: number }")
+        root.withFile("fixtures/cellar.d.ts", "interface Barrel { size: number }")
+
+        // Act
+        val globals = GlobalDeclarations.of(root)
+
+        // Assert
+        assertThat(globals.targetsOf("Barrel", "web/src/app/tap.ts")).containsExactly(Path(listOf("web", "src", "cellar.d", "Barrel")))
+        assertThat(globals.targetsOf("Barrel", "scripts/tap.js")).containsExactly(Path(listOf("scripts", "cellar.d", "Barrel")))
+        assertThat(globals.targetsOf("Barrel", "fixtures/tap.ts")).containsExactly(Path(listOf("fixtures", "cellar.d", "Barrel")))
+        assertThat(globals.targetsOf("Barrel", "tap.ts")).containsExactly(Path(listOf("fixtures", "cellar.d", "Barrel")))
     }
 }

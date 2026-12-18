@@ -36,7 +36,7 @@ class TypescriptDependencyUsedTypeTest {
         }
 
         @Test
-        fun `should extract uppercase object from member access`() {
+        fun `should report the member chain of a free upper-case name as one use`() {
             // Arrange
             val code = "export class Foo { bar() { return MyModule.value } }"
 
@@ -45,11 +45,11 @@ class TypescriptDependencyUsedTypeTest {
 
             // Assert
             val usedTypeNames = result.declarations.first { it.name == "Foo" }.usedTypes.map { it.name }
-            assertThat(usedTypeNames).containsExactlyInAnyOrder("MyModule")
+            assertThat(usedTypeNames).containsExactlyInAnyOrder("MyModule.value")
         }
 
         @Test
-        fun `should report the free lower-case object of a member access as a possible global`() {
+        fun `should report the member chain of a free lower-case name as a possible global`() {
             // Arrange
             val code = "export class Foo { bar() { return myModule.value } }"
 
@@ -58,7 +58,7 @@ class TypescriptDependencyUsedTypeTest {
 
             // Assert
             val uses = result.declarations.first { it.name == "Foo" }.usedTypes.map { it.name to it.namespacePrefix }
-            assertThat(uses).containsExactly("myModule" to listOf("GLOBAL"))
+            assertThat(uses).containsExactly("myModule.value" to listOf("GLOBAL"))
         }
 
         @Test
@@ -481,7 +481,7 @@ class TypescriptDependencyUsedTypeTest {
             val names = usedNames(code, "each")
 
             // Assert
-            assertThat(names).containsExactly("console")
+            assertThat(names).containsExactly("console.log")
         }
 
         @Test

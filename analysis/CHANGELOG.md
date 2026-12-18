@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/)
 
 ## [unreleased] (Added 🚀 | Changed | Removed  | Fixed 🐞 | Chore 👨‍💻 👩‍💻)
 
+### Fixed 🐞
+
+- **TypeScript globals stay in their project**: `dependencyparser` no longer draws an edge from a TypeScript file to a
+  global declared in another project of the same folder, or from a browser built-in such as `Intl.Collator` to a
+  project file that adds other members to `Intl`.
+
 ## [2.5.0] - 2026-12-18
 
 ### Added 🚀

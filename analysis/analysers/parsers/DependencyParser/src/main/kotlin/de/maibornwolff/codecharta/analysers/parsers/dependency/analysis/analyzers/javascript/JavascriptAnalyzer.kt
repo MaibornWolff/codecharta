@@ -37,7 +37,7 @@ class JavascriptAnalyzer(fileInfo: FileInfo) : BaseLanguageAnalyzer(fileInfo) {
     }
 
     override fun selectUsedTypes(declaration: Declaration, imports: List<ImportDeclaration>): Set<UsedType> =
-        GlobalUses.of(ModuleScriptUses.of(DefaultExportUses.of(declaration.usedTypes, fileInfo), fileInfo), fileInfo.analysisRoot)
+        GlobalUses.of(ModuleScriptUses.of(DefaultExportUses.of(declaration.usedTypes, fileInfo), fileInfo), fileInfo)
 
     override fun analyze(): FileReport {
         val declaredNodes = super.analyze().nodes.let { memberImports?.rewrite(it) ?: it }

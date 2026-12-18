@@ -8,6 +8,7 @@ internal const val DEFAULT_KEYWORD = "default"
 internal const val AMBIENT_MODULE = "AMBIENT_MODULE"
 internal const val MODULE_SCRIPT = "MODULE_SCRIPT"
 internal const val GLOBAL_SCOPE = "GLOBAL"
+internal val JSX_TAG_ELEMENTS = setOf("jsx_opening_element", "jsx_self_closing_element", "jsx_closing_element")
 
 // A module specifier is reported as its segments, `'../ui/Card'` as `..`, `ui`, `Card`
 internal const val SPECIFIER_SEPARATOR = "/"
