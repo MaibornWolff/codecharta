@@ -10,7 +10,7 @@ import de.maibornwolff.treesitter.excavationsite.shared.domain.EmbeddedSource
 import de.maibornwolff.treesitter.excavationsite.shared.domain.Language
 import de.maibornwolff.treesitter.excavationsite.shared.domain.MetricsResult
 import de.maibornwolff.treesitter.excavationsite.shared.infrastructure.ffm.FfmSyntaxTree
-import de.maibornwolff.treesitter.excavationsite.shared.infrastructure.ffm.NativeTreeSitter
+import de.maibornwolff.treesitter.excavationsite.shared.infrastructure.ffm.NativeGrammars
 
 /**
  * Internal entry point for the metrics feature.
@@ -53,7 +53,7 @@ object MetricsFacade {
         val definition = LanguageRegistry.getLanguageDefinition(language)
         val grammarLibrary = LanguageRegistry.getGrammarLibrary(language)
         val processedContent = definition.preprocessor?.invoke(content) ?: content
-        return FfmSyntaxTree.parse(processedContent, NativeTreeSitter.grammar(grammarLibrary)).use { tree ->
+        return FfmSyntaxTree.parse(processedContent, NativeGrammars.grammar(grammarLibrary)).use { tree ->
             val collector = MetricCollector(definition)
             val metrics = collector.collectMetrics(tree, processedContent)
             val embeddedSources = EmbeddedSourcesFacade.embeddedSources(tree, processedContent, definition)

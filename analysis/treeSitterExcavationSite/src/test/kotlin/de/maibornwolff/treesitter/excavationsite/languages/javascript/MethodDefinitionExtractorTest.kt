@@ -5,7 +5,7 @@ import de.maibornwolff.treesitter.excavationsite.api.TreeSitterExtraction
 import de.maibornwolff.treesitter.excavationsite.languages.javascript.extractors.extractIdentifiersFromMethodDefinition
 import de.maibornwolff.treesitter.excavationsite.shared.domain.GrammarLibrary
 import de.maibornwolff.treesitter.excavationsite.shared.infrastructure.ffm.FfmSyntaxTree
-import de.maibornwolff.treesitter.excavationsite.shared.infrastructure.ffm.NativeTreeSitter
+import de.maibornwolff.treesitter.excavationsite.shared.infrastructure.ffm.NativeGrammars
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatCode
 import org.junit.jupiter.api.Nested
@@ -18,7 +18,7 @@ class MethodDefinitionExtractorTest {
         fun `should not throw when the node has no previous sibling`() {
             // Arrange
             val code = "class A { foo() {} }"
-            val javascript = NativeTreeSitter.grammar(GrammarLibrary("javascript"))
+            val javascript = NativeGrammars.grammar(GrammarLibrary("javascript"))
 
             FfmSyntaxTree.parse(code, javascript).use { tree ->
                 val firstChildOfProgram = tree.rootNode.getChild(0)

@@ -43,7 +43,7 @@ internal object FunInterfaceExtractor {
             name = name,
             type = DeclarationType.INTERFACE,
             usedTypes = usedTypes.filterNot { it == UsedType(INTERFACE_KEYWORD) || it == UsedType(name) }.toSet(),
-            parentPath = DeclarationExtractor.findParentPath(node, emptyMap())
+            parentPath = ClassDeclarations.parentPath(node, emptyMap())
         )
     }
 

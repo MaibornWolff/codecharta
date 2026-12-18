@@ -1,14 +1,14 @@
 package de.maibornwolff.treesitter.excavationsite.shared.domain
 
 import de.maibornwolff.treesitter.excavationsite.shared.infrastructure.ffm.FfmSyntaxTree
-import de.maibornwolff.treesitter.excavationsite.shared.infrastructure.ffm.NativeTreeSitter
+import de.maibornwolff.treesitter.excavationsite.shared.infrastructure.ffm.NativeGrammars
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 
 class TreeTraversalTest {
-    private val java = NativeTreeSitter.grammar(GrammarLibrary("java"))
+    private val java = NativeGrammars.grammar(GrammarLibrary("java"))
     private val parsedTrees = mutableListOf<FfmSyntaxTree>()
 
     private fun parse(code: String): SyntaxNode = FfmSyntaxTree.parse(code, java).also { parsedTrees.add(it) }.rootNode

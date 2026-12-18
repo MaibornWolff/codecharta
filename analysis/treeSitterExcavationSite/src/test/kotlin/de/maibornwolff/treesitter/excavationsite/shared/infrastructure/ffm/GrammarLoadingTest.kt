@@ -38,7 +38,7 @@ class GrammarLoadingTest {
     )
     fun `should load the native grammar and parse with it`(language: Language, expectedRootType: String) {
         // Arrange
-        val grammar = NativeTreeSitter.grammar(LanguageRegistry.getGrammarLibrary(language))
+        val grammar = NativeGrammars.grammar(LanguageRegistry.getGrammarLibrary(language))
 
         // Act
         val rootType = FfmSyntaxTree.parse("x", grammar).use { it.rootNode.type }
@@ -51,7 +51,7 @@ class GrammarLoadingTest {
     @CsvSource("vba", "vb6")
     fun `should load the bundled Visual Basic grammar and parse a procedure with it`(libraryName: String) {
         // Arrange
-        val grammar = NativeTreeSitter.grammar(GrammarLibrary(libraryName))
+        val grammar = NativeGrammars.grammar(GrammarLibrary(libraryName))
 
         // Act
         val topLevelTypes = FfmSyntaxTree.parse("Sub Main()\nEnd Sub\n", grammar).use { tree ->
@@ -66,7 +66,7 @@ class GrammarLoadingTest {
     fun `should load the native grammar dependency extraction parses a whole Vue component with`() {
         // Arrange
         val grammarOfWholeFile = LanguageRegistry.getLanguageDefinition(Language.VUE).dependencyMapping?.grammarOfWholeFile
-        val grammar = NativeTreeSitter.grammar(grammarOfWholeFile!!)
+        val grammar = NativeGrammars.grammar(grammarOfWholeFile!!)
 
         // Act
         val rootType = FfmSyntaxTree.parse("<template></template>", grammar).use { it.rootNode.type }

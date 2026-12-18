@@ -14,7 +14,6 @@ internal object KotlinScopes {
         nameOf = { declaration -> declaration.children().firstOrNull { it.type == "type_identifier" }?.text }
     )
 
-    private val TYPE_DECLARATIONS = setOf("class_declaration", "object_declaration")
     private const val SOURCE_FILE = "source_file"
     private const val MODIFIERS = "modifiers"
     private const val VISIBILITY_MODIFIER = "visibility_modifier"
@@ -32,12 +31,10 @@ internal object KotlinScopes {
 
     /** Whether a node belongs to the declaration and not to a nested class of it; a local class belongs to its block. */
     fun belongsTo(node: SyntaxNode, declaration: SyntaxNode): Boolean =
-        classOf(node) == if (isTypeDeclaration(declaration)) declaration else classOf(declaration)
+        classOf(node) == if (ClassDeclarations.isClassDeclaration(declaration)) declaration else classOf(declaration)
 
     private fun classOf(node: SyntaxNode): SyntaxNode? = node.ancestors().firstOrNull {
-        isTypeDeclaration(it) &&
+        ClassDeclarations.isClassDeclaration(it) &&
             !LOCAL_TYPES.isLocalClass(it)
     }
-
-    private fun isTypeDeclaration(node: SyntaxNode): Boolean = node.type in TYPE_DECLARATIONS || MisparsedClasses.isMisparsedClass(node)
 }

@@ -5,15 +5,15 @@ import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Test
 
-class NativeTreeSitterTest {
+class NativeGrammarsTest {
     @Test
     fun `should load a grammar once and reuse it`() {
         // Arrange
         val library = GrammarLibrary("go")
 
         // Act
-        val first = NativeTreeSitter.grammar(library)
-        val second = NativeTreeSitter.grammar(library)
+        val first = NativeGrammars.grammar(library)
+        val second = NativeGrammars.grammar(library)
 
         // Assert
         assertThat(second).isSameAs(first)
@@ -25,7 +25,7 @@ class NativeTreeSitterTest {
         val library = GrammarLibrary("c-sharp", "c_sharp")
 
         // Act
-        val grammar = NativeTreeSitter.grammar(library)
+        val grammar = NativeGrammars.grammar(library)
 
         // Assert
         assertThat(FfmSyntaxTree.parse("class A {}", grammar).use { it.rootNode.type }).isEqualTo("compilation_unit")
@@ -37,7 +37,7 @@ class NativeTreeSitterTest {
         val library = GrammarLibrary("go", "not_go")
 
         // Act & Assert
-        assertThatThrownBy { NativeTreeSitter.grammar(library) }
+        assertThatThrownBy { NativeGrammars.grammar(library) }
             .isInstanceOf(UnsatisfiedLinkError::class.java)
             .hasMessageContaining("tree_sitter_not_go")
     }
@@ -48,7 +48,7 @@ class NativeTreeSitterTest {
         val library = GrammarLibrary("no-such-grammar")
 
         // Act & Assert
-        assertThatThrownBy { NativeTreeSitter.grammar(library) }
+        assertThatThrownBy { NativeGrammars.grammar(library) }
             .isInstanceOf(UnsatisfiedLinkError::class.java)
             .hasMessageContaining("tree-sitter-no-such-grammar")
     }

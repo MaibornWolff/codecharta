@@ -874,6 +874,22 @@ class PythonExtractionTest {
     }
 
     @Test
+    fun `should not extract the keyword of a keyword pattern`() {
+        // Arrange
+        val code = """
+            match point:
+                case Point(x=px, y=0):
+                    print(px)
+        """.trimIndent()
+
+        // Act
+        val result = TreeSitterExtraction.extract(code, Language.PYTHON)
+
+        // Assert
+        assertThat(result.identifiers).doesNotContain("x", "y")
+    }
+
+    @Test
     fun `should extract pattern matching star pattern`() {
         // Arrange
         val code = """

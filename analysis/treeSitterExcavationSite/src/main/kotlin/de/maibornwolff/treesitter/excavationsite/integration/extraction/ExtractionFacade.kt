@@ -8,7 +8,7 @@ import de.maibornwolff.treesitter.excavationsite.shared.domain.EmbeddedSource
 import de.maibornwolff.treesitter.excavationsite.shared.domain.ExtractedText
 import de.maibornwolff.treesitter.excavationsite.shared.domain.Language
 import de.maibornwolff.treesitter.excavationsite.shared.infrastructure.ffm.FfmSyntaxTree
-import de.maibornwolff.treesitter.excavationsite.shared.infrastructure.ffm.NativeTreeSitter
+import de.maibornwolff.treesitter.excavationsite.shared.infrastructure.ffm.NativeGrammars
 
 /**
  * Public entry point for the extraction feature.
@@ -32,7 +32,7 @@ object ExtractionFacade {
         val processedContent = definition.preprocessor?.invoke(content) ?: content
         if (processedContent.isBlank()) return emptyList()
         val extractor = DirectTextExtractor(LanguageDefinitionExtractionAdapter(definition))
-        return FfmSyntaxTree.parse(processedContent, NativeTreeSitter.grammar(grammarLibrary)).use { tree ->
+        return FfmSyntaxTree.parse(processedContent, NativeGrammars.grammar(grammarLibrary)).use { tree ->
             extractor.extract(tree) + textsOfParts(EmbeddedSourcesFacade.embeddedSources(tree, processedContent, definition))
         }
     }
