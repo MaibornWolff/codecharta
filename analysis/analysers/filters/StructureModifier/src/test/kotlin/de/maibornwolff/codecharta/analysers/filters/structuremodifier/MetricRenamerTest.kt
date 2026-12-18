@@ -2,6 +2,7 @@ package de.maibornwolff.codecharta.analysers.filters.structuremodifier
 
 import de.maibornwolff.codecharta.model.MutableNode
 import de.maibornwolff.codecharta.model.Project
+import de.maibornwolff.codecharta.model.toMutableNode
 import de.maibornwolff.codecharta.serialization.ProjectDeserializer
 import org.assertj.core.api.Assertions
 import org.junit.jupiter.api.BeforeEach

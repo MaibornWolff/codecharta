@@ -6,6 +6,7 @@ import de.maibornwolff.codecharta.model.MutableNode
 import de.maibornwolff.codecharta.model.Node
 import de.maibornwolff.codecharta.model.Project
 import de.maibornwolff.codecharta.model.ProjectBuilder
+import de.maibornwolff.codecharta.model.toMutableNode
 
 class MetricRenamer(private val project: Project, private val newName: String = "complexity") {
     fun rename(): Project {

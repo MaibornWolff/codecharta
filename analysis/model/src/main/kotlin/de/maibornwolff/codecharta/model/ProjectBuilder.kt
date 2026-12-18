@@ -23,7 +23,7 @@ open class ProjectBuilder(
         get() = rootNode.size
 
     fun insertByPath(position: Path, node: MutableNode): ProjectBuilder {
-        rootNode.insertAt(position, node)
+        NodeInserter.insertByPath(rootNode, position, node)
         return this
     }
 

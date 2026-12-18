@@ -73,7 +73,7 @@ class MergeFilter(private val output: PrintStream = System.out) : AnalyserInterf
 
         fun mergePipedWithCurrentProject(pipedProject: Project, currentProject: Project): Project = ProjectMerger(
             listOf(pipedProject, currentProject),
-            MergeResolverStrategy.recursive(false)
+            MergeResolvers.recursive(false)
         ).merge()
 
         @JvmStatic
@@ -85,8 +85,8 @@ class MergeFilter(private val output: PrintStream = System.out) : AnalyserInterf
 
     override fun call(): Unit? {
         val makeStrategy: () -> NodeMergerStrategy = when {
-            leafStrategySet -> { -> MergeResolverStrategy.leaf(addMissingNodes, ignoreCase) }
-            recursiveStrategySet && !leafStrategySet -> { -> MergeResolverStrategy.recursive(ignoreCase) }
+            leafStrategySet -> { -> MergeResolvers.leaf(addMissingNodes, ignoreCase) }
+            recursiveStrategySet && !leafStrategySet -> { -> MergeResolvers.recursive(ignoreCase) }
             else -> throw IllegalArgumentException("At least one merging strategy must be set")
         }
 

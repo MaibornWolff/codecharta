@@ -33,7 +33,7 @@ import kotlin.test.assertFailsWith
 const val TEST_JSON_FILE = "test.json"
 
 class ProjectMergerTest {
-    private val nodeMergerStrategy = MergeResolverStrategy.recursive()
+    private val nodeMergerStrategy = MergeResolvers.recursive()
 
     @Test
     fun `should throw an exception for unsupported api version`() {
@@ -180,7 +180,7 @@ class ProjectMergerTest {
                 )
             )
         val projectList = listOf(originalProject1, originalProject2)
-        val nodeMergerStrategy: NodeMergerStrategy = MergeResolverStrategy.leaf(false)
+        val nodeMergerStrategy: NodeMergerStrategy = MergeResolvers.leaf(false)
         val project = ProjectMerger(projectList, nodeMergerStrategy).merge()
 
         assertNotEquals(project, originalProject1)

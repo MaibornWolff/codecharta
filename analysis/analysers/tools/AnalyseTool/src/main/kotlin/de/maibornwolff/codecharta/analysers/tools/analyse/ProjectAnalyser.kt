@@ -2,7 +2,7 @@ package de.maibornwolff.codecharta.analysers.tools.analyse
 
 import de.maibornwolff.codecharta.analysers.analyserinterface.AnalyserInterface
 import de.maibornwolff.codecharta.analysers.analyserinterface.failures.FailableRun
-import de.maibornwolff.codecharta.analysers.filters.mergefilter.MergeResolverStrategy
+import de.maibornwolff.codecharta.analysers.filters.mergefilter.MergeResolvers
 import de.maibornwolff.codecharta.analysers.filters.mergefilter.ProjectMerger
 import de.maibornwolff.codecharta.model.Project
 import de.maibornwolff.codecharta.serialization.OutputFileHandler
@@ -33,7 +33,7 @@ class ProjectAnalyser {
         val projects = inWorkFolder(projectFolder, analysers, excludedOutput) { runOne ->
             if (parallel) runInParallel(analysers, runOne).map { it.getOrThrow() } else analysers.map { runOne(it).getOrThrow() }
         }
-        return ProjectMerger(projects, MergeResolverStrategy.recursive()).merge()
+        return ProjectMerger(projects, MergeResolvers.recursive()).merge()
     }
 
     fun analyseEach(

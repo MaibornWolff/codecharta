@@ -1,6 +1,8 @@
 package de.maibornwolff.codecharta.analysers.filters.mergefilter
 
 import de.maibornwolff.codecharta.model.MutableNode
+import de.maibornwolff.codecharta.model.NodeInserter
+import de.maibornwolff.codecharta.model.NodeMaxAttributeMerger
 import de.maibornwolff.codecharta.model.Path
 import de.maibornwolff.codecharta.util.Logger
 
@@ -10,7 +12,7 @@ internal class OverlayMergeResolver(private val addUnmatchedNodes: Boolean, igno
     // No File/Folder clash guard here — this only folds project roots, and dropping rather than
     // appending is deliberate for clashing root types.
     override fun mergeNode(nodeList: List<MutableNode>, node: MutableNode): List<MutableNode> = nodeList.map { existingNode ->
-        if (namesMatch(existingNode.name, node.name)) {
+        if (nameFolding.namesMatch(existingNode.name, node.name)) {
             mergeLeavesIntoReference(existingNode, node)
         } else {
             existingNode
@@ -21,15 +23,15 @@ internal class OverlayMergeResolver(private val addUnmatchedNodes: Boolean, igno
         "$nodesProcessed nodes were processed and $nodesMerged were merged ($nodesUnmatched could not be matched)"
 
     private fun mergeLeavesIntoReference(reference: MutableNode, incoming: MutableNode): MutableNode {
-        val root = reference.merge(listOf(incoming))
+        val root = NodeMaxAttributeMerger.merge(reference, listOf(incoming))
         val resolvedLeaves = resolveLeaves(reference.leaves, incoming.leaves)
-        resolvedLeaves.forEach { (path, node) -> root.insertAt(Path(path.edgesList.dropLast(1)), node) }
+        resolvedLeaves.forEach { (path, node) -> NodeInserter.insertByPath(root, Path(path.edgesList.dropLast(1)), node) }
         return root
     }
 
     private fun resolveLeaves(referenceLeaves: Map<Path, MutableNode>, incomingLeaves: Map<Path, MutableNode>): Map<Path, MutableNode> {
         val ambiguousIncomingHashes = ambiguousIncomingContentHashes(incomingLeaves)
-        val reference = ReferenceIndex(referenceLeaves)
+        val reference = ReferenceIndex(referenceLeaves, nameFolding)
         val resolvedTargets =
             incomingLeaves.mapValues { (incomingPath, incomingNode) ->
                 resolveTargetPath(incomingPath, incomingNode, reference, ambiguousIncomingHashes)
@@ -62,7 +64,7 @@ internal class OverlayMergeResolver(private val addUnmatchedNodes: Boolean, igno
                 incomingNode
             } else {
                 nodesMerged++
-                incomingNode.merge(listOf(referenceNode))
+                NodeMaxAttributeMerger.merge(incomingNode, listOf(referenceNode))
             }
         }
     }
@@ -74,28 +76,13 @@ internal class OverlayMergeResolver(private val addUnmatchedNodes: Boolean, igno
         .filterValues { it > 1 }
         .keys
 
-    private inner class ReferenceIndex(referenceLeaves: Map<Path, MutableNode>) {
-        val pathByFoldedEdges: Map<List<String>, Path> =
-            LinkedHashMap<List<String>, Path>().apply {
-                referenceLeaves.keys.forEach { putIfAbsent(foldedEdges(it), it) }
-            }
-
-        val pathsByContentHash: Map<String, List<Path>> =
-            referenceLeaves.entries
-                .mapNotNull { (path, node) -> node.checksum?.takeIf(String::isNotEmpty)?.let { it to path } }
-                .groupBy({ it.first }, { it.second })
-
-        val foldedPaths: List<Pair<Path, List<String>>> =
-            referenceLeaves.keys.filter { !it.isTrivial }.map { it to foldedEdges(it) }
-    }
-
     private fun resolveTargetPath(
         incomingPath: Path,
         incomingNode: MutableNode,
         reference: ReferenceIndex,
         ambiguousIncomingHashes: Set<String>
     ): Path? {
-        val exactMatch = reference.pathByFoldedEdges[foldedEdges(incomingPath)]
+        val exactMatch = reference.pathByFoldedEdges[nameFolding.foldedEdges(incomingPath)]
         if (exactMatch != null) return exactMatch
 
         val contentMatch = uniqueContentMatch(incomingNode, reference, ambiguousIncomingHashes)
@@ -112,7 +99,7 @@ internal class OverlayMergeResolver(private val addUnmatchedNodes: Boolean, igno
     }
 
     private fun unambiguousSuffixMatch(incomingPath: Path, reference: ReferenceIndex): Path? {
-        val incomingEdges = foldedEdges(incomingPath)
+        val incomingEdges = nameFolding.foldedEdges(incomingPath)
         val scored =
             reference.foldedPaths
                 .map { (path, referenceEdges) -> path to suffixFit(incomingEdges, referenceEdges) }

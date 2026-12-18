@@ -1,6 +1,7 @@
 package de.maibornwolff.codecharta.analysers.filters.mergefilter
 
 import de.maibornwolff.codecharta.model.MutableNode
+import de.maibornwolff.codecharta.model.NodeMaxAttributeMerger
 import de.maibornwolff.codecharta.model.NodeType
 import de.maibornwolff.codecharta.util.Logger
 
@@ -28,7 +29,7 @@ internal class UnionMergeResolver(ignoreCase: Boolean) : MergeResolverStrategy(i
     // kept, collide at the writer's duplicate-id guard. Refuse only that clash; every other pairing (equal
     // types, or a type that is neither File nor Folder acting as a wildcard) merges by name as before.
     private fun nodesMatch(first: MutableNode, second: MutableNode): Boolean =
-        namesMatch(first.name, second.name) && !isFileFolderClash(first.type, second.type)
+        nameFolding.namesMatch(first.name, second.name) && !isFileFolderClash(first.type, second.type)
 
     private fun isFileFolderClash(first: NodeType?, second: NodeType?): Boolean =
         (first == NodeType.File && second == NodeType.Folder) || (first == NodeType.Folder && second == NodeType.File)
@@ -43,7 +44,7 @@ internal class UnionMergeResolver(ignoreCase: Boolean) : MergeResolverStrategy(i
     }
 
     private fun mergeRecursively(reference: MutableNode, incoming: MutableNode): MutableNode {
-        val merged = reference.merge(listOf(incoming))
+        val merged = NodeMaxAttributeMerger.merge(reference, listOf(incoming))
         merged.children.addAll(mergeNodeLists(listOf(reference.children.toList(), incoming.children.toList())))
         return merged
     }
