@@ -72,7 +72,7 @@ class LogScanCommand : AnalyserInterface {
         require(InputHelper.isInputValidAndNotNull(arrayOf(gitLogFile), canInputContainFolders = false)) {
             "Input invalid file for GitLogScan, stopping execution..."
         }
-        GitLogParser().buildProject(gitLogFile!!, gitLsFile!!, outputFilePath, addAuthor, silent, compress)
+        GitLogProjectBuilder().build(gitLogFile!!, gitLsFile!!, outputFilePath, addAuthor, silent, compress)
         return null
     }
 
