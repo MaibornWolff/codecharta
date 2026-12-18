@@ -10,7 +10,5 @@ object TreeCreator {
             override fun getPathOfChild(child: Tree<MutableNode>): Path = pathToInnerTree
 
             override fun toString(): String = pathToInnerTree.toString() + " -> " + innerTree
-
-            override fun insertAt(path: Path, node: MutableNode): Unit = throw NotImplementedError()
         }
 }

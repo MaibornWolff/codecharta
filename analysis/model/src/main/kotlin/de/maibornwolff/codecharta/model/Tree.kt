@@ -1,7 +1,5 @@
 package de.maibornwolff.codecharta.model
 
-import de.maibornwolff.codecharta.util.Logger
-
 // T must be the implementing class itself (T = Tree<T>), because [asTreeNode] casts the tree to it
 abstract class Tree<T> {
     abstract val children: Set<Tree<T>>
@@ -67,17 +65,8 @@ abstract class Tree<T> {
         else -> getNodeBy(Path(listOf(path.head)))!!.getNodeBy(path.tail)
     }
 
-    open fun merge(nodes: List<T>): T {
-        Logger.warn {
-            "Element already exists, skipping."
-        }
-        return asTreeNode()
-    }
-
     fun asTreeNode(): T {
         @Suppress("UNCHECKED_CAST")
         return this as T
     }
-
-    abstract fun insertAt(path: Path, node: T)
 }

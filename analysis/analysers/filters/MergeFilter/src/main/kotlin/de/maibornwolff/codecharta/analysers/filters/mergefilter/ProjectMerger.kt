@@ -10,6 +10,7 @@ import de.maibornwolff.codecharta.model.Project
 import de.maibornwolff.codecharta.model.ProjectBuilder
 import de.maibornwolff.codecharta.model.carriesData
 import de.maibornwolff.codecharta.model.nodeIdsOf
+import de.maibornwolff.codecharta.model.toMutableNode
 
 class ProjectMerger(private val projects: List<Project>, private val nodeMerger: NodeMergerStrategy) {
     fun merge(): Project = when {

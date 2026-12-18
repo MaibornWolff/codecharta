@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
 class RecursiveNodeMergerTest {
-    private val merger = MergeResolverStrategy.recursive()
+    private val merger = MergeResolvers.recursive()
 
     @Test
     fun `should merge nodes`() {

@@ -43,17 +43,6 @@ class TreeTest {
         }
     }
 
-    @Test
-    fun `merging should do nothing by default`() {
-        val tree = createTree()
-        tree.merge(listOf(createTree().asTreeNode()))
-        val leaves = tree.leaves
-
-        assertThat(leaves).hasSize(1)
-        assertThat(leaves.keys).contains(Path.TRIVIAL)
-        assertThat(tree.asTreeNode()).isIn(leaves.values)
-    }
-
     @Nested
     @DisplayName("Tree Test > a tree of depth 1")
     inner class OneDepthTree {

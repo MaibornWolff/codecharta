@@ -9,9 +9,11 @@ import de.maibornwolff.codecharta.model.Edge
 import de.maibornwolff.codecharta.model.MutableNode
 import de.maibornwolff.codecharta.model.Node
 import de.maibornwolff.codecharta.model.NodeId
+import de.maibornwolff.codecharta.model.NodeInserter
 import de.maibornwolff.codecharta.model.NodeType
 import de.maibornwolff.codecharta.model.Path
 import de.maibornwolff.codecharta.model.Project
+import de.maibornwolff.codecharta.model.toMutableNode
 import de.maibornwolff.codecharta.serialization.dto.CcJsonV2
 import de.maibornwolff.codecharta.serialization.dto.ClusterDto
 import de.maibornwolff.codecharta.serialization.dto.ClusterMemberDto
@@ -176,7 +178,7 @@ object ProjectToCcJsonV2Mapper {
         }
         val mutableRoot = root.toMutableNode()
         missing.forEach { segments ->
-            mutableRoot.insertAt(Path(segments.dropLast(1)), MutableNode(segments.last(), NodeType.File))
+            NodeInserter.insertByPath(mutableRoot, Path(segments.dropLast(1)), MutableNode(segments.last(), NodeType.File))
         }
         return mutableRoot.toNode()
     }

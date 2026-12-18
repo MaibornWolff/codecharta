@@ -5,6 +5,7 @@ import de.maibornwolff.codecharta.model.Edge
 import de.maibornwolff.codecharta.model.MutableNode
 import de.maibornwolff.codecharta.model.Project
 import de.maibornwolff.codecharta.model.ProjectBuilder
+import de.maibornwolff.codecharta.model.toMutableNode
 import de.maibornwolff.codecharta.util.Logger
 
 class NodeRemover(private val project: Project) {

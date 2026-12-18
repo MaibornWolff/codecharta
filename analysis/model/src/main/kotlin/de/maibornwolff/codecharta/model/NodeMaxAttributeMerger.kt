@@ -3,18 +3,19 @@ package de.maibornwolff.codecharta.model
 import de.maibornwolff.codecharta.util.Logger
 
 /**
- * merging multiply nodes by using max attribute and link, ignoring children
+ * Merges same-named nodes into one, keeping the highest value of each attribute and the first link. The children of
+ * all nodes are kept only when the first node keeps children on merge; otherwise the merged node has none.
  */
-class NodeMaxAttributeMerger(var mergeChildrenList: Boolean = false) : NodeMergerStrategy {
-    override fun merge(tree: MutableNode, otherTrees: List<MutableNode>): MutableNode {
+object NodeMaxAttributeMerger {
+    fun merge(tree: MutableNode, otherTrees: List<MutableNode>): MutableNode {
         val nodes = listOf(tree).plus(otherTrees)
         return MutableNode(
             createName(tree),
             createType(nodes),
             createAttributes(nodes),
             createLink(nodes),
-            createChildrenList(nodes),
-            nodeMergingStrategy = createMergingStrategy(tree),
+            createChildrenList(tree, nodes),
+            keepsChildrenOnMerge = tree.keepsChildrenOnMerge,
             checksum = createChecksum(nodes)
         )
     }
@@ -72,17 +73,8 @@ class NodeMaxAttributeMerger(var mergeChildrenList: Boolean = false) : NodeMerge
 
     private fun createName(nodes: MutableNode) = nodes.name
 
-    private fun createMergingStrategy(tree: MutableNode): NodeMergerStrategy = tree.nodeMergingStrategy
-
-    private fun createChildrenList(nodes: List<MutableNode>): Set<MutableNode> = when {
-        mergeChildrenList ->
-            nodes
-                .flatMap {
-                    it.children
-                }.toSet()
-
-        else -> setOf()
-    }
+    private fun createChildrenList(tree: MutableNode, nodes: List<MutableNode>): Set<MutableNode> =
+        if (tree.keepsChildrenOnMerge) nodes.flatMap { it.children }.toSet() else setOf()
 
     private fun maxValOrFirst(x: Any, y: Any): Any = when {
         (x is Long || x is Int || x is Short || x is Byte) && (y is Long || y is Int || y is Short || y is Byte) ->

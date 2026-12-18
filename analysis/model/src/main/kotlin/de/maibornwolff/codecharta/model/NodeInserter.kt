@@ -27,7 +27,7 @@ object NodeInserter {
             return
         }
         parent.children.remove(mergeableChild)
-        val mergedNode = mergeableChild.merge(listOf(node))
+        val mergedNode = NodeMaxAttributeMerger.merge(mergeableChild, listOf(node))
         parent.children.add(mergedNode)
         Logger.debug {
             "Node with name ${node.name} already exists, merging $mergeableChild and $node to $mergedNode."
@@ -49,7 +49,7 @@ object NodeInserter {
     }
 
     private fun insertNewFolderChild(parent: MutableNode, name: String): MutableNode {
-        val folderNode = MutableNode(name, NodeType.Folder, nodeMergingStrategy = NodeMaxAttributeMerger(true))
+        val folderNode = MutableNode(name, NodeType.Folder, keepsChildrenOnMerge = true)
         insertByPath(parent, Path.TRIVIAL, folderNode)
         // The inserted folder may have been merged with an existing child, so look up the result.
         return findFolderChild(parent, name)!!

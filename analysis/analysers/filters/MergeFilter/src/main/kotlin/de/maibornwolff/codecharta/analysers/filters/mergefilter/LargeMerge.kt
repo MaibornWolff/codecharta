@@ -6,6 +6,7 @@ import de.maibornwolff.codecharta.model.Node
 import de.maibornwolff.codecharta.model.NodeType
 import de.maibornwolff.codecharta.model.Project
 import de.maibornwolff.codecharta.model.SegmentRemapping
+import de.maibornwolff.codecharta.model.toMutableNode
 
 class LargeMerge {
     companion object {

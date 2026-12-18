@@ -1,6 +1,7 @@
 package de.maibornwolff.codecharta.analysers.filters.mergefilter
 
 import de.maibornwolff.codecharta.model.MutableNode
+import de.maibornwolff.codecharta.model.NodeInserter
 import de.maibornwolff.codecharta.model.NodeType
 import de.maibornwolff.codecharta.model.Path
 import de.maibornwolff.codecharta.util.Logger
@@ -22,7 +23,7 @@ class MergeResolverStrategyTest {
 
     private fun tree(vararg leaves: Pair<List<String>, MutableNode>): MutableNode {
         val root = MutableNode("root", NodeType.Folder)
-        leaves.forEach { (segments, node) -> root.insertAt(Path(segments.dropLast(1)), node) }
+        leaves.forEach { (segments, node) -> NodeInserter.insertByPath(root, Path(segments.dropLast(1)), node) }
         return root
     }
 
@@ -42,7 +43,7 @@ class MergeResolverStrategyTest {
         val reference = tree(leaf("/src/App.kt", mapOf("a" to 1.0)))
         val incoming = tree(leaf("/src/App.kt", mapOf("b" to 2.0)))
 
-        val merged = merge(MergeResolverStrategy.leaf(false), reference, incoming)
+        val merged = merge(MergeResolvers.leaf(false), reference, incoming)
 
         val app = merged.leafByName("App.kt")!!
         assertThat(app.attributes).containsKeys("a", "b")
@@ -54,7 +55,7 @@ class MergeResolverStrategyTest {
         val reference = tree(leaf("/src/foo", mapOf("a" to 1.0)))
         val incoming = tree(leaf("/src/foo/bar.kt", mapOf("b" to 2.0)))
 
-        val merged = merge(MergeResolverStrategy.recursive(), reference, incoming)
+        val merged = merge(MergeResolvers.recursive(), reference, incoming)
 
         val src = merged.children.single { it.name == "src" }
         val foos = src.children.filter { it.name == "foo" }
@@ -69,7 +70,7 @@ class MergeResolverStrategyTest {
         val reference = tree(leaf("/src/foo", mapOf("a" to 1.0)))
         val incoming = tree(leaf("/src/foo/bar.kt", mapOf("b" to 2.0)))
 
-        val merged = merge(MergeResolverStrategy.leaf(true), reference, incoming)
+        val merged = merge(MergeResolvers.leaf(true), reference, incoming)
 
         val src = merged.children.single { it.name == "src" }
         val foos = src.children.filter { it.name == "foo" }
@@ -90,7 +91,7 @@ class MergeResolverStrategyTest {
 
         // Act
         val merged =
-            MergeResolverStrategy
+            MergeResolvers
                 .recursive()
                 .mergeNodeLists(listOf(listOf(withFile), listOf(withFolder), listOf(withWildcard)))
                 .single()
@@ -109,7 +110,7 @@ class MergeResolverStrategyTest {
         val reference = tree(leaf("/src/Application.kt", mapOf("a" to 1.0), checksum = "hash-1"))
         val incoming = tree(leaf("/lib/App.kt", mapOf("b" to 2.0), checksum = "hash-1"))
 
-        val merged = merge(MergeResolverStrategy.leaf(false), reference, incoming)
+        val merged = merge(MergeResolvers.leaf(false), reference, incoming)
 
         val mergedLeaf = merged.leaves.values.single()
         assertThat(mergedLeaf.attributes).containsKeys("a", "b")
@@ -120,7 +121,7 @@ class MergeResolverStrategyTest {
         val reference = tree(leaf("/backend/src/App.kt", mapOf("a" to 1.0)))
         val incoming = tree(leaf("/App.kt", mapOf("b" to 2.0)))
 
-        val merged = merge(MergeResolverStrategy.leaf(false), reference, incoming)
+        val merged = merge(MergeResolvers.leaf(false), reference, incoming)
 
         val app = merged.leafByName("App.kt")!!
         assertThat(app.attributes).containsKeys("a", "b")
@@ -135,7 +136,7 @@ class MergeResolverStrategyTest {
             )
         val incoming = tree(leaf("/c/OTHER.md", mapOf("c" to 3.0), checksum = "dup"))
 
-        val merged = merge(MergeResolverStrategy.leaf(true), reference, incoming)
+        val merged = merge(MergeResolvers.leaf(true), reference, incoming)
 
         // The two reference READMEs keep their distinct single attribute; OTHER.md is kept separately.
         assertEquals(
@@ -159,7 +160,7 @@ class MergeResolverStrategyTest {
             )
 
         // Act
-        val merged = merge(MergeResolverStrategy.leaf(true), reference, incoming)
+        val merged = merge(MergeResolvers.leaf(true), reference, incoming)
 
         // Assert: neither incoming leaf is guessed onto App.kt; both survive and App.kt is untouched.
         assertEquals(3, merged.leaves.size)
@@ -179,7 +180,7 @@ class MergeResolverStrategyTest {
             )
 
         // Act
-        val merged = merge(MergeResolverStrategy.leaf(true), reference, incoming)
+        val merged = merge(MergeResolvers.leaf(true), reference, incoming)
 
         // Assert: prod.yaml keeps only its own attribute; the boilerplate configs are kept separately.
         assertEquals(setOf("a"), merged.leafByName("prod.yaml")!!.attributes.keys)
@@ -200,7 +201,7 @@ class MergeResolverStrategyTest {
             )
 
         // Act
-        val merged = merge(MergeResolverStrategy.leaf(true), reference, incoming)
+        val merged = merge(MergeResolvers.leaf(true), reference, incoming)
 
         // Assert: the suffix match is ambiguous, so neither incoming is guessed onto File.kt; all three
         // survive with their own single attribute (nothing was merged/overwritten).
@@ -214,7 +215,7 @@ class MergeResolverStrategyTest {
         val reference = tree(leaf("/src/App.kt", mapOf("a" to 1.0)))
         val incoming = tree(leaf("/totally/different/Thing.py", mapOf("b" to 2.0)))
 
-        val merged = merge(MergeResolverStrategy.leaf(true), reference, incoming)
+        val merged = merge(MergeResolvers.leaf(true), reference, incoming)
 
         assertNotNull(merged.leafByName("Thing.py"))
     }
@@ -224,7 +225,7 @@ class MergeResolverStrategyTest {
         val reference = tree(leaf("/src/App.kt", mapOf("a" to 1.0)))
         val incoming = tree(leaf("/totally/different/Thing.py", mapOf("b" to 2.0)))
 
-        val merged = merge(MergeResolverStrategy.leaf(false), reference, incoming)
+        val merged = merge(MergeResolvers.leaf(false), reference, incoming)
 
         assertNull(merged.leafByName("Thing.py"))
     }
@@ -236,7 +237,7 @@ class MergeResolverStrategyTest {
         val incoming = tree(leaf("/APP.KT", mapOf("b" to 2.0)))
 
         // Act
-        val merged = merge(MergeResolverStrategy.leaf(false, ignoreCase = true), reference, incoming)
+        val merged = merge(MergeResolvers.leaf(false, ignoreCase = true), reference, incoming)
 
         // Assert
         assertThat(merged.leaves.values.single().attributes).containsKeys("a", "b")
@@ -249,7 +250,7 @@ class MergeResolverStrategyTest {
         val incoming = tree(leaf("/APP.KT", mapOf("b" to 2.0)))
 
         // Act
-        val merged = merge(MergeResolverStrategy.leaf(false, ignoreCase = false), reference, incoming)
+        val merged = merge(MergeResolvers.leaf(false, ignoreCase = false), reference, incoming)
 
         // Assert: APP.KT is unmatched and dropped, only App.kt remains.
         assertThat(merged.leaves).hasSize(1)
@@ -266,7 +267,7 @@ class MergeResolverStrategyTest {
         val incoming = tree(leaf("/src/App.kt", mapOf("c" to 3.0)))
 
         // Act
-        val merged = merge(MergeResolverStrategy.leaf(true), reference, incoming)
+        val merged = merge(MergeResolvers.leaf(true), reference, incoming)
 
         // Assert: the ambiguous suffix is not guessed; the incoming node is kept separately.
         assertEquals(3, merged.leaves.size)
@@ -279,7 +280,7 @@ class MergeResolverStrategyTest {
         val incoming = tree(leaf("/APP.KT", mapOf("b" to 2.0)))
 
         // Act
-        val merged = merge(MergeResolverStrategy.leaf(false, ignoreCase = true), reference, incoming)
+        val merged = merge(MergeResolvers.leaf(false, ignoreCase = true), reference, incoming)
 
         // Assert
         assertThat(merged.leaves.values.single().attributes).containsKeys("a", "b")
@@ -294,7 +295,7 @@ class MergeResolverStrategyTest {
         val incoming = tree(leaf("/istanbul.kt", mapOf("b" to 2.0)))
 
         // Act
-        val merged = merge(MergeResolverStrategy.leaf(false, ignoreCase = true), reference, incoming)
+        val merged = merge(MergeResolvers.leaf(false, ignoreCase = true), reference, incoming)
 
         // Assert
         assertThat(merged.leaves.values.single().attributes).containsKeys("a", "b")
@@ -311,7 +312,7 @@ class MergeResolverStrategyTest {
         val incoming = tree(leaf("/src/$nfdApfel", mapOf("b" to 2.0)))
 
         // Act
-        val merged = merge(MergeResolverStrategy.leaf(false), reference, incoming)
+        val merged = merge(MergeResolvers.leaf(false), reference, incoming)
 
         // Assert: one merged leaf carrying both attributes, not two normalization-variant siblings.
         assertThat(merged.leaves).hasSize(1)
@@ -326,7 +327,7 @@ class MergeResolverStrategyTest {
         every { Logger.info(any()) } answers { stats.add(firstArg<() -> String>().invoke()) }
         try {
             // Act: reuse ONE strategy across two merges (the cross-MIMO-group bug the factory avoids).
-            val reused = MergeResolverStrategy.recursive()
+            val reused = MergeResolvers.recursive()
             merge(reused, tree(leaf("/src/App.kt", mapOf("a" to 1.0))), tree(leaf("/src/App.kt", mapOf("b" to 2.0))))
             reused.logMergeStats()
             val firstRun = processedCount(stats.last())
@@ -337,7 +338,7 @@ class MergeResolverStrategyTest {
 
             // A fresh strategy (as MergeFilter now builds per group) reports only its own run's count.
             stats.clear()
-            val fresh = MergeResolverStrategy.recursive()
+            val fresh = MergeResolvers.recursive()
             merge(fresh, tree(leaf("/src/App.kt", mapOf("a" to 1.0))), tree(leaf("/src/App.kt", mapOf("b" to 2.0))))
             fresh.logMergeStats()
             val freshRun = processedCount(stats.last())

@@ -39,7 +39,7 @@ val f = { -> doSomething() }
 val projectAJson = ProjectSerializer.serializeToString(projectA)
 val projectBJson = ProjectSerializer.serializeToString(projectB)
 val timeout = 42
-val createStrategy = { MergeResolverStrategy.recursive(false) }
+val createStrategy = { MergeResolvers.recursive(false) }
 ```
 
 **Exception:** Loop counters in tight ranges are OK:

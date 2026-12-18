@@ -9,6 +9,7 @@ import de.maibornwolff.codecharta.model.NodeType
 import de.maibornwolff.codecharta.model.Path
 import de.maibornwolff.codecharta.model.Project
 import de.maibornwolff.codecharta.model.ProjectBuilder
+import de.maibornwolff.codecharta.model.toMutableNode
 import de.maibornwolff.codecharta.util.Logger
 
 class EdgeProjectBuilder(private val project: Project, private val pathSeparator: Char) {

@@ -11,7 +11,7 @@ class MutableNode(
     var attributes: Map<String, Any> = mapOf(),
     val link: String? = "",
     childrenList: Set<MutableNode> = setOf(),
-    @Transient val nodeMergingStrategy: NodeMergerStrategy = NodeMaxAttributeMerger(),
+    @Transient val keepsChildrenOnMerge: Boolean = false,
     val checksum: String? = null
 ) : Tree<MutableNode>() {
     override var children = childrenList.toMutableSet()
@@ -24,12 +24,6 @@ class MutableNode(
     }
 
     override fun toString(): String = "MutableNode(name='$name', type=$type, attributes=$attributes, link=$link, children=$children)"
-
-    override fun insertAt(path: Path, node: MutableNode) {
-        NodeInserter.insertByPath(this, path, node)
-    }
-
-    override fun merge(nodes: List<MutableNode>): MutableNode = nodeMergingStrategy.merge(this, nodes)
 
     fun translateMetrics(metricNameTranslator: MetricNameTranslator, recursive: Boolean = false): MutableNode {
         if (recursive) {
@@ -82,3 +76,12 @@ class MutableNode(
         }
     }
 }
+
+fun Node.toMutableNode(): MutableNode = MutableNode(
+    name,
+    type,
+    attributes,
+    link,
+    children.map { it.toMutableNode() }.toSet(),
+    checksum = checksum
+)

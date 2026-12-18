@@ -10,10 +10,10 @@ class NodeMergerTest {
         val type = NodeType.File
         val link = "node1"
         val attrib1 = mapOf("attrib11" to 1.0)
-        val node1 = MutableNode(name, type, attrib1, link, nodeMergingStrategy = NodeMaxAttributeMerger())
+        val node1 = MutableNode(name, type, attrib1, link)
         val node2 = MutableNode(name, type)
 
-        val newNode = node1.merge(listOf(node2))
+        val newNode = NodeMaxAttributeMerger.merge(node1, listOf(node2))
 
         assertThat(newNode.name).isEqualTo(name)
         assertThat(newNode.type).isEqualTo(type)
@@ -25,11 +25,11 @@ class NodeMergerTest {
     @Test
     fun `NodeMaxAttributeMerger should keep the content hash when the merged nodes agree`() {
         // Arrange: two nodes for the same file, one with a checksum and one without.
-        val node1 = MutableNode("App.kt", NodeType.File, checksum = "hash-1", nodeMergingStrategy = NodeMaxAttributeMerger())
+        val node1 = MutableNode("App.kt", NodeType.File, checksum = "hash-1")
         val node2 = MutableNode("App.kt", NodeType.File)
 
         // Act
-        val merged = node1.merge(listOf(node2))
+        val merged = NodeMaxAttributeMerger.merge(node1, listOf(node2))
 
         // Assert: the content hash survives the merge (so the result stays --base-file usable).
         assertThat(merged.checksum).isEqualTo("hash-1")
@@ -38,11 +38,11 @@ class NodeMergerTest {
     @Test
     fun `NodeMaxAttributeMerger should drop the content hash on a genuine conflict`() {
         // Arrange: two nodes for the same file with differing checksums.
-        val node1 = MutableNode("App.kt", NodeType.File, checksum = "hash-1", nodeMergingStrategy = NodeMaxAttributeMerger())
+        val node1 = MutableNode("App.kt", NodeType.File, checksum = "hash-1")
         val node2 = MutableNode("App.kt", NodeType.File, checksum = "hash-2")
 
         // Act
-        val merged = node1.merge(listOf(node2))
+        val merged = NodeMaxAttributeMerger.merge(node1, listOf(node2))
 
         // Assert: conflicting content cannot claim a single hash.
         assertThat(merged.checksum).isNull()
@@ -59,13 +59,26 @@ class NodeMergerTest {
                 NodeType.File,
                 mapOf(),
                 "",
-                setOf(child1Modified),
-                nodeMergingStrategy = NodeMaxAttributeMerger()
+                setOf(child1Modified)
             )
         val node2 = MutableNode("Name", NodeType.File, mapOf(), "", setOf(child1, child2))
 
-        val newNode = node1.merge(listOf(node2))
+        val newNode = NodeMaxAttributeMerger.merge(node1, listOf(node2))
 
         assertThat(newNode.children).hasSize(0)
+    }
+
+    @Test
+    fun `NodeMaxAttributeMerger should keep the children of all nodes when the first node keeps children on merge`() {
+        // Arrange
+        val folder = MutableNode("src", NodeType.Folder, childrenList = setOf(MutableNode("a.kt")), keepsChildrenOnMerge = true)
+        val otherFolder = MutableNode("src", NodeType.Folder, childrenList = setOf(MutableNode("b.kt")))
+
+        // Act
+        val merged = NodeMaxAttributeMerger.merge(folder, listOf(otherFolder))
+
+        // Assert
+        assertThat(merged.children.map { it.name }).containsExactlyInAnyOrder("a.kt", "b.kt")
+        assertThat(merged.keepsChildrenOnMerge).isTrue()
     }
 }

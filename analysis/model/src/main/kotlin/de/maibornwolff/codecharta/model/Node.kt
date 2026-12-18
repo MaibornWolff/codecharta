@@ -1,7 +1,5 @@
 package de.maibornwolff.codecharta.model
 
-import javax.naming.OperationNotSupportedException
-
 class Node(
     val name: String,
     val type: NodeType? = NodeType.File,
@@ -18,17 +16,4 @@ class Node(
     }
 
     override fun toString(): String = "Node(name='$name', type=$type, attributes=$attributes, link=$link, children=$children)"
-
-    override fun insertAt(path: Path, node: Node): Unit = throw OperationNotSupportedException("no inserting in immutable nodes")
-
-    override fun merge(nodes: List<Node>): Node = throw OperationNotSupportedException("no inserting in immutable nodes")
-
-    fun toMutableNode(): MutableNode = MutableNode(
-        name,
-        type,
-        attributes,
-        link,
-        children.map { it.toMutableNode() }.toSet(),
-        checksum = checksum
-    )
 }

@@ -1,7 +1,7 @@
 package de.maibornwolff.codecharta.analysers.tools.analyse
 
 import de.maibornwolff.codecharta.analysers.analyserinterface.AnalyserInterface
-import de.maibornwolff.codecharta.analysers.filters.mergefilter.MergeResolverStrategy
+import de.maibornwolff.codecharta.analysers.filters.mergefilter.MergeResolvers
 import de.maibornwolff.codecharta.analysers.filters.mergefilter.ProjectMerger
 import de.maibornwolff.codecharta.analysers.parsers.gitlog.commitchanges.CommitChangesScan
 import de.maibornwolff.codecharta.analysers.parsers.gitlog.ownership.AuthorOwnershipScan
@@ -84,7 +84,7 @@ class CodebaseAnalysis(
     }
 
     private fun merge(projects: List<Project>): Project =
-        projects.singleOrNull() ?: ProjectMerger(projects, MergeResolverStrategy.recursive()).merge()
+        projects.singleOrNull() ?: ProjectMerger(projects, MergeResolvers.recursive()).merge()
 
     private fun writeMap(project: Project, request: AnalyseRequest) {
         request.outputFile.absoluteFile.parentFile.mkdirs()
