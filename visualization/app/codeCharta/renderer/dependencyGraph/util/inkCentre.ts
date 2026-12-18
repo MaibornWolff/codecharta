@@ -8,11 +8,13 @@ const NO_SHIFT: Point = [0, 0]
 
 export type InkCentreShiftOf = (text: string, fontWeight: string, fontSizePx: number) => Point
 
+type MeasuringContext = Pick<CanvasRenderingContext2D, "measureText" | "font" | "textAlign" | "textBaseline"> | null
+
 /** How far to move a text that a canvas centres on a point so that its ink is centred there. A canvas centres
  * the room a font keeps for any letter, and where a digit or a capital sits in that room differs from font to
  * font, so the canvas's own centring leaves a mark off the middle of its disc. A text is measured once, at one
  * size, and the shift scaled to the size it is drawn at. */
-export function createInkMeasurer(context: Pick<CanvasRenderingContext2D, "measureText" | "font" | "textAlign" | "textBaseline"> | null) {
+export function createInkMeasurer(context: MeasuringContext) {
     const shiftsAtReferenceSize = new Map<string, Point>()
     return (text: string, fontWeight: string, fontSizePx: number): Point => {
         const key = `${fontWeight}|${text}`
@@ -30,7 +32,7 @@ export const inkCentreShiftOf: InkCentreShiftOf = (text, fontWeight, fontSizePx)
     return measureOnTheDocument(text, fontWeight, fontSizePx)
 }
 
-function measuredShiftOf(context: Parameters<typeof createInkMeasurer>[0], text: string, fontWeight: string): Point {
+function measuredShiftOf(context: MeasuringContext, text: string, fontWeight: string): Point {
     if (!context) {
         return NO_SHIFT
     }
