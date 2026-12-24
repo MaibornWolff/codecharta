@@ -54,6 +54,16 @@ describe("gitignorePattern", () => {
             expect(matches(transformPath("/root/app/i.tsx"))).toBe(false)
         })
 
+        it("should match exactly the node whose name has a comma in it", () => {
+            // Arrange
+            const matches = createRuleMatcher(parseNodeRule(ruleForNodePath("/root/app/a,b.ts")))
+
+            // Act & Assert
+            expect(matches(transformPath("/root/app/a,b.ts"))).toBe(true)
+            expect(matches(transformPath("/root/app/a"))).toBe(false)
+            expect(matches(transformPath("/root/other/b.ts"))).toBe(false)
+        })
+
         it("should keep a plain node path as it is", () => {
             // Act & Assert
             expect(ruleForNodePath("/root/src/app")).toBe("/root/src/app")
@@ -67,6 +77,22 @@ describe("gitignorePattern", () => {
 
             // Assert
             expect(lines).toEqual(["/root/src/app", "*UserService*", "!*spec*"])
+        })
+
+        it("should not split a pattern at an escaped comma", () => {
+            // Act
+            const lines = toRuleLines(String.raw`/root/a\,b.ts, *test*`)
+
+            // Assert
+            expect(lines).toEqual([String.raw`/root/a\,b.ts`, "*test*"])
+        })
+
+        it("should split a rule at a comma after an escaped backslash", () => {
+            // Act
+            const lines = toRuleLines(String.raw`/root/a\\, *test*`)
+
+            // Assert
+            expect(lines).toEqual([String.raw`/root/a\\`, "*test*"])
         })
 
         it("should mark every pattern of a negated rule as left out", () => {

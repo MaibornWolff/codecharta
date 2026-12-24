@@ -18,11 +18,13 @@ import {
     unmarkPackage
 } from "../../../stores/sharedView/sharedView.write.facade"
 import { dispatchRuleChange } from "../../../util/dispatchAfterPaint"
-import { ruleForNodePath } from "../../../util/nodeRules/gitignorePattern"
+import { ruleForNodePath, storedRulesForNodePath } from "../../../util/nodeRules/gitignorePattern"
 
 type RuleableNode = Pick<CodeMapNode, "path" | "type">
 
 const ruleItemsFor = (node: RuleableNode) => [{ path: ruleForNodePath(node.path), nodeType: node.type }]
+
+const storedRuleItemsFor = (node: RuleableNode) => storedRulesForNodePath(node.path).map(path => ({ path, nodeType: node.type }))
 
 @Injectable({
     providedIn: "root"
@@ -51,7 +53,7 @@ export class NodeContextMenuWriteStore {
     }
 
     unflattenNode(node: RuleableNode) {
-        dispatchRuleChange(this.store, "flatten", removeFlattenedNodes({ items: ruleItemsFor(node) }))
+        dispatchRuleChange(this.store, "flatten", removeFlattenedNodes({ items: storedRuleItemsFor(node) }))
     }
 
     excludeNode(node: RuleableNode) {

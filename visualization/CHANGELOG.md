@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/)
 
 ## [unreleased] (Added 🚀 | Changed | Removed  | Fixed 🐞 | Chore 👨‍💻 👩‍💻)
 
+### Fixed 🐞
+
+- **Names with a comma**: excluding, flattening or searching a quoted file or folder with a comma in its name hits exactly that one, and no longer others whose names contain a part of it.
+
 ## [2.12.0] - 2026-12-18
 
 ### Added 🚀
