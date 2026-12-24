@@ -375,6 +375,46 @@ describe("nodeDecorator", () => {
             expect(map.children[0].attributes[UNARY_METRIC]).toBeUndefined()
         })
 
+        it.each([2, 3, 4, 5])("should merge a chain of %i folders into one node", chainLength => {
+            // Arrange
+            const folderNames = Array.from({ length: chainLength }, (_unused, index) => `folder${index}`)
+            const files: CodeMapNode[] = ["a", "b"].map(name => ({ name, type: NodeType.FILE, attributes: {} }))
+            map.children = folderNames.reduceRight<CodeMapNode[]>(
+                (children, name) => [{ name, type: NodeType.FOLDER, attributes: {}, children }],
+                files
+            )
+            NodeDecorator.decorateMapWithPathAttribute(file)
+            const chainPath = folderNames.join("/")
+
+            // Act
+            NodeDecorator.decorateMapWithStructure(map)
+
+            // Assert
+            expect(map.name).toBe(`root/${chainPath}`)
+            expect(map.path).toBe(`/root/${chainPath}`)
+            expect(map.children.map(({ path }) => path)).toEqual([`/root/${chainPath}/a`, `/root/${chainPath}/b`])
+        })
+
+        it("should stop merging a chain at a folder with a fixed position", () => {
+            // Arrange
+            const file: CodeMapNode = { name: "a", type: NodeType.FILE, attributes: {} }
+            const fixedFolder: CodeMapNode = {
+                name: "fixed",
+                type: NodeType.FOLDER,
+                attributes: {},
+                children: [file],
+                fixedPosition: { left: 0, top: 0, width: 10, height: 10 }
+            }
+            map.children = [{ name: "start", type: NodeType.FOLDER, attributes: {}, children: [fixedFolder] }]
+
+            // Act
+            NodeDecorator.decorateMapWithStructure(map)
+
+            // Assert
+            expect(map.name).toBe("root/start")
+            expect(map.children).toEqual([expect.objectContaining({ name: "fixed" })])
+        })
+
         it("should assign the same ids as the combined decorateMap pass", () => {
             const structureOnly = clone(map)
             const fullyDecorated = clone(map)

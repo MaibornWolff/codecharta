@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/)
 
 ## [unreleased] (Added 🚀 | Changed | Removed  | Fixed 🐞 | Chore 👨‍💻 👩‍💻)
 
+### Fixed 🐞
+
+- **Nested single folders**: a chain of folders that each hold only one folder, such as `src/main/java`, shows as one folder however long it is.
+
 ## [2.12.0] - 2026-12-18
 
 ### Added 🚀
