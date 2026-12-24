@@ -152,6 +152,17 @@ describe("searchQuery", () => {
             expect(leaves).toEqual(["/root/pages/[id].tsx"])
         })
 
+        it("should match a comma in a quoted name literally", () => {
+            // Arrange
+            const root = node("/root", [node("/root/a,b.ts"), node("/root/a"), node("/root/other", [node("/root/other/b.ts")])])
+
+            // Act
+            const paths = getNodesBySearchQuery(root, '"a,b.ts"').map(searchedNode => searchedNode.path)
+
+            // Assert
+            expect(paths).toEqual(["/root/a,b.ts"])
+        })
+
         it("should use a glob as typed, at any depth", () => {
             // Act & Assert
             expect(searchedLeaves("*.spec.ts")).toEqual(["/root/src/app/user/UserService.spec.ts"])

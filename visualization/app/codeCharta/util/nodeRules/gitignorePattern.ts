@@ -12,7 +12,7 @@ export interface NodeRulePatterns {
 export type TransformedPathMatcher = (transformedPath: string) => boolean
 
 const RULE_NEGATION = "!"
-const PATTERN_SEPARATOR = ","
+const SEPARATED_PATTERN = /(?:\\.|[^,])+/g
 const RELATIVE_ROOT = "./"
 
 export function transformPath(toTransform: string) {
@@ -30,6 +30,7 @@ export function transformPath(toTransform: string) {
 /**
  * A rule is a comma-separated list of patterns, one line each: a path matches when any line without
  * a `!` matches it and no line with a `!` does. A `!` in front of the whole rule marks every line.
+ * A comma escaped as `\,` belongs to the pattern.
  */
 export function toRuleLines(rulePath: string): string[] {
     const rule = rulePath.trimStart()
@@ -48,10 +49,7 @@ export function parseNodeRule(rulePath: string): NodeRulePatterns {
 }
 
 const splitPatterns = (patternList: string) =>
-    patternList
-        .split(PATTERN_SEPARATOR)
-        .map(pattern => pattern.trimStart())
-        .filter(pattern => pattern.length > 0)
+    (patternList.match(SEPARATED_PATTERN) ?? []).map(pattern => pattern.trimStart()).filter(pattern => pattern.length > 0)
 
 const withoutNegation = (pattern: string) => (pattern.startsWith(RULE_NEGATION) ? pattern.slice(RULE_NEGATION.length) : pattern)
 
@@ -69,9 +67,9 @@ function toGitignorePattern(pattern: string) {
 
 export const isAnchoredAtRoot = (pattern: string) => pattern.startsWith("/") || pattern.startsWith(RELATIVE_ROOT)
 
-export const escapeGlob = (name: string) => name.replace(/[*?[\]\\]/g, String.raw`\$&`)
+export const escapeGlob = (name: string) => name.replace(/[*?[\]\\,]/g, String.raw`\$&`)
 
-/** The rule that hits exactly one node, even when its name holds characters a glob would read. */
+/** The rule that hits exactly one node, even when its name holds characters a rule would read. */
 export const ruleForNodePath = (nodePath: string) => escapeGlob(nodePath)
 
 const isQuoted = (pattern: string) => pattern.startsWith('"') && pattern.endsWith('"')
