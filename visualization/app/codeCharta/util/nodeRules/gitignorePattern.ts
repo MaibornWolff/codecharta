@@ -72,6 +72,12 @@ export const escapeGlob = (name: string) => name.replace(/[*?[\]\\,]/g, String.r
 /** The rule that hits exactly one node, even when its name holds characters a rule would read. */
 export const ruleForNodePath = (nodePath: string) => escapeGlob(nodePath)
 
+/** All rules a node may be stored under: rules saved by earlier versions hold its commas unescaped. */
+export function storedRulesForNodePath(nodePath: string): string[] {
+    const rule = ruleForNodePath(nodePath)
+    return nodePath.includes(",") ? [rule, rule.replaceAll(String.raw`\,`, ",")] : [rule]
+}
+
 const isQuoted = (pattern: string) => pattern.startsWith('"') && pattern.endsWith('"')
 
 export function createRuleMatcher({ includes, excludes }: NodeRulePatterns): TransformedPathMatcher {
